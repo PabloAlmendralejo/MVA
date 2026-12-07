@@ -27,19 +27,19 @@
 \section{Introduction and contributions}
 
 
-A time series can be defined as a matrix of the form $x=(x_1,\dots,x_n)\in\R^{n\times p}$, i.e.\ a sequence of $n$ observations $x_i\in\R^p$ ordered in time. So, given two time series $x\in\R^{n\times p}$ and $y\in\R^{m\times p}$, a fundamental problem arises: how can we work with them jointly if they have different supports? This is where DTW comes into play. DTW~\cite{sakoe1978dynamic} is a method that compares two series by first finding the cheapest monotone alignment between their time steps, so that shifts, local stretches and different lengths are not counted as differences; it is computed by dynamic programming in $O(nm)$ time. However, this method has some flaws, the biggest one being that it is not differentiable; therefore, it is not easy to use in a machine learning context. That is why Cuturi and Blondel~\cite{cuturi2017soft} introduced soft-DTW, a differentiable version of DTW with the same cost as DTW and with a gradient that allows us to apply ML tools. The paper uses it to compute barycenters, run $k$-means, classify with nearest centroids and train networks that output time series. 
+A time series can be defined as a function $x:t\mapsto x(t)\in\R^p$ observed at $n$ ordered time instants $t_1<\dots<t_n$, i.e.\ a sequence of $n$ observations $x_i=x(t_i)\in\R^p$. So, given two time series $x$ and $y$, observed at $n$ and $m$ time instants, with different supports, how can we work with them jointly? One of the first methods to answer this questions was the DTW~\cite{sakoe1978dynamic}, it compares two series by first finding the cheapest monotone alignment between their time steps. However, this method has some flaws, the biggest one being that it is not differentiable, therefore, it is not easy to use in a machine learning context. That is why Cuturi and Blondel~\cite{cuturi2017soft} introduced soft-DTW, a differentiable version of DTW with the same cost as DTW and with a gradient that allows us to apply ML tools. The paper uses it to compute barycenters, run $k$-means, classify with nearest centroids and train networks that output time series.
 
 
 \paragraph{Contributions and work repartition.}
-\textbf{Implementation:} we implemented soft-DTW from scratch (forward and backward recursions in Numba, a PyTorch loss with the hand-written backward, and an anti-diagonal PyTorch version that runs on GPU).
-\textbf{Reproduction:} we reproduce, on 10--13 UCR datasets, the paper's barycenter (Table 1), $k$-means (Table 2), nearest-centroid (Fig.~7) and forecasting (Table 3) experiments.
-\textbf{Beyond the paper:} (i) we report magnitudes and computational costs that the paper omits; (ii) we propose soft-DTW with a warping penalty, which charges a cost $\omega$ for every time-stretching step (a soft version of amerced DTW~\cite{herrmann2023amercing}, computed as a soft dynamic program with step costs~\cite{mensch2018differentiable}); (iii) we compare it with soft-DTW in all four experiments of the paper (barycenters, $k$-means, nearest centroid and forecasting), with the paper's own protocols.
-\textbf{Work repartition:} \todo{Discutir con Pol}.
+\textbf{Implementation:} we implemented soft-DTW from scratch (forward and backward recursions in Numba, a PyTorch loss with the hand-written backward).
+\textbf{Reproduction:} we reproduce, on the UCR datasets of the paper (79 for barycenters and nearest centroid, 76 for forecasting and 41 of the 58 for $k$-means), the paper's barycenter (its Table 1), $k$-means (its Table 2), nearest-centroid (its Fig.~7) and forecasting (its Table 3) experiments.
+\textbf{Beyond the paper:} (i) we report magnitudes and computational costs that the paper omits. (ii) we propose soft-DTW with a warping penalty, which charges a cost $\omega$ for every time-stretching step (a soft version of amerced DTW~\cite{herrmann2023amercing}. (iii) we compare it with soft-DTW in all four experiments of the paper, with the paper's own protocols.
+\textbf{Work repartition:} Pablo took care of the theoretical part, he built the theoretical framework, wrote the report and proposed soft-DTW$_\omega$. Pol ran all the experiments and wrote the code. Each of us made half of the slides.
 
 % ======================================================================
 \section{Method}
 
-Let $x\in\R^{n\times p}$ and $y\in\R^{m\times p}$ be two time series. Matching $x_i$ with $y_j$ costs $\delta_{i,j}=\|x_i-y_j\|^2$, and these costs form the matrix $\Delta(x,y)=[\delta_{i,j}]_{i,j}\in\R^{n\times m}$. An \emph{alignment} is a path in this matrix from cell $(1,1)$ to cell $(n,m)$ made of three kinds of steps: $\searrow$ (both series advance), $\downarrow$ ($x$ advances while $y$ stays at the same point $y_j$) and $\rightarrow$ ($y$ advances while $x$ stays at $x_i$). We encode it as a binary matrix $A\in\{0,1\}^{n\times m}$, with $A_{i,j}=1$ if the path visits cell $(i,j)$, and write $\mathcal A_{n,m}$ for the set of all alignments. The cost of an alignment is the sum of the costs of the cells it visits, $\langle A,\Delta\rangle=\sum_{i,j}A_{i,j}\,\delta_{i,j}$, and DTW is the cost of the cheapest one:
+Let $x\in\R^{n\times p}$ and $y\in\R^{m\times p}$ be two time series. Matching $x_i$ with $y_j$ costs $\delta_{i,j}=\|x_i-y_j\|^2$, and these costs form the matrix $\Delta(x,y)=[\delta_{i,j}]_{i,j}\in\R^{n\times m}$. An alignment is a path in this matrix from cell $(1,1)$ to cell $(n,m)$ where from cell $(i,j)$ we can only move to $(i+1,j+1)$ (both series advance), to $(i+1,j)$ ($x$ advances while $y$ stays at $y_j$) or to $(i,j+1)$ ($y$ advances while $x$ stays at $x_i$). We encode it as a binary matrix $A\in\{0,1\}^{n\times m}$, with $A_{i,j}=1$ if the path visits cell $(i,j)$, and write $\mathcal A_{n,m}$ for the set of all alignments. The cost of an alignment is the sum of the costs of the cells it visits, $\langle A,\Delta\rangle=\sum_{i,j}A_{i,j}\,\delta_{i,j}$, and DTW is the cost of the cheapest one:
 \begin{equation}
 \mathrm{dtw}(x,y)=\min_{A\in\mathcal A_{n,m}}\langle A,\Delta(x,y)\rangle .
 \end{equation}
@@ -52,164 +52,78 @@ Therefore, soft-DTW is the soft-minimum of the costs of all alignments:
 \begin{equation}
 \sdtw(x,y)=\minop_{A\in\mathcal A_{n,m}}\langle A,\Delta(x,y)\rangle=-\gamma\log\sum_{A\in\mathcal A_{n,m}}e^{-\langle A,\Delta(x,y)\rangle/\gamma}.
 \end{equation}
-The soft-minimum tends to $\min(a_1,\dots,a_k)$ as $\gamma\to0$ (we write $\min^{0}=\min$), but unlike the minimum it is a smooth function of its arguments: its derivative with respect to $a_l$ is the softmax weight $e^{-a_l/\gamma}/\sum_{l'}e^{-a_{l'}/\gamma}\in(0,1)$, so the smallest values weigh most but all of them contribute. Hence $\sdtw$ is smooth (infinitely differentiable) in $\Delta$, and so in $x$, whereas $\mathrm{dtw}$ has kinks wherever the optimal path changes.
-\paragraph{Forward pass (Algorithm 1).}
+The soft-minimum tends to $\min(a_1,\dots,a_k)$ as $\gamma\to0$ (we write $\min^{0}=\min$), but unlike the minimum it is a smooth function, its derivative with respect to $a_l$ is the softmax weight $e^{-a_l/\gamma}/\sum_{l'}e^{-a_{l'}/\gamma}$, so the smallest values weigh most but all of them contribute. Hence $\sdtw$ is smooth in $\Delta$, and so in $x$, whereas $\mathrm{dtw}$ has jumps wherever the optimal path changes.
+\paragraph{Forward pass (Algorithm 1 of the paper).}
 It is impossible to find the minimum by computing all the alignments, as $|\mathcal A_{n,m}|$ is a Delannoy number, which grows exponentially with $n$ and $m$; therefore, we need a dynamic programming approach. Both DTW and soft-DTW are computed by Bellman's recursion: with $r_{0,0}=0$ and $r_{i,0}=r_{0,j}=+\infty$,
 \begin{equation}
 r_{i,j}=\delta_{i,j}+\minop\{r_{i-1,j-1},\,r_{i-1,j},\,r_{i,j-1}\},\qquad \sdtw(x,y)=r_{n,m},
 \end{equation}
-in $O(nm)$ time.
 
-We want to understand how much $r_{n,m}=\sdtw(x,y)$ changes if we change the series $x$; mathematically, this is expressed by the gradient $\nabla_x\sdtw(x,y)=\partial r_{n,m}/\partial x$. Since $x$ only enters the recursion through the costs $\delta_{i,j}$, and each $\delta_{i,j}$ is added to $r_{i,j}$ only, thanks to the chain rule we get
+So $r_{i,j}$ is the soft-minimal cost of aligning the first $i$ points of $x$ with the first $j$ points of $y$. Since $x$ only enters the recursion through the costs $\delta_{i,j}$, and each $\delta_{i,j}$ is added to $r_{i,j}$ only, the chain rule gives the gradient
 \begin{equation}
 \nabla_x\sdtw(x,y)=\sum_{i,j}\frac{\partial r_{n,m}}{\partial \delta_{i,j}}\,\frac{\partial \delta_{i,j}}{\partial x}=\sum_{i,j}e_{i,j}\,\frac{\partial \delta_{i,j}}{\partial x},\qquad e_{i,j}:=\frac{\partial r_{n,m}}{\partial r_{i,j}} .
 \end{equation}
-This means that the gradient can be interpreted in terms of how much $r_{n,m}$ depends on each $r_{i,j}$ (the coefficient $e_{i,j}$) and of how much each cell depends on $x$, given by $\partial\delta_{i,j}/\partial x_i=2(x_i-y_j)$ (and $0$ for the other points $x_k$, $k\neq i$). In (3), each alignment $A$ enters with weight $e^{-\langle A,\Delta\rangle/\gamma}$, so cheap alignments weigh much more than expensive ones; normalised, these weights define a probability $p_\gamma(A)$ for each alignment. If we increase the cost $\delta_{i,j}$ of one cell slightly, only the alignments that pass through $(i,j)$ become more expensive, so soft-DTW increases in proportion to their share of the total weight. Hence $e_{i,j}=\partial r_{n,m}/\partial\delta_{i,j}$ is the probability that an alignment drawn from $p_\gamma$ passes through cell $(i,j)$, and $E=[e_{i,j}]$ is the \emph{expected alignment} $\mathbb E_\gamma[A]$. Computing this expectation naively costs $O(n^2m^2)$; instead, the paper back-propagates through the recursion. Since $r_{i,j}$ only influences its three successors,
+where $\partial\delta_{i,j}/\partial x_i=2(x_i-y_j)$. The gradient is therefore a sum over cells of how much each cell depends on $x$, weighted by $e_{i,j}$, how much soft-DTW depends on that cell.
+
+To interpret $e_{i,j}$, note that in (3) each alignment $A$ enters with weight $e^{-\langle A,\Delta\rangle/\gamma}$, so cheap alignments weigh much more than expensive ones. Normalizing these weights gives a distribution $p_\gamma(A)\propto e^{-\langle A,\Delta\rangle/\gamma}$ over alignments. If we increase the cost $\delta_{i,j}$ of one cell slightly, only the alignments that pass through $(i,j)$ become more expensive, so soft-DTW increases in proportion to their share of the total weight. Hence $e_{i,j}$ is the probability that an alignment drawn from $p_\gamma$ passes through cell $(i,j)$, and $E=[e_{i,j}]$ is the \emph{expected alignment} $\mathbb E_\gamma[A]$.
+
+To compute $E$, the paper back-propagates through the recursion. Since $r_{i,j}$ only influences its three successors,
 \begin{equation}
 e_{i,j}=\sum_{(k,l)\in\{(i+1,j),(i,j+1),(i+1,j+1)\}} e_{k,l}\,\exp\!\big((r_{k,l}-r_{i,j}-\delta_{k,l})/\gamma\big),\qquad e_{n,m}=1,
 \end{equation}
-where each exponential is the softmax weight of $r_{i,j}$ inside $r_{k,l}$, and can be read directly from the table $R=[r_{i,j}]$ computed in the forward pass, which is therefore kept in memory. As $\gamma\to0$, $E$ tends to the optimal DTW path $A^\star$, whose discontinuous dependence on $x$ is what soft-DTW removes (Fig.~\ref{fig:E}).
+where each exponential is the softmax weight of $r_{i,j}$ inside $r_{k,l}$. It can be read directly from the table $R=[r_{i,j}]$ computed in the forward pass, which is therefore kept in memory. As $\gamma\to0$, $E$ tends to the optimal DTW path $A^\star$ (Fig.~\ref{fig:E}).
+With this gradient, soft-DTW can be used as a loss, for instance to compute the barycenter of series $y_1,\dots,y_N$, the series $x$ that solves $\min_x\sum_i \frac{\lambda_i}{m_i}\sdtw(x,y_i)$. The problem is not convex, so we only find a local minimum.
 
-These algorithms provide the tools to find a minimum of soft-DTW; note that this is only a local minimum, as the problem is not convex. We can use soft-DTW as a loss (or error) function to compute different objects from a set of time series, such as averages, clusters, classifiers or forecasts. The most popular one is the barycenter (average) of a set of series $y_1,\dots,y_N$, which is computed as the series $x$ that solves $\min_x\sum_i \frac{\lambda_i}{m_i}\sdtw(x,y_i)$; we find it with L-BFGS.
-
-In the recursion above, the three steps that can enter cell $(i,j)$ all cost the same $\delta_{i,j}$, which means that stretching time is free in soft-DTW. We propose to charge a fixed penalty $\omega\ge0$ for every step that stretches time ($\downarrow$ and $\rightarrow$), while the diagonal step $\searrow$ keeps its cost:
+In the recursion above, the three steps that enter cell $(i,j)$ all cost $\delta_{i,j}$, so stretching time is free: one point of $x$ can be matched with a long segment of $y$ at no extra cost, which may lead to degenerate forecasts (Sec.~\ref{sec:forecast}). We propose to charge a fixed penalty $\omega\ge0$ for every step that stretches time, $(i,j)\to(i+1,j)$ and $(i,j)\to(i,j+1)$, while the diagonal step $(i,j)\to(i+1,j+1)$ keeps its cost:
 \begin{equation}
 r_{i,j}=\minop\{r_{i-1,j-1}+\delta_{i,j},\; r_{i-1,j}+\delta_{i,j}+\omega,\; r_{i,j-1}+\delta_{i,j}+\omega\}.
 \end{equation}
-We call it soft-DTW$_\omega$. Forward and backward passes are unchanged, so the gradient is computed as before. The motivation is that soft-DTW has a built-in preference: for large $\gamma$, $E$ concentrates around the diagonal whatever the data (Fig.~\ref{fig:E}, right), and the penalty is a way to control how much warping is allowed (Fig.~\ref{fig:prior} in the appendix).
+We call it soft-DTW$_\omega$. In soft-DTW, warping is only controlled indirectly through $\gamma$: for large $\gamma$ the costs barely matter, so $E$ spreads over all alignments, which concentrate around the diagonal simply because most paths pass there (Fig.~\ref{fig:E}, right). Note that when $\omega=0$ we get the soft-DTW, and as $\omega\to\infty$ only the diagonal path remains, i.e.\ the squared Euclidean distance when $n=m$ (Fig.~\ref{fig:prior} in the appendix).
 
 % ======================================================================
 \section{Data}
 \label{sec:data}
 
-We use 13 univariate datasets of the UCR archive~\cite{ucr2018} (loaded with \texttt{tslearn}~\cite{tavenard2020tslearn}, which we also use for the DBA baseline and as a numerical cross-check), chosen to span domains (ECG, motion, image outlines, power demand, synthetic), lengths (24 to 512) and numbers of classes (2 to 60), while keeping the quadratic cost of DTW manageable on a laptop (Table~\ref{tab:data}). The paper used a subset of 79 datasets without stating the selection criterion.
+We use 84 univariate datasets of the UCR archive~\cite{ucr2018} (loaded with \texttt{tslearn}~\cite{tavenard2020tslearn}, which we also use for the DBA baseline and as a numerical cross-check), following the lists of the paper for each experiment (Table~\ref{tab:data} in the appendix): 79 for barycenters, which we also use for nearest centroid, and 76 for forecasting. They span domains (ECG, motion, image outlines, power demand, spectra, synthetic), lengths (24 to 2709) and numbers of classes (2 to 60). $k$-means is the most expensive experiment, so we keep the 41 smallest of the 58 datasets of the paper.
 
-All series are z-normalised (mean 0, standard deviation 1 per series), as provided by the UCR archives, so pointwise costs $\delta_{i,j}$ are $O(1)$. To check whether the data actually contain the temporal distortions DTW is designed for, we drew 200 random pairs of series of the same class per dataset and measured (i) the global lag maximising their cross-correlation and (ii) the fraction of the Euclidean cost removed by DTW, $1-\mathrm{dtw}/\|x-y\|^2$. Two regimes appear. Datasets such as CBF, Trace, SyntheticControl or ECG200 contain large global shifts (10\% of the pairs are shifted by 15--35\% of the length). Others (Coffee, ArrowHead, Plane) are globally aligned (lag $0$), yet DTW still removes 68--90\% of the Euclidean cost: the variability is made of \emph{local} accelerations and stretches, which a global shift cannot fix but warping can. In every dataset DTW removes between 48\% and 96\% of the within-class Euclidean cost, which supports using an elastic geometry on all of them.
+All series are z-normalised (mean 0, standard deviation 1 per series), so pointwise costs $\delta_{i,j}$ are $O(1)$. To check whether the data actually contain the temporal distortions DTW is designed for, we drew 200 random pairs of series of the same class per dataset and measured (i) the global lag maximising their cross-correlation, (ii) the share of steps of the optimal DTW path that stretch time, i.e.\ the steps that $\omega$ charges, and (iii) the fraction of the Euclidean cost removed by DTW, $1-\mathrm{dtw}/\|x-y\|^2$ (Table~\ref{tab:diag} in the appendix). Two regimes appear. 45 datasets contain large global shifts (10\% of the pairs are shifted by more than 10\% of the length), whereas 32 are globally aligned (median lag $0$). Note that DTW only corrects local stretches, if the whole series is shifted, it still has to match the end points, which are fixed. So we do not only look at the lag, but also at the stretches between both series. The optimal path stretches time in 14\% (Wine) to 90\% (CinCECGTorso) of its steps (median 60\%), and DTW removes 10\% (Wine) to 96\% (Trace) of the Euclidean cost (median 82\%). However, a large value does not always mean that the series are deformed in time, because DTW can also stretch time to match noise. For example, between two series of pure white noise, 50\% of its steps already stretch time and it removes about 70\% of the cost. Only the datasets clearly above these values show real deformations, which is the case of most of them.
 
-\begin{table}[t]
-\centering\small
-\caption{Datasets and diagnosis, over 200 random pairs $(x,y)$. Lag $=\frac{100}{n}\big|\arg\max_k \sum_t (x_t-\bar x)(y_{t+k}-\bar y)\big|$. Interpreted as the shift that best superimposes the two series (cross-correlation), in \% of the length $n$; median / 90th percentile over the pairs. DTW gain $=1-\mathrm{dtw}(x,y)/|x-y|^2$.}
-\label{tab:data}
-\begin{tabular}{lrrrrcc}
-\toprule
-Dataset & Train & Test & Length & Classes & Lag \% (med / p90) & DTW gain \\
-\midrule
-ItalyPowerDemand & 67 & 1029 & 24 & 2 & 0.0 / 8.3 & 0.48 \\
-SyntheticControl & 300 & 300 & 60 & 6 & 3.3 / 35.2 & 0.76 \\
-TwoLeadECG & 23 & 1139 & 82 & 2 & 2.4 / 6.1 & 0.90 \\
-ECG200 & 100 & 100 & 96 & 2 & 2.1 / 19.8 & 0.79 \\
-MedicalImages & 381 & 760 & 99 & 10 & 1.0 / 8.2 & 0.78 \\
-CBF & 30 & 900 & 128 & 3 & 4.7 / 25.8 & 0.85 \\
-ECGFiveDays & 23 & 861 & 136 & 2 & 1.5 / 3.7 & 0.90 \\
-Plane & 105 & 105 & 144 & 7 & 0.0 / 0.7 & 0.90 \\
-GunPoint & 50 & 150 & 150 & 2 & 0.7 / 5.3 & 0.77 \\
-ArrowHead & 36 & 175 & 251 & 3 & 0.0 / 0.0 & 0.85 \\
-Trace & 100 & 100 & 275 & 4 & 4.7 / 14.6 & 0.96 \\
-Coffee & 28 & 28 & 286 & 2 & 0.0 / 0.0 & 0.68 \\
-ShapesAll & 600 & 600 & 512 & 60 & 1.2 / 27.1 & 0.93 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 % ======================================================================
 \section{Results}
 
 \subsection{Implementation and verification}
-Forward and backward passes are compiled with Numba, with the soft-minimum computed in a numerically stable way (log-sum-exp trick); a PyTorch \texttt{autograd.Function} calls them, and a second, pure PyTorch version processes whole anti-diagonals at once ($n+m$ sequential steps instead of $nm$). We check the soft-DTW value $r_{n,m}$ (Algorithm 1) and the expected alignment $E$ (Algorithm 2) against \emph{brute-force enumeration of every alignment} (all Delannoy paths, $n,m\le5$, $\gamma\in[10^{-2},10]$, error $<10^{-10}$), the gradient against finite differences, the bound $\mathrm{dtw}-\gamma\log|\mathcal A|\le\sdtw\le\mathrm{dtw}$, the agreement with \texttt{tslearn}, and the custom backward against autograd. All variants scale as $O(nm)$ (fitted log-log slopes $2.02$--$2.04$), but constants differ by orders of magnitude: for $n=m=64$ forward+backward takes $0.3$\,ms with Numba, $20$\,ms with the same code in pure Python and $0.75$\,s with a cell-by-cell PyTorch forward differentiated by autograd, which confirms the paper's remark that a custom backward is essential.
+We implemented the forward and backward recursions in Numba and wrapped them in a PyTorch loss with the hand-written backward. We checked the value and the expected alignment $E$ against brute-force enumeration of every alignment (error $<10^{-10}$), the gradient against finite differences, and the results against \texttt{tslearn}. Both recursions are $O(nm)$, but for $n=m=64$ computing the value and the gradient with our code is about $65\times$ faster than the same code in pure Python and $2400\times$ faster than differentiating the forward with autograd, which confirms the paper's remark that a custom backward is essential.
 
 \subsection{Barycenters and $k$-means}
-Protocol as in the paper: for each dataset, 10 random draws of 10 series of one class; barycenters from the same initialisation (random $\mathcal N(0,1)$ or Euclidean mean) with at most 100 iterations; soft-DTW with L-BFGS, DBA~\cite{petitjean2011global} (\texttt{tslearn}) and a batch subgradient method with backtracking line search~\cite{schultz2018nonsmooth}. All methods are scored with the \emph{hard} DTW objective (Eq.~4 with $\gamma=0$), which is the objective DBA itself minimises. $k$-means uses $k$ = number of classes, at most 30 Lloyd and 100 barycenter iterations, training sets capped at 100 series, 3 random initialisations (random series) and a Euclidean $k$-means initialisation.
+We compute the barycenters with four methods, following the same methodology as in the paper, (10 random draws of 10 series of one class, random $\mathcal N(0,1)$ or Euclidean mean, 100 iterations at most). Soft-DTW and our soft-DTW$_\omega$ (with $\omega=0.1$ and $\omega=1$) are minimised with L-BFGS, for $\gamma\in\{1,0.1,0.01,0.001\}$. The other two minimise the hard DTW, which is not differentiable: DBA~\cite{petitjean2011global}, the classical method (implementation of \texttt{tslearn}), alternates between computing the optimal DTW paths and averaging the points matched to each point of the barycenter, while the subgradient method~\cite{schultz2018nonsmooth} descends along a subgradient of the DTW.  For $k$-means we just use these four methods to compute the centroid of each cluster at every Lloyd iteration, on the training set of each dataset, with $k$ equal to the number of classes, at most 30 Lloyd and 100 barycenter iterations, and the two same initialisations as in the barycenters. All methods are scored with the same loss, the hard DTW objective $\sum_i \mathrm{dtw}(x,y_i)$.
 
-\begin{table}[t]
-\centering\small
-\caption{Percentage of datasets on which soft-DTW (resp.\ soft-DTW$_\omega$) reaches a lower hard-DTW loss than DBA / the subgradient method. Ours (12 datasets for barycenters, 10 for $k$-means) vs.\ the paper (79 datasets) in parentheses. Soft-DTW$_\omega$ uses the same draws and initialisations, with $\omega=0.1$ (left of the slash) and $\omega=1$ (right).}
-\label{tab:repro}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lllcccc}
-\toprule
-& Method & Compared with & $\gamma=1$ & $\gamma=0.1$ & $\gamma=0.01$ & $\gamma=0.001$ \\
-\midrule
-\multirow{8}{*}{\rotatebox{90}{Barycenters}}
-& \multirow{4}{*}{soft-DTW} & DBA, random init & 58 (41) & 92 (94) & 100 (100) & 100 (97) \\
-& & DBA, Euclidean init & 8 (4) & 25 (47) & 75 (80) & 100 (90) \\
-& & subgrad., random init & 75 (96) & 100 (97) & 100 (97) & 100 (97) \\
-& & subgrad., Euclidean init & 17 (35) & 75 (72) & 92 (92) & 100 (97) \\
-\cmidrule{2-7}
-& \multirow{4}{*}{\shortstack[l]{soft-DTW$_\omega$\\{\scriptsize $\omega=0.1$ / $\omega=1$}}} & DBA, random init & 58 / 58 & 83 / 58 & 83 / 58 & 83 / 58 \\
-& & DBA, Euclidean init & 8 / 8 & 17 / 8 & 8 / 8 & 8 / 8 \\
-& & subgrad., random init & 75 / 83 & 100 / 100 & 100 / 100 & 100 / 100 \\
-& & subgrad., Euclidean init & 17 / 17 & 50 / 17 & 58 / 17 & 58 / 17 \\
-\midrule
-\multirow{8}{*}{\rotatebox{90}{$k$-means}}
-& \multirow{4}{*}{soft-DTW} & DBA, random init & 10 (16) & 50 (25) & 70 (60) & 90 (77) \\
-& & DBA, Euclidean init & 10 (29) & 10 (24) & 60 (55) & 90 (69) \\
-& & subgrad., random init & 20 (42) & 60 (58) & 100 (76) & 90 (96) \\
-& & subgrad., Euclidean init & 10 (46) & 10 (50) & 90 (66) & 100 (84) \\
-\cmidrule{2-7}
-& \multirow{4}{*}{\shortstack[l]{soft-DTW$_\omega$\\{\scriptsize $\omega=0.1$ / $\omega=1$}}} & DBA, random init & 10 / 10 & 40 / 10 & 40 / 20 & 40 / 20 \\
-& & DBA, Euclidean init & 10 / 0 & 10 / 0 & 10 / 0 & 20 / 0 \\
-& & subgrad., random init & 20 / 20 & 70 / 30 & 60 / 30 & 60 / 30 \\
-& & subgrad., Euclidean init & 10 / 0 & 20 / 0 & 10 / 0 & 20 / 0 \\
-\bottomrule
-\end{tabular}
-\end{table}
+Table~\ref{tab:repro} (in the appendix) reproduces the paper's benchmark for barycenters and $k$-means and adds soft-DTW$_\omega$. For soft-DTW our percentages almost coincide with the paper's, small $\gamma$ beats DBA almost always, $\gamma=1$ rarely does (in $k$-means even less than in the paper), and the gap is larger from a random start. The table, however, hides that the gains are small, the median soft-DTW/DBA loss ratio is $0.86$ from a random start and only $0.97$ from the Euclidean mean ($\gamma=0.01$). Large gains only appear when DBA is trapped in a poor local minimum, as on Plane ($0.26$). The choice of $\gamma$ is a trade-off, with $\gamma=0.001$ soft-DTW wins most often but takes $10\times$ the time of DBA, as the objective becomes nearly non-smooth, while $\gamma=1$ gives smooth barycenters (Figs.~\ref{fig:bary}--\ref{fig:kmeans} in the appendix) but a $1.6\times$ higher DTW loss.
 
-Table~\ref{tab:repro} reproduces the paper's benchmark for barycenters and $k$-means and also adds soft-DTW$_\omega$ to the comparison. For soft-DTW we obtain results similar to the paper's: small $\gamma$ beats DBA almost always, $\gamma=1$ rarely does, and the gap is larger from a random start. For barycenters with a random start the median soft-DTW/DBA loss ratio is $0.86$ ($\gamma=0.01$), down to $0.26$ on Plane ($\gamma=0.1$), where DBA is trapped in a poor local minimum; from the Euclidean mean, which is already a good start, the gain is only $3$--$4\%$ (median ratio $0.97$). For $k$-means the gains shrink further (median ratio $0.97$ for $\gamma\le0.01$). As for the cost, with $\gamma=0.001$ a soft-DTW barycenter takes $14\times$ (and a $k$-means run $16\times$) the time of DBA, because the objective becomes nearly non-smooth and L-BFGS needs many more steps. Conversely, $\gamma=1$ gives visually smooth barycenters and centroids, as in the paper's qualitative figures, which we reproduce in the appendix (Figs.~\ref{fig:bary}--\ref{fig:kmeans}), but losses up to $3\times$ that of DBA, mainly because smoothness and fidelity to DTW pull in opposite directions, and the hard-DTW metric only rewards the latter. Finally, the subgradient baseline is very sensitive to its step size, which inflates the win rates against it.
-
-Our soft-DTW$_\omega$ outperforms soft-DTW from a random start: with $\gamma=\omega=0.1$ its barycenters have an $8\%$ lower DTW loss than soft-DTW ($\gamma=0.01$) and are computed $1.3\times$ faster, since the penalty removes many degenerate paths from the soft-minimum. It beats DBA on fewer datasets than soft-DTW, but by more where DBA is trapped (down to $0.21\times$ its loss). From the Euclidean mean and in $k$-means, plain soft-DTW remains best. Decreasing $\gamma$ brings soft-DTW closer to the DTW loss used for scoring, so its win rate against DBA rises to 100\%; soft-DTW$_\omega$ instead gets closer to DTW plus a warping penalty, a different objective, so its win rate does not improve.
+Our soft-DTW$_\omega$ does not improve the barycenters. From a random start, $\omega=0.1$ ties with soft-DTW with the same $\gamma$ (median loss ratio $1.00$--$1.02$) and $\omega=1$ is worse ($1.16$--$1.23$ for $\gamma\le0.1$). From the Euclidean mean and in $k$-means, plain soft-DTW remains best. For $\gamma\le0.01$ the loss of soft-DTW$_\omega$ is $12$--$15\%$ ($\omega=0.1$) to $47$--$51\%$ ($\omega=1$) higher for barycenters, and $5$--$7\%$ to $24$--$36\%$ higher for $k$-means. In exchange it is faster, with $\gamma\le0.01$ its barycenters are computed $1.6$--$1.7\times$ ($\omega=0.1$) and $3.7\times$ ($\omega=1$) faster, probably since the penalty removes many degenerate paths from the soft-minimum. Decreasing $\gamma$ brings soft-DTW closer to the DTW loss used for scoring, so its win rate against DBA rises to 85--97\%; soft-DTW$_\omega$ instead gets closer to DTW plus a warping penalty, a different objective, so its win rate does not improve.
 
 \subsection{Nearest-centroid classification}
-We can also use the barycenter to classify series. Each class is represented by the barycenter of its training series (its centroid), and every new series is given the class of the closest centroid. The paper uses this to compare soft-DTW and DBA barycenters; we add soft-DTW$_\omega$.
+We can also use the barycenter to classify series. Each class is represented by the barycenter of its training series (its centroid), and every new series is given the class of the closest centroid.
 
-As in the paper, we merge the train and test sets of each dataset and split them randomly into train (50\%), validation (25\%) and test (25\%), three times. Centroids are computed on the train part, starting from the Euclidean mean of each class. Each method uses its own distance to find the closest centroid: hard DTW for DBA, $\sdtw$ for soft-DTW and soft-DTW$_\omega$ for soft-DTW$_\omega$. The parameters $\gamma$ (15 values between $10^{-3}$ and $10$) and $\omega\in\{0.1,1\}$ are chosen on the validation part.
+As in the paper, we merge the train and test sets of each dataset and split them randomly into train (50\%), validation (25\%) and test (25\%), three times. Centroids are computed on the train part, starting from the Euclidean mean of each class. Each method uses its own distance to find the closest centroid: hard DTW for DBA, $\sdtw$ for soft-DTW and soft-DTW$_\omega$ for soft-DTW$_\omega$. The parameters are chosen on the validation part, $\gamma$ among 15 values between $10^{-3}$ and $10$ for soft-DTW, and $\gamma$ among 5 of these values and $\omega\in\{0.1,1\}$ for soft-DTW$_\omega$.
 
-The key insight is that soft-DTW centroids classify better than DBA centroids: they are at least as accurate on 83\% of the datasets (paper: 75\%). Soft-DTW$_\omega$ does not improve on soft-DTW: it is better on 6 datasets and worse on 4.
+The key insight is that soft-DTW centroids classify better than DBA centroids, they are at least as accurate on 89\% of the 79 datasets (paper: 75\%; Fig.~\ref{fig:nc} in the appendix), with a mean accuracy of 0.72 against 0.67 (0.61 for Euclidean centroids). Soft-DTW$_\omega$, compared with soft-DTW restricted to the same 5 values of $\gamma$, is better on 44 datasets, worse on 32, and has the same mean accuracy (0.72; Wilcoxon test: $p=0.50$).
 
 \subsection{Multistep-ahead forecasting}
-Soft-DTW can also be used as a training loss. Following the paper, we train a network to forecast the end of a series: it sees the first 60\% of the series and must predict the remaining 40\%. The network is an MLP (one hidden layer of 256 sigmoid units, trained with Adam for 400 epochs; the paper does not give these values). We train it with three losses: the Euclidean loss, soft-DTW and our soft-DTW$_\omega$. The soft-DTW and soft-DTW$_\omega$ networks are trained in two ways: from scratch (random weights), or by taking the network already trained with the Euclidean loss and continuing its training with soft-DTW (resp.\ soft-DTW$_\omega$). We use 13 datasets.
+\label{sec:forecast}
+Soft-DTW can also be used as a training loss. Following the paper, an MLP (one hidden layer of 256 sigmoid units, trained with Adam for 400 epochs) sees the first 60\% of each series and forecasts the remaining 40\%. We train it on 76 datasets with the Euclidean loss, soft-DTW or our soft-DTW$_\omega$, the last two either from random weights or from the network already trained with the Euclidean loss. The test forecasts are evaluated with DTW and with the Euclidean distance, and Table~\ref{tab:forecast} (in the appendix) gives the average rank of each loss over the datasets (1 = best).
 
-Once trained, each network forecasts the test series, and we measure the error of these forecasts in two ways: with DTW, which forgives small shifts in time, and with the Euclidean distance, which does not. On each dataset we rank the losses from best (1) to worst, and Table~\ref{tab:forecast} gives the average rank over the 13 datasets, next to the paper's values.
+As in the paper, when the forecasts are evaluated with DTW, the networks trained with soft-DTW and a small $\gamma$ rank best, whereas with the Euclidean distance the network trained with the Euclidean loss does. Moreover, when training starts from the Euclidean network, the smaller $\gamma$, the better the DTW rank.
 
-\begin{table}[h]
-\centering\small
-\caption{Average rank (1 = best) of each training loss on the test forecasts, over 13 datasets; the paper's values (79 datasets) in parentheses. Rows soft-DTW$_\omega$: rank of soft-DTW$_\omega$ with $\omega=0.1$ (left of the slash) and $\omega=1$ (right) when it replaces soft-DTW with the same $\gamma$.}
-\label{tab:forecast}
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{lllccccc}
-\toprule
-Metric & Init & & Euclidean & $\gamma=1$ & $\gamma=0.1$ & $\gamma=0.01$ & $\gamma=0.001$ \\
-\midrule
-\multirow{4}{*}{DTW} & \multirow{2}{*}{random} & soft-DTW & 3.69 (3.46) & 3.92 (3.55) & 2.31 (3.33) & 2.23 (2.79) & 2.85 (1.87) \\
-& & soft-DTW$_\omega$ ($\omega=0.1$ / $1$) & & 3.92 / 3.92 & 2.15 / 3.00 & 2.08 / 3.31 & 2.08 / 3.38 \\
-& \multirow{2}{*}{Euclidean} & soft-DTW & 3.92 (4.21) & 4.46 (3.96) & 2.85 (3.42) & 2.08 (2.12) & 1.69 (1.29) \\
-& & soft-DTW$_\omega$ ($\omega=0.1$ / $1$) & & 4.46 / 4.08 & 2.46 / 3.15 & 2.38 / 2.92 & 2.46 / 2.92 \\
-\midrule
-\multirow{4}{*}{Euclidean} & \multirow{2}{*}{random} & soft-DTW & 1.31 (1.05) & 1.69 (2.41) & 3.46 (3.42) & 4.00 (4.13) & 4.54 (3.99) \\
-& & soft-DTW$_\omega$ ($\omega=0.1$ / $1$) & & 1.69 / 1.77 & 3.31 / 2.00 & 3.15 / 1.92 & 3.23 / 1.85 \\
-& \multirow{2}{*}{Euclidean} & soft-DTW & 2.77 (1.70) & 1.62 (2.99) & 2.38 (3.38) & 3.77 (3.64) & 4.46 (3.29) \\
-& & soft-DTW$_\omega$ ($\omega=0.1$ / $1$) & & 1.62 / 1.69 & 2.23 / 2.38 & 2.77 / 2.38 & 2.62 / 2.23 \\
-\bottomrule
-\end{tabular}
-\end{table}
+We also find two differences with the paper. First, training soft-DTW from random weights with a very small $\gamma$ ($0.001$) is unstable, on 18 of the 76 datasets the resulting network forecasts much worse than the Euclidean one, even when measured with DTW. These failures happen mostly on datasets whose series are already aligned in time, such as the hand-bone outlines (\emph{Phalanx}) and the food spectra, 16 of the 18 have almost no time shift between series of the same class (Sec.~\ref{sec:data}). On such data there is nothing to warp, and the freedom to stretch time only adds ways to forecast badly. Starting from the Euclidean network avoids the problem. Second, ignoring time causes shifts in the predictions, which raise their Euclidean error to $1.6$--$2.4$ times that of the Euclidean network.
 
-As in the paper, when the forecasts are evaluated with DTW, the networks trained with soft-DTW and a small $\gamma$ rank best, whereas with the Euclidean distance the network trained with the Euclidean loss does. Moreover, when training starts from the Euclidean network, the smaller $\gamma$, the better the DTW rank: for $\gamma\le0.01$ the median test DTW is $19$--$20\%$ lower than that of the Euclidean network.
+Fig.~\ref{fig:forecast} (in the appendix) shows a more serious failure. On ShapesAll, the network trained with soft-DTW predicts an almost flat line with a few isolated spikes, and yet its test DTW is \emph{lower} than that of the Euclidean network ($6.6$ vs.\ $9.3$). DTW can match the whole flat part of the forecast with the single instant where the true series crosses that value, and the rest of the true shape with the spikes, so such predictions are cheap for DTW, both when training and when evaluating. This is not an isolated case, with $\gamma=0.01$, on 18 of the 76 datasets soft-DTW has a lower DTW than the Euclidean network but more than twice its Euclidean error. Soft-DTW does not penalise these stretchings~\cite{leguen2019shape}, soft-DTW$_\omega$ does, by charging $\omega$ for each of them.
 
-We also find two differences with the paper. First, with $\gamma=0.001$ and random weights, training is unstable on some datasets: on Coffee the test DTW is $3.2\times$ that of the Euclidean network, as also reported in~\cite{zeitler2023stabilizing}, and starting from the Euclidean network removes the problem. Second, ignoring time has a high price: soft-DTW forecasts have the right shape but at the wrong place, so their Euclidean error is $1.5\times$ ($\gamma=0.1$) to $3.4\times$ ($\gamma=0.001$) that of the Euclidean network.
-
-Beyond these differences, Fig.~\ref{fig:forecast} shows a more serious failure. On ShapesAll, the network trained with soft-DTW predicts an almost flat line with a few isolated spikes, and yet its test DTW is \emph{lower} than that of the Euclidean network ($6.6$ vs.\ $9.3$). The reason is that DTW can match a single point of the prediction with a whole segment of the true series: one spike at the right height is enough to ``cover'' an entire rise. Such predictions are therefore cheap for DTW, both when training and when evaluating. Soft-DTW does not penalise these stretchings~\cite{leguen2019shape}; soft-DTW$_\omega$ does, by charging $\omega$ for each of them.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{forecast_omega_examples.png}
-\caption{Test forecasts (last 40\%) of networks trained from random weights with soft-DTW and with soft-DTW$_\omega$ ($\omega=1$), $\gamma=0.01$. On ShapesAll soft-DTW degenerates into a flat line with spikes, which DTW scores better than the Euclidean forecast; the warping penalty removes it.}
-\label{fig:forecast}
-\end{figure}
-
-The soft-DTW$_\omega$ rows of Table~\ref{tab:forecast} show the effect of this penalty. From random weights, a small penalty ($\omega=0.1$) is almost free: it improves the DTW rank of soft-DTW for every $\gamma\le0.1$, and for $\gamma\le0.01$ it also lowers the Euclidean error by $30\%$. A larger penalty ($\omega=1$) loses $6$--$9\%$ in DTW but divides the Euclidean error by $2$ to $3$, on all 13 datasets, which brings its Euclidean rank close to that of the Euclidean network. The penalty also removes the failures described above: on ShapesAll the flat line with spikes disappears (Fig.~\ref{fig:forecast}), and with $\gamma=0.001$ the unstable runs are fixed (test DTW $1.44\to0.44$ on Coffee and $0.69\to0.35$ on Plane, $\omega=1$). From the Euclidean network, which already avoids these failures, the effect is small.
+The soft-DTW$_\omega$ rows of Table~\ref{tab:forecast} show the effect of this penalty. From random weights, a small penalty ($\omega=0.1$) keeps almost the same DTW error as soft-DTW, but lowers its Euclidean error by $14$--$19\%$ (for $\gamma\le0.01$). With a larger penalty ($\omega=1$), the forecasts are as good as those of the Euclidean network on the Euclidean error, and still $5$--$6\%$ better on the DTW error. The penalty also removes the failures described above, with $\gamma=0.001$, training fails on only one dataset instead of 18, and on ShapesAll the flat line with spikes disappears (Fig.~\ref{fig:forecast}). When training starts from the Euclidean network, $\omega=1$ beats the Euclidean network on both errors on 43\% of the datasets, against 20\% for soft-DTW.
 
 % ======================================================================
 \section{Conclusion}
-We re-implemented soft-DTW from scratch, verified it against exhaustive enumeration of alignments, and reproduced the paper's four experiments (barycenters, $k$-means, nearest centroid and forecasting) on 10--13 UCR datasets: the main claims hold, as do the trends in $\gamma$. Measuring magnitudes and costs shows their limits: large gains over DBA only from poor initialisations, and a 10--15$\times$ computational overhead for the small $\gamma$ that win. In forecasting, the free warping of soft-DTW leads to unstable training and degenerate predictions that DTW itself scores well. Charging a penalty $\omega$ for each time-stretching step fixes these failures and gives a controllable trade-off between shape and timing. It also improves barycenters from poor initialisations, but not from a good one, and it does not improve $k$-means or nearest-centroid classification.
+We re-implemented and verified soft-DTW from scratch, and reproduced the paper's four experiments on 41--79 UCR datasets. The main claims hold, as do the trends in $\gamma$. In forecasting from random weights, the free warping of soft-DTW leads to failed training and degenerate predictions that DTW itself scores well. Charging a penalty $\omega$ for each time stretching step fixes almost all these failures, but it does not improve barycenters, $k$-means or nearest-centroid classification, although it computes barycenters faster.
 
 
 \bibliographystyle{plain}
@@ -217,7 +131,133 @@ We re-implemented soft-DTW from scratch, verified it against exhaustive enumerat
 
 \appendix
 % ======================================================================
-\section{Additional figures}
+\section{Additional tables and figures}
+
+\begin{table}[h]
+\centering\small
+\caption{Datasets of each experiment: minimum / median / maximum over the datasets.}
+\label{tab:data}
+\begin{tabular}{lcccc}
+\toprule
+Experiment & Datasets & Training series & Length & Classes \\
+\midrule
+Barycenters, nearest centroid & 79 & 16 / 300 / 8926 & 24 / 300 / 2709 & 2 / 3 / 60 \\
+Forecasting & 76 & 16 / 217 / 8926 & 24 / 276 / 1639 & 2 / 4 / 60 \\
+$k$-means & 41 & 16 / 175 / 1000 & 60 / 150 / 577 & 2 / 4 / 50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Diagnosis of the 84 datasets, over 200 random pairs $(x,y)$ of the same class. Lag $=\frac{100}{n}\big|\arg\max_k \sum_t (x_t-\bar x)(y_{t+k}-\bar y)\big|$, the shift that best superimposes the two series (cross-correlation), in \% of the length $n$; median / 90th percentile over the pairs. Stretch $=$ \% of steps of the optimal DTW path that are not diagonal and DTW gain $=1-\mathrm{dtw}(x,y)/\|x-y\|^2$; medians over the pairs.}
+\label{tab:diag}
+\resizebox{0.88\linewidth}{!}{%
+\begin{tabular}{lrrrr@{\hspace{6pt}}c@{\hspace{6pt}}lrrrr}
+\toprule
+Dataset & $n$ & Lag \% & Stretch \% & Gain & & Dataset & $n$ & Lag \% & Stretch \% & Gain \\
+\midrule
+Adiac & 176 & 0.0 / 0.0 & 15 & 0.75 & & MedicalImages & 99 & 1.0 / 8.2 & 77 & 0.78 \\
+ArrowHead & 251 & 0.0 / 0.0 & 59 & 0.85 & & MiddlePhalanxOutlineAgeGroup & 80 & 0.0 / 1.2 & 27 & 0.62 \\
+Beef & 470 & 0.0 / 0.2 & 72 & 0.64 & & MiddlePhalanxOutlineCorrect & 80 & 0.0 / 1.2 & 30 & 0.54 \\
+BeetleFly & 512 & 16.2 / 41.8 & 60 & 0.90 & & MiddlePhalanxTW & 80 & 0.0 / 1.2 & 26 & 0.66 \\
+BirdChicken & 512 & 11.1 / 32.2 & 68 & 0.87 & & MoteStrain & 84 & 2.4 / 15.6 & 68 & 0.52 \\
+Car & 577 & 0.0 / 3.2 & 47 & 0.96 & & NonInvasiveFetalECGThorax1 & 750 & 0.0 / 0.0 & 65 & 0.90 \\
+CBF & 128 & 4.7 / 25.8 & 58 & 0.85 & & NonInvasiveFetalECGThorax2 & 750 & 0.0 / 0.0 & 63 & 0.89 \\
+ChlorineConcentration & 166 & 0.0 / 0.0 & 53 & 0.49 & & OliveOil & 570 & 0.0 / 0.0 & 18 & 0.23 \\
+CinCECGTorso & 1639 & 2.0 / 22.3 & 90 & 0.80 & & OSULeaf & 427 & 17.1 / 47.1 & 67 & 0.90 \\
+Coffee & 286 & 0.0 / 0.0 & 54 & 0.68 & & PhalangesOutlinesCorrect & 80 & 0.0 / 1.2 & 34 & 0.56 \\
+Computers & 720 & 21.2 / 56.4 & 63 & 0.68 & & Phoneme & 1024 & 20.2 / 66.4 & 76 & 0.82 \\
+CricketX & 300 & 9.3 / 48.7 & 81 & 0.85 & & Plane & 144 & 0.0 / 0.7 & 20 & 0.90 \\
+CricketY & 300 & 8.8 / 49.1 & 79 & 0.84 & & ProximalPhalanxOutlineAgeGroup & 80 & 0.0 / 0.0 & 18 & 0.54 \\
+CricketZ & 300 & 11.0 / 44.8 & 80 & 0.82 & & ProximalPhalanxOutlineCorrect & 80 & 0.0 / 0.0 & 20 & 0.49 \\
+DiatomSizeReduction & 345 & 0.0 / 0.4 & 25 & 0.87 & & ProximalPhalanxTW & 80 & 0.0 / 0.0 & 18 & 0.54 \\
+DistalPhalanxOutlineAgeGroup & 80 & 0.0 / 1.2 & 31 & 0.69 & & RefrigerationDevices & 720 & 18.0 / 48.3 & 70 & 0.69 \\
+DistalPhalanxOutlineCorrect & 80 & 0.0 / 1.2 & 35 & 0.57 & & ScreenType & 720 & 19.9 / 47.1 & 60 & 0.63 \\
+DistalPhalanxTW & 80 & 0.0 / 1.2 & 26 & 0.73 & & ShapeletSim & 500 & 15.4 / 36.2 & 50 & 0.81 \\
+Earthquakes & 512 & 14.6 / 37.9 & 58 & 0.89 & & ShapesAll & 512 & 1.2 / 27.1 & 56 & 0.93 \\
+ECG200 & 96 & 2.1 / 19.8 & 67 & 0.79 & & SmallKitchenAppliances & 720 & 19.0 / 47.6 & 51 & 0.78 \\
+ECG5000 & 140 & 0.7 / 89.3 & 74 & 0.67 & & SonyAIBORobotSurface1 & 70 & 0.0 / 1.4 & 50 & 0.69 \\
+ECGFiveDays & 136 & 1.5 / 3.7 & 67 & 0.90 & & SonyAIBORobotSurface2 & 65 & 6.9 / 61.5 & 51 & 0.71 \\
+ElectricDevices & 96 & 19.3 / 49.2 & 48 & 0.72 & & StarLightCurves & 1024 & 2.1 / 12.8 & 72 & 0.92 \\
+FaceAll & 131 & 1.5 / 6.9 & 46 & 0.85 & & Strawberry & 235 & 0.0 / 0.4 & 59 & 0.62 \\
+FaceFour & 350 & 0.9 / 5.0 & 49 & 0.84 & & SwedishLeaf & 128 & 0.0 / 3.1 & 45 & 0.89 \\
+FacesUCR & 131 & 1.5 / 8.5 & 46 & 0.84 & & Symbols & 398 & 0.4 / 8.8 & 51 & 0.95 \\
+FiftyWords & 270 & 4.4 / 24.1 & 68 & 0.94 & & SyntheticControl & 60 & 3.3 / 35.2 & 49 & 0.76 \\
+Fish & 463 & 0.0 / 0.6 & 37 & 0.96 & & ToeSegmentation1 & 277 & 18.4 / 52.3 & 78 & 0.84 \\
+FordA & 500 & 19.9 / 45.7 & 62 & 0.89 & & ToeSegmentation2 & 343 & 14.9 / 50.1 & 82 & 0.81 \\
+FordB & 500 & 18.3 / 46.0 & 61 & 0.89 & & Trace & 275 & 4.7 / 14.6 & 69 & 0.96 \\
+GunPoint & 150 & 0.7 / 5.3 & 73 & 0.77 & & TwoLeadECG & 82 & 2.4 / 6.1 & 48 & 0.90 \\
+Ham & 431 & 0.0 / 0.0 & 71 & 0.63 & & TwoPatterns & 128 & 20.3 / 47.7 & 53 & 0.95 \\
+HandOutlines & 2709 & 0.0 / 0.0 & 34 & 0.95 & & UWaveGestureLibraryAll & 945 & 2.4 / 25.4 & 72 & 0.82 \\
+Haptics & 1092 & 0.0 / 11.4 & 63 & 0.93 & & UWaveGestureLibraryX & 315 & 7.1 / 37.1 & 69 & 0.74 \\
+Herring & 512 & 0.0 / 0.0 & 50 & 0.93 & & UWaveGestureLibraryY & 315 & 5.7 / 38.1 & 72 & 0.72 \\
+InlineSkate & 1882 & 4.7 / 23.5 & 80 & 0.87 & & UWaveGestureLibraryZ & 315 & 6.3 / 29.9 & 69 & 0.75 \\
+InsectWingbeatSound & 256 & 2.5 / 23.5 & 73 & 0.86 & & Wafer & 152 & 2.6 / 47.4 & 73 & 0.62 \\
+ItalyPowerDemand & 24 & 0.0 / 8.3 & 47 & 0.48 & & Wine & 234 & 0.0 / 0.0 & 14 & 0.10 \\
+LargeKitchenAppliances & 720 & 24.1 / 50.7 & 52 & 0.85 & & WordSynonyms & 270 & 9.4 / 51.1 & 75 & 0.89 \\
+Lightning2 & 637 & 6.8 / 34.6 & 79 & 0.83 & & Worms & 900 & 30.8 / 70.6 & 85 & 0.72 \\
+Lightning7 & 319 & 3.4 / 34.2 & 72 & 0.84 & & WormsTwoClass & 900 & 27.7 / 64.5 & 86 & 0.75 \\
+Meat & 448 & 0.0 / 0.0 & 30 & 0.51 & & Yoga & 426 & 9.0 / 29.6 & 65 & 0.89 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Percentage of datasets on which soft-DTW (resp.\ soft-DTW$_\omega$) reaches a lower hard-DTW loss than DBA / the subgradient method. Ours (79 datasets for barycenters, 41 for $k$-means) vs.\ the paper (79 and 57--58 datasets) in parentheses. Soft-DTW$_\omega$ uses the same draws and initialisations, with $\omega=0.1$ (left of the slash) and $\omega=1$ (right).}
+\label{tab:repro}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllcccc}
+\toprule
+& Method & Compared with & $\gamma=1$ & $\gamma=0.1$ & $\gamma=0.01$ & $\gamma=0.001$ \\
+\midrule
+\multirow{8}{*}{\rotatebox{90}{Barycenters}}
+& \multirow{4}{*}{soft-DTW} & DBA, random init & 42 (41) & 95 (94) & 100 (100) & 97 (97) \\
+& & DBA, Euclidean init & 4 (4) & 44 (47) & 78 (80) & 96 (90) \\
+& & subgrad., random init & 94 (96) & 100 (97) & 100 (97) & 100 (97) \\
+& & subgrad., Euclidean init & 27 (35) & 75 (72) & 92 (92) & 97 (97) \\
+\cmidrule{2-7}
+& \multirow{4}{*}{\shortstack[l]{soft-DTW$_\omega$\\{\scriptsize $\omega=0.1$ / $\omega=1$}}} & DBA, random init & 42 / 43 & 84 / 44 & 85 / 44 & 85 / 44 \\
+& & DBA, Euclidean init & 4 / 3 & 27 / 3 & 23 / 3 & 22 / 3 \\
+& & subgrad., random init & 94 / 96 & 100 / 99 & 100 / 99 & 100 / 99 \\
+& & subgrad., Euclidean init & 27 / 19 & 70 / 24 & 71 / 23 & 70 / 22 \\
+\midrule
+\multirow{8}{*}{\rotatebox{90}{$k$-means}}
+& \multirow{4}{*}{soft-DTW} & DBA, random init & 0 (16) & 32 (25) & 61 (60) & 85 (77) \\
+& & DBA, Euclidean init & 2 (29) & 24 (24) & 59 (55) & 85 (69) \\
+& & subgrad., random init & 10 (42) & 54 (58) & 80 (76) & 88 (96) \\
+& & subgrad., Euclidean init & 10 (46) & 32 (50) & 76 (66) & 98 (84) \\
+\cmidrule{2-7}
+& \multirow{4}{*}{\shortstack[l]{soft-DTW$_\omega$\\{\scriptsize $\omega=0.1$ / $\omega=1$}}} & DBA, random init & 0 / 0 & 27 / 7 & 22 / 7 & 24 / 7 \\
+& & DBA, Euclidean init & 2 / 0 & 24 / 0 & 15 / 0 & 17 / 0 \\
+& & subgrad., random init & 10 / 17 & 46 / 24 & 44 / 24 & 46 / 24 \\
+& & subgrad., Euclidean init & 5 / 2 & 34 / 5 & 27 / 5 & 29 / 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Average rank (1 = best) of each training loss on the test forecasts, over 76 datasets; the paper's values in parentheses. Each dataset ranks five networks: the one trained with the Euclidean loss and the four soft-DTW ones. The Euclidean network ranks 3.66 / 3.61 with DTW and 1.37 / 1.99 with the Euclidean distance (random / Euclidean init; paper: 3.46 / 4.21 and 1.05 / 1.70). Init ``Euclidean'': training starts from the Euclidean network. Rows soft-DTW$_\omega$: ranks when soft-DTW$_\omega$, with $\omega=0.1$ (left of the slash) or $\omega=1$ (right), replaces soft-DTW at every $\gamma$.}
+\label{tab:forecast}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllcccc}
+\toprule
+Metric & Init & & $\gamma=1$ & $\gamma=0.1$ & $\gamma=0.01$ & $\gamma=0.001$ \\
+\midrule
+\multirow{4}{*}{DTW} & \multirow{2}{*}{random} & soft-DTW & 3.88 (3.55) & 2.53 (3.33) & 2.36 (2.79) & 2.58 (1.87) \\
+& & soft-DTW$_\omega$ ($\omega=0.1$ / $1$) & 4.12 / 3.39 & 2.70 / 2.34 & 2.38 / 2.62 & 2.03 / 2.76 \\
+& \multirow{2}{*}{Euclidean} & soft-DTW & 4.11 (3.96) & 3.13 (3.42) & 2.30 (2.12) & 1.86 (1.29) \\
+& & soft-DTW$_\omega$ ($\omega=0.1$ / $1$) & 3.97 / 3.05 & 2.62 / 2.51 & 2.46 / 2.88 & 2.25 / 2.89 \\
+\midrule
+\multirow{4}{*}{Euclidean} & \multirow{2}{*}{random} & soft-DTW & 2.21 (2.41) & 3.49 (3.42) & 3.89 (4.13) & 4.04 (3.99) \\
+& & soft-DTW$_\omega$ ($\omega=0.1$ / $1$) & 2.49 / 4.32 & 4.24 / 3.16 & 3.57 / 2.73 & 3.28 / 2.72 \\
+& \multirow{2}{*}{Euclidean} & soft-DTW & 2.96 (2.99) & 3.01 (3.38) & 3.22 (3.64) & 3.82 (3.29) \\
+& & soft-DTW$_\omega$ ($\omega=0.1$ / $1$) & 3.04 / 2.87 & 3.38 / 3.16 & 3.16 / 3.13 & 2.86 / 3.11 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[h]
 \centering
@@ -228,9 +268,9 @@ We re-implemented soft-DTW from scratch, verified it against exhaustive enumerat
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.55\linewidth]{timing.png}
-\caption{Forward + backward time vs.\ length $n=m$ (log-log). All implementations are quadratic; Numba is $\sim$65$\times$ faster than the same code in pure Python and $\sim$2400$\times$ faster than a cell-by-cell PyTorch forward differentiated by autograd ($n=64$).}
-\label{fig:timing}
+\includegraphics[width=0.7\linewidth]{prior_zero_cost.png}
+\caption{Expected alignment $E$ between two identical constant series (all costs are zero), i.e.\ the data-independent prior of the soft-minimum over paths. Soft-DTW spreads it over a wide diagonal band; a warping penalty $\omega$ narrows it.}
+\label{fig:prior}
 \end{figure}
 
 \begin{figure}[h]
@@ -242,13 +282,6 @@ We re-implemented soft-DTW from scratch, verified it against exhaustive enumerat
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.8\linewidth]{interpolation_GunPoint.png}
-\caption{Weighted barycenters (dashed, weights $0.25,0.5,0.75$) between two GunPoint series (paper's Fig.~4). The Euclidean average blends the two pulses, whereas soft-DTW moves the pulse in time from one series to the other; soft-DTW$_\omega$ ($\gamma=\omega=1$) gives almost the same interpolation.}
-\label{fig:interp}
-\end{figure}
-
-\begin{figure}[h]
-\centering
 \includegraphics[width=\linewidth]{kmeans_CBF.png}
 \caption{$k$-means clusters on CBF (paper's Fig.~6), same random initialisation. Soft-DTW and soft-DTW$_\omega$ ($\gamma=1$, $\omega=1$) centroids are smooth; DBA centroids absorb the noise of the series.}
 \label{fig:kmeans}
@@ -256,10 +289,17 @@ We re-implemented soft-DTW from scratch, verified it against exhaustive enumerat
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.7\linewidth]{prior_zero_cost.png}
-\caption{Expected alignment $E$ between two identical constant series (all costs are zero), i.e.\ the data-independent prior of the soft-minimum over paths. Soft-DTW spreads it over a wide diagonal band; a warping penalty $\omega$ narrows it.}
-\label{fig:prior}
+\includegraphics[width=0.45\linewidth]{nearest_centroid_full.png}
+\caption{Nearest-centroid test accuracy of soft-DTW vs.\ DBA centroids on the 79 datasets (paper's Fig.~7), averaged over the three splits; each point is a dataset, and points above the diagonal are datasets where soft-DTW is more accurate.}
+\label{fig:nc}
 \end{figure}
 
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{forecast_omega_examples.png}
+\caption{Test forecasts (last 40\%) of networks trained from random weights with soft-DTW and with soft-DTW$_\omega$ ($\omega=1$), $\gamma=0.01$. On ShapesAll soft-DTW degenerates into a flat line with spikes, which DTW scores better than the Euclidean forecast; the warping penalty removes it.}
+\label{fig:forecast}
+\end{figure}
 
 \end{document}
