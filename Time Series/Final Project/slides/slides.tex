@@ -30,6 +30,14 @@
 % ----------------------------------------------------------------------
 \section{The problem}
 \begin{frame}{Comparing series that are shifted or stretched in time}
+\begin{overlayarea}{\textwidth}{3.3cm}
+\begin{onlyenv}<1>
+\begin{block}{Motivation: a loss between time series}
+Averaging, clustering, classifying series, or training a network that outputs a series, all need a loss between two series.\\[0.15cm]
+The Euclidean distance compares point $i$ with point $i$: it penalises series with the same shape, shifted or stretched in time.
+\end{block}
+\end{onlyenv}
+\begin{onlyenv}<2>
 \begin{columns}[T]
 \begin{column}{0.48\textwidth}
 \begin{block}{DTW: the cheapest monotone alignment}
@@ -40,16 +48,18 @@ with costs $\delta_{i,j}=\|x_i-y_j\|^2$; computed by dynamic programming in $O(n
 \end{block}
 \end{column}
 \begin{column}{0.48\textwidth}
-\begin{block}{DTW it is not differentiable}
+\begin{block}{DTW is not differentiable}
 The minimum jumps from one path to another when $x$ changes.
 \end{block}
 \end{column}
 \end{columns}
-\vspace{0.2cm}
+\end{onlyenv}
+\end{overlayarea}
 \centering
-\includegraphics[width=0.8\textwidth]{data_alignment.png}\\
+\only<1>{\includegraphics[width=0.8\textwidth]{data_alignment_euclidean.png}}%
+\only<2>{\includegraphics[width=0.8\textwidth]{data_alignment.png}}
 
-\note{Two series of the same class often have the same shape but are shifted or stretched in time. DTW finds the cheapest monotone alignment between their time steps; its value is the cost of that alignment, computed by dynamic programming in O(nm). But the minimum is not differentiable: when x changes the optimal path jumps, so DTW cannot be used as a loss.}
+\note{Step 1: many tasks on time series need a loss between two series. The Euclidean distance matches point i with point i, vertical lines, so it penalises series with the same shape, shifted in time: on CBF the jumps happen at different times, on GunPoint the hand moves slightly earlier. Step 2: DTW finds the cheapest monotone alignment, the tilted lines, by dynamic programming in O(nm). But the minimum is not differentiable: when x changes the optimal path jumps, so DTW cannot be used as a loss. That is the goal of the paper.}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -58,37 +68,32 @@ The minimum jumps from one path to another when $x$ changes.
 \begin{columns}[T]
 \begin{column}{0.5\textwidth}
 \small
-\vspace{-0.3cm}
-\[
-\minop(a_1,\dots,a_k)=-\gamma\log\sum_{l} e^{-a_l/\gamma}
-\]
-\vspace{-0.3cm}
-\[
-\sdtw(x,y)=\minop_{A\in\mathcal A_{n,m}}\langle A,\Delta(x,y)\rangle
-\]
-\vspace{-0.3cm}
-\[
-\nabla_x\sdtw=\sum_{i,j}e_{i,j}\,\frac{\partial\delta_{i,j}}{\partial x},\qquad E=\mathbb E_\gamma[A]
-\]
-$e_{i,j}$: probability that an alignment matches $x_i$ with $y_j$.
+\vspace{-0.15cm}
+\textbf{Soft-minimum}\par
+\centerline{$\displaystyle\minop(a_1,\dots,a_k)=-\gamma\log\sum_{l} e^{-a_l/\gamma}$}\par\smallskip
+\textbf{Soft-DTW:} the min of DTW becomes $\minop$\par
+\centerline{$\displaystyle\sdtw(x,y)=\minop_{A\in\mathcal A_{n,m}}\langle A,\Delta(x,y)\rangle$}\par\smallskip
+\textbf{Gradient:} pulls $x_i$ towards its matched $y_j$\par
+\centerline{$\displaystyle\nabla_{x_i}\sdtw=\sum_{j}e_{i,j}\,2(x_i-y_j)$}\par\smallskip
+{\footnotesize $e_{i,j}$: how much $x_i$ is matched with $y_j$, averaged over all alignments. $E=[e_{i,j}]$: the expected alignment.\par}
 \end{column}
 \begin{column}{0.46\textwidth}
 \vspace{-0.55cm}
 \begin{block}{Our setup}
 \footnotesize
 \begin{itemize}
-\item \textbf{Implementation:} written from scratch. Both soft-DTW and its gradient are computed by dynamic programming in $O(nm)$
-\item \textbf{Data:} UCR archive, univariate, z-normalized series with a fixed train/test split. We use the paper's lists: 79 datasets (76 for forecasting, 41 of its 58 for $k$-means).
-\item \textbf{Experiments:} the paper's four: barycenters, $k$-means, nearest centroid, forecasting, with random and euclidean initialization.
+\item \textbf{Implementation:} from scratch; value and gradient by dynamic programming in $O(nm)$.
+\item \textbf{Data:} UCR archive, the paper's dataset lists; for $k$-means only, we left out the most expensive ones.
+\item \textbf{Experiments:} the paper's four: barycenters, $k$-means, nearest centroid, forecasting.
 \end{itemize}
 \end{block}
 \end{column}
 \end{columns}
 \vspace{0.1cm}
 \centering
-\includegraphics[width=0.74\textwidth]{E_vs_gamma.png}\\
-{\scriptsize Colour: $E$; white: optimal DTW path. As $\gamma$ grows, the path becomes a diffuse band.}
-\note{Soft-DTW replaces the minimum of DTW by a soft-minimum with smoothing parameter gamma: it averages over all alignments, the cheap ones weighing much more; gamma to zero recovers DTW, and for gamma positive it is smooth. Its gradient is weighted by E, the expected alignment: the probability that an alignment goes through each cell. We implemented the two recursions that compute the value and the gradient from scratch and checked them exactly against brute force. We use the paper's own dataset lists from the UCR archive, 79 datasets, 76 for forecasting and 41 for k-means, the most expensive experiment, and reproduce the paper's four experiments.}
+\includegraphics[width=0.7\textwidth]{E_vs_gamma.png}\\
+{\scriptsize Colour: $e_{i,j}$; dashed white: optimal DTW path. Small $\gamma$: $E$ is the DTW path; large $\gamma$: a diffuse band.}
+\note{Soft-DTW replaces the minimum of DTW by a soft-minimum with smoothing parameter gamma: it averages over all alignments, the cheap ones weighing much more; gamma to zero recovers DTW, and for gamma positive it is smooth. To use it as a loss we need its gradient: each point x_i is pulled towards the points y_j it is matched with, each with a weight e_ij, how much x_i is matched with y_j averaged over all alignments. These weights form E, the expected alignment. We implemented the two recursions that compute the value and the gradient from scratch and checked them exactly against brute force. We use the paper's own dataset lists from the UCR archive, 79 datasets, 76 for forecasting and 41 for k-means, the most expensive experiment, and reproduce the paper's four experiments.}
 \end{frame}
 
 % ----------------------------------------------------------------------
