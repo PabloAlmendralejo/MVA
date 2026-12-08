@@ -122,13 +122,19 @@ Nearest centroid (higher accuracy) & \multicolumn{2}{c}{89\% (75\%)}\\
 
 \begin{frame}{A degenerate solution}
 \begin{center}
-\textbf{On ShapesAll, soft-DTW predicts a flat line with spikes, and DTW scores it better than the Euclidean forecast (6.6 vs 9.3).}
+\textbf{Soft-DTW predicts a flat line with spikes, yet DTW scores it better\\than the Euclidean forecast (6.6 vs 9.3).}
 \end{center}
-\includegraphics[width=\textwidth]{forecast_examples_slides.png}
-\begin{block}{Why}
-DTW can match one point of the prediction with a whole segment of the truth. Stretching time is free, so one spike at the right height ``covers'' an entire rise. On 18 of the 76 datasets, soft-DTW has a lower DTW but more than twice the Euclidean error.
-\end{block}
-\note{On ShapesAll, the dataset the paper uses to illustrate soft-DTW forecasting, our network trained from scratch predicts an almost flat line with spikes (red), yet its test DTW is lower than that of the Euclidean network (blue), which follows the truth much better. In DTW stretching time is free: one point can be matched with a whole segment. It is not an isolated case: with gamma 0.01, on 18 of the 76 datasets soft-DTW has a lower DTW than the Euclidean network but more than twice its Euclidean error. And with gamma 0.001, training from scratch fails on 18 datasets. This is what our extension addresses.}
+\vspace{-0.3cm}
+\centering
+\includegraphics[width=0.9\textwidth]{degenerate_forecast_slides.png}
+\vspace{-0.15cm}
+\small
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Stretching time is free:} the whole flat part is matched with a single point of the truth.
+\item One spike at the right height covers an entire rise.
+\item Not isolated: on \textbf{18 of 76} datasets, lower DTW but over twice the Euclidean error.
+\end{itemize}
+\note{On ShapesAll, the dataset the paper uses to illustrate soft-DTW forecasting, our network trained from scratch predicts an almost flat line with spikes (red), yet its test DTW is lower than that of the Euclidean network (blue), which follows the truth much better. On the right, the DTW alignment between the soft-DTW forecast and the truth: 166 of the 205 forecast points are matched with one single point of the truth, and one point of the final spike with 41 points of the truth. In DTW stretching time is free. It is not an isolated case: with gamma 0.01, on 18 of the 76 datasets soft-DTW has a lower DTW than the Euclidean network but more than twice its Euclidean error. And with gamma 0.001, training from scratch fails on 18 datasets. This is what our extension addresses.}
 \end{frame}
 
 % ----------------------------------------------------------------------

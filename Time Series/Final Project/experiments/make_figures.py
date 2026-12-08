@@ -13,12 +13,14 @@
 Usage:  python -m experiments.make_figures
 """
 
+import sys
 import warnings
 from contextlib import contextmanager
 
 import matplotlib
 
-matplotlib.use("Agg")
+if "ipykernel" not in sys.modules:  # imported from the notebook: keep its inline backend
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -136,10 +138,11 @@ def kmeans_figure():
 
 
 @seaborn_style(font_scale=0.8)
-def E_vs_gamma_figure():
-    """Expected alignment E between two shifted bumps, for increasing gamma (method section)."""
+def E_vs_gamma_figure(rng=None):
+    """Expected alignment E between two shifted bumps, for increasing gamma (method section).
+    rng: the notebook passes its own generator, so that the later cells draw the same numbers."""
     from softdtw import dtw_path, soft_dtw_alignment
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(0) if rng is None else rng
     t = np.linspace(0, 1, 60)
     x = np.exp(-((t - 0.35) / 0.07) ** 2) + 0.05 * rng.normal(size=t.size)
     y = np.exp(-((t - 0.55) / 0.07) ** 2) + 0.05 * rng.normal(size=t.size)
@@ -249,6 +252,54 @@ def forecast_omega01_figure():
     forecast_figure(curves=("soft-DTW", "soft-DTW_omega 0.1"), out="figures/forecast_omega01_examples.png")
 
 
+@seaborn_style(font_scale=0.8)
+def degenerate_forecast_figure(name="ShapesAll", k=0, out="figures/degenerate_forecast_slides.png"):
+    """Slides: the soft-DTW forecast of ShapesAll (left) and how DTW matches it with the truth (right):
+    one point of the flat forecast is matched with a whole segment of the truth."""
+    from tslearn.metrics import dtw_path
+    z = np.load("results/forecast_omega_examples.npz")
+    inp, truth = z[f"{name}/input"][k], z[f"{name}/truth"][k]
+    pred, eucl = z[f"{name}/soft-DTW"][k], z[f"{name}/Euclidean"][k]
+    n0 = len(inp)
+    t = np.arange(n0 + len(truth))
+    fig, axes = plt.subplots(1, 2, figsize=(11, 3.2), gridspec_kw={"width_ratios": [1, 1.25]})
+
+    ax = axes[0]
+    ax.plot(t[:n0], inp, color="k", lw=1, label="input")
+    ax.plot(t[n0:], truth, color="k", lw=1, ls="--", label="ground truth")
+    ax.plot(t[n0:], eucl, color=FORECAST_CURVES["Euclidean"][1], lw=1.2, label="Euclidean loss")
+    ax.plot(t[n0:], pred, color=FORECAST_CURVES["soft-DTW"][1], lw=1.2, label="soft-DTW")
+    ax.set_title(f"{name}: forecasts of the last 40%")
+    ax.set_xlabel("time step")
+    ax.set_ylabel("value (z-normalised)")
+
+    ax = axes[1]
+    path, _ = dtw_path(pred, truth)
+    top = pred + 3  # offset for display only
+    for i, j in path[::3]:
+        ax.plot([t[n0 + i], t[n0 + j]], [top[i], truth[j]], color="0.4", lw=0.6)
+    ax.plot(t[n0:], top, color=FORECAST_CURVES["soft-DTW"][1], lw=1.2)
+    ax.plot(t[n0:], truth, color="k", lw=1.2, ls="--")
+    # the two largest fans: one truth point <- many forecast points, one forecast point -> many truth points
+    j_fan = np.bincount([j for _, j in path]).argmax()
+    i_fan = np.bincount([i for i, _ in path]).argmax()
+    n_j = sum(1 for _, j in path if j == j_fan)
+    n_i = sum(1 for i, _ in path if i == i_fan)
+    ax.annotate(f"{n_j} forecast points\nmatched with this one", xy=(t[n0 + j_fan], truth[j_fan]),
+                xytext=(t[n0 + j_fan] + 25, truth[j_fan] - 1.0), fontsize=8,
+                arrowprops=dict(arrowstyle="->", color="k", lw=0.8))
+    ax.annotate(f"this one matched\nwith {n_i} truth points", xy=(t[n0 + i_fan], top[i_fan]),
+                xytext=(t[n0 + i_fan] - 95, top[i_fan] + 0.4), fontsize=8,
+                arrowprops=dict(arrowstyle="->", color="k", lw=0.8))
+    ax.set_title("how DTW matches the soft-DTW forecast with the truth")
+    ax.set_xlabel("time step")
+    ax.set_yticks([])
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=4, frameon=False)
+    plt.tight_layout(rect=(0, 0.08, 1, 1))
+    plt.savefig(out, dpi=200)
+    plt.close(fig)
+
+
 def data_alignment_figure():
     """Slides: two series of the same class on CBF and GunPoint, matched point to point
     (Euclidean distance, figures/data_alignment_euclidean.png) and by DTW (figures/data_alignment.png)."""
@@ -290,6 +341,6 @@ def data_alignment_figure():
 
 
 if __name__ == "__main__":
-    for f in (barycenters_figure, barycenters_slides_figure, interpolation_figure, kmeans_figure, prior_figure, forecast_figure, forecast_slides_figure, forecast_omega01_figure, E_vs_gamma_figure, nearest_centroid_slides_figure, nearest_centroid_full_figure, data_alignment_figure):
+    for f in (barycenters_figure, barycenters_slides_figure, interpolation_figure, kmeans_figure, prior_figure, forecast_figure, forecast_slides_figure, forecast_omega01_figure, degenerate_forecast_figure, E_vs_gamma_figure, nearest_centroid_slides_figure, nearest_centroid_full_figure, data_alignment_figure):
         f()
         print(f.__name__, "done", flush=True)

@@ -49,7 +49,7 @@ k-means runs on the 41 cheapest of the paper's 57 datasets with `python -m exper
 ## Setup (Windows, Python ≥ 3.11)
 ```bash
 python -m venv .venv
-.venv/Scripts/python -m pip install numpy scipy numba torch matplotlib pandas joblib tslearn scikit-learn pytest ipykernel nbformat nbclient
+.venv/Scripts/python -m pip install numpy scipy numba torch matplotlib seaborn pandas joblib tslearn scikit-learn pytest ipykernel nbformat nbclient
 .venv/Scripts/python -m ipykernel install --user --name softdtw --display-name "Python (softdtw)"
 .venv/Scripts/python -m pytest tests -q   # should print 83 passed
 ```
