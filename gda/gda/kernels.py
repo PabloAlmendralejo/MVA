@@ -6,6 +6,8 @@ Each function returns `(apply_K, a)` following the convention in sinkhorn.py:
 
 Owners: the grid kernel is B's, the mesh kernel is C's.
 """
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
 
 
 def gaussian_grid_kernel(shape, gamma, h=1.0):
@@ -14,7 +16,7 @@ def gaussian_grid_kernel(shape, gamma, h=1.0):
     raise NotImplementedError
 
 
-def implicit_heat_kernel(L, areas, gamma, substeps=1):
+def implicit_heat_kernel(L, a, gamma, substeps=1):
     solve = spla.factorized(sp.csc_matrix(sp.diags(a) + gamma / (4 * substeps) * L))
 
     def apply_K(v):
