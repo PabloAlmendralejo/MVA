@@ -1,5 +1,3 @@
-"""Checks for the general soft DP engine (softdtw/softdp.py).  Run:  pytest tests -v"""
-
 import numpy as np
 import pytest
 
@@ -16,7 +14,6 @@ KINDS = [("dtw", {}), ("adtw", {"omega": 0.7})]
 
 
 def all_grid_paths(n, m):
-    """Every path (0,0) -> (n,m) on the node grid, as a list of (edge_type, i, j)."""
     def rec(i, j):
         if (i, j) == (n, m):
             yield []
@@ -74,7 +71,6 @@ def test_dtw_case_is_soft_dtw():
 
 
 def test_adtw_limits():
-    """omega = 0 gives soft-DTW; omega -> inf forbids warping (equal lengths: Euclidean)."""
     x, y = rng.normal(size=(10, 1)), rng.normal(size=(10, 1))
     assert soft_distance(x, y, 0.3, "adtw", omega=0.0) == pytest.approx(soft_dtw(x, y, 0.3))
     eucl = ((x - y) ** 2).sum()
@@ -140,18 +136,15 @@ def test_soft_barycenter_dtw_matches_softdtw_barycenter():
 @pytest.mark.parametrize("n,m,p", [(1, 4, 1), (7, 11, 1), (30, 20, 2), (25, 25, 3)])
 @pytest.mark.parametrize("gamma,omega", [(1e-3, 1.0), (0.3, 0.5), (5.0, 0.1), (0.1, 0.0)])
 def test_adtw_fast_path_bit_identical(n, m, p, gamma, omega):
-    """The fast soft-DTW_omega kernels give exactly the numbers of the generic engine."""
     x, y = rng.normal(size=(n, p)), rng.normal(size=(m, p))
     Cd, Cv, Ch = edge_costs(x, y, "adtw", omega=omega)
     value, P = soft_dp(Cd, Cv, Ch, gamma)
     v, g = adtw_value_and_grad(x, y, gamma, omega)
     assert v == value and np.array_equal(g, _grad_x(x, y, P))
-    # prediction: generic forward on the costs (x_i - y_j)^2 used by pairwise_adtw
     D = ((x[:, None, :] - y[None, :, :]) ** 2).sum(2)
     Cd = np.full((n + 1, m + 1), np.inf)
     Cd[1:, 1:] = D
     assert pairwise_adtw(x[None], y[None], gamma, omega)[0, 0] == soft_dp_forward(Cd, Cd + omega, Cd + omega, gamma)[-1, -1]
-    # PyTorch loss (omega > 0 branch): values and cell usages on a given cost matrix
     if omega > 0:
         vals, E = _batch_value_and_alignment(D[None], gamma, omega)
         value, (Pd, Pv, Ph) = soft_dp(Cd, Cd + omega, Cd + omega, gamma)

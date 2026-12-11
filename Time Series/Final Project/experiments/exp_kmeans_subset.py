@@ -1,22 +1,7 @@
-"""k-means (Table 2 of the paper) on the 41 cheapest of its 57 datasets, with every method:
-soft-DTW (4 gammas), DBA, subgradient and soft-DTW_omega (4 gammas x omega in {0.1, 1}).
-
-Protocol of exp_kmeans.py with SOFTDTW_FULL=1: whole training split, one random init
-(k random series) and one Euclidean k-means init, shared by all methods. Score: hard-DTW
-k-means energy (Eq. 5), as in the paper, plus ARI / NMI against the true classes, which do
-not favour the methods that optimise hard DTW.
-
-The 16 datasets left out (long series or thousands of training series) would take ~96% of
-the CPU time. Soft-DTW, DBA and subgradient jobs are checkpointed under the file names of
-exp_kmeans.py, so a full Table 2 run reuses them.
-
-Usage:  python -m experiments.exp_kmeans_subset [n_jobs]  ->  results_full/kmeans_subset.csv
-"""
-
 import os
 
-os.environ.setdefault("SOFTDTW_FULL", "1")       # paper protocol; before experiments.* is imported
-os.environ.setdefault("NUMBA_NUM_THREADS", "1")  # one thread per joblib worker; before numba is imported
+os.environ.setdefault("SOFTDTW_FULL", "1")
+os.environ.setdefault("NUMBA_NUM_THREADS", "1")
 
 import sys
 import time
@@ -46,7 +31,6 @@ INITS = [("random", 0), ("euclidean", 0)]
 OMEGAS = [0.1, 1.0]
 CONFIGS = ([("soft-DTW", g, 0.0) for g in GAMMAS] + [("DBA", None, 0.0), ("subgradient", None, 0.0)]
            + [("soft-DTW_omega", g, w) for g in GAMMAS for w in OMEGAS])
-# relative run time of each config, measured on the reduced run (soft-DTW_omega: by omega)
 RATE = {("soft-DTW", 1.0): 2.0, ("soft-DTW", 0.1): 3.1, ("soft-DTW", 0.01): 4.7,
         ("soft-DTW", 0.001): 11.0, ("DBA", None): 0.9, ("subgradient", None): 2.5}
 
@@ -58,13 +42,14 @@ def part(d, init, seed, method, gamma, omega):
 
 
 def run(name, init_name, seed, method, gamma, omega):
-    """One (dataset, init, method) job; the init depends only on (dataset, init, seed)."""
     warnings.filterwarnings("ignore")
     X, y = load_train(name)
     k = len(np.unique(y))
     rng = np.random.default_rng(seed)
-    init = (X[rng.choice(len(X), k, replace=False)] if init_name == "random"
-            else euclidean_kmeans_init(X, k, seed))
+    if init_name == "random":
+        init = X[rng.choice(len(X), k, replace=False)]
+    else:
+        init = euclidean_kmeans_init(X, k, seed)
     t0 = time.perf_counter()
     C, labels = dtw_kmeans(X, k, method, init, gamma=gamma, omega=omega)
     elapsed = time.perf_counter() - t0
@@ -74,19 +59,38 @@ def run(name, init_name, seed, method, gamma, omega):
                  nmi=normalized_mutual_info_score(y, labels), time=elapsed)]
 
 
+def expected_rate(method, gamma, omega):
+    if (method, gamma) in RATE:
+        return RATE[(method, gamma)]
+    if omega == 0.1:
+        return 3.0
+    return 2.2
+
+
+def run_job(name, init_name, seed, method, gamma, omega):
+    return checkpointed(part(name, init_name, seed, method, gamma, omega),
+                        lambda: run(name, init_name, seed, method, gamma, omega))
+
+
 if __name__ == "__main__":
     n_jobs = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     size = {}
 
-    for d in DATASETS:  # downloads each dataset once; cost ~ n_train^1.3 * length^2
+    for d in DATASETS:
         X, _ = load_train(d)
         size[d] = X.shape[0] ** 1.3 * X.shape[1] ** 2
 
-    jobs = [(d, i, s, m, g, w) for d in DATASETS for i, s in INITS for m, g, w in CONFIGS]
-    jobs.sort(key=lambda j: -size[j[0]] * RATE.get((j[3], j[4]), 3.0 if j[5] == 0.1 else 2.2))
+    jobs = []
+    for d in DATASETS:
+        for i, s in INITS:
+            for m, g, w in CONFIGS:
+                jobs.append((d, i, s, m, g, w))
+    jobs.sort(key=lambda job: -size[job[0]] * expected_rate(job[3], job[4], job[5]))
 
-    out = Parallel(n_jobs=n_jobs, verbose=10)(
-        delayed(checkpointed)(part(*j), lambda j=j: run(*j)) for j in jobs)
-    df = pd.DataFrame([r for rows in out for r in rows])
+    out = Parallel(n_jobs=n_jobs, verbose=10)(delayed(run_job)(*job) for job in jobs)
+    rows = []
+    for part_rows in out:
+        rows.extend(part_rows)
+    df = pd.DataFrame(rows)
     df.to_csv(f"{OUT}/kmeans_subset.csv", index=False)
     print(df.groupby(["init", "method", "gamma", "omega"], dropna=False)[["energy", "ari"]].mean())

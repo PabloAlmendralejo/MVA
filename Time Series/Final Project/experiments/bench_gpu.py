@@ -1,10 +1,3 @@
-"""Timing of forward + backward for a batch: Numba (CPU) vs anti-diagonal PyTorch (CPU / CUDA).
-
-Run locally or on Google Colab with a GPU runtime (upload the folders softdtw/ and experiments/,
-then `!python -m experiments.bench_gpu` from the folder that contains them).
-Writes results/bench_gpu.csv.
-"""
-
 import os
 import time
 

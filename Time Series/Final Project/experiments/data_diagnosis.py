@@ -1,17 +1,3 @@
-"""Data diagnosis for the Data section: size, normalisation, and how much
-temporal misalignment there is within each class (the property DTW exploits).
-
-For random pairs of series of the same class we measure
-  * lag: the shift maximising their cross-correlation, in % of the length;
-  * gain: 1 - DTW / Euclidean (squared costs), the share of the Euclidean cost
-    removed by allowing time warping;
-  * stretch: share of the steps of the optimal DTW path that stretch time (not
-    diagonal), i.e. the steps that the penalty omega charges.
-Usage:  python -m experiments.data_diagnosis  ->  results/data_diagnosis.csv
-        python -m experiments.data_diagnosis full  ->  results/data_diagnosis_full.csv
-The first run uses 13 datasets, the second the 84 datasets of the paper.
-"""
-
 import sys
 import warnings
 
@@ -24,7 +10,6 @@ from softdtw import dtw_path
 DATASETS = ["ItalyPowerDemand", "SyntheticControl", "TwoLeadECG", "ECG200",
             "MedicalImages", "CBF", "ECGFiveDays", "Plane", "GunPoint",
             "ArrowHead", "Trace", "Coffee", "ShapesAll"]
-# the other datasets of the paper (barycenter and forecasting lists)
 OTHERS = """
 Adiac Beef BeetleFly BirdChicken Car ChlorineConcentration CinCECGTorso Computers
 CricketX CricketY CricketZ DiatomSizeReduction DistalPhalanxOutlineAgeGroup
@@ -74,11 +59,10 @@ if __name__ == "__main__":
             i, j = rng.choice(members, 2, replace=False)
             lags.append(100 * best_lag(X[i], X[j]) / n)
             eu = ((X[i] - X[j]) ** 2).sum()
-            if eu == 0:  # identical series: no cost to remove
+            if eu == 0:
                 continue
             A, d = dtw_path(X[i], X[j])
             gains.append(1 - d / eu)
-            # path with L cells, L - 1 steps: 2 (L - n) of them are not diagonal
             L = A.sum()
             stretches.append(100 * 2 * (L - n) / (L - 1))
         rows.append(dict(dataset=name, n_train=ntr, n_test=nte, length=n,

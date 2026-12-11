@@ -1,15 +1,6 @@
-"""k-means with soft-DTW_omega (extension of Table 2 of the paper).
-
-Same datasets, inits (k random series, 3 seeds, and Euclidean k-means), iteration
-limits and hard-DTW energy as exp_kmeans.py; assignment and centring both use
-soft-DTW_omega. Checkpointed per job in results/kmeans_omega_parts/.
-
-Usage:  python -m experiments.exp_kmeans_omega [n_jobs]  ->  results/kmeans_omega.csv
-"""
-
 import os
 
-os.environ.setdefault("NUMBA_NUM_THREADS", "1")  # one thread per joblib worker
+os.environ.setdefault("NUMBA_NUM_THREADS", "1")
 
 import sys
 import time
@@ -33,9 +24,11 @@ def run(name, init_name, seed):
     warnings.filterwarnings("ignore")
     X, y = load_train(name)
     k = len(np.unique(y))
-    rng = np.random.default_rng(seed)  # same initial centroids as exp_kmeans.py
-    init = (X[rng.choice(len(X), k, replace=False)] if init_name == "random"
-            else euclidean_kmeans_init(X, k, seed))
+    rng = np.random.default_rng(seed)
+    if init_name == "random":
+        init = X[rng.choice(len(X), k, replace=False)]
+    else:
+        init = euclidean_kmeans_init(X, k, seed)
     rows = []
 
     for gamma in GAMMAS:
@@ -53,9 +46,17 @@ def run(name, init_name, seed):
 
 if __name__ == "__main__":
     n_jobs = int(sys.argv[1]) if len(sys.argv) > 1 else 7
-    jobs = [(d, "random", s) for d in DATASETS for s in SEEDS] + \
-           [(d, "euclidean", 0) for d in DATASETS]
-    out = Parallel(n_jobs=n_jobs, verbose=10)(delayed(run)(*j) for j in jobs)
-    df = pd.DataFrame([r for rows in out for r in rows])
+    jobs = []
+    for d in DATASETS:
+        for s in SEEDS:
+            jobs.append((d, "random", s))
+    for d in DATASETS:
+        jobs.append((d, "euclidean", 0))
+
+    out = Parallel(n_jobs=n_jobs, verbose=10)(delayed(run)(*job) for job in jobs)
+    rows = []
+    for part_rows in out:
+        rows.extend(part_rows)
+    df = pd.DataFrame(rows)
     df.to_csv("results/kmeans_omega.csv", index=False)
     print(df.groupby(["init", "gamma", "omega"])["energy"].mean())

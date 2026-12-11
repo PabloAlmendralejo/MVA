@@ -1,9 +1,3 @@
-"""k-means (Section 3.2) and nearest-centroid classification (Section 3.3) under (soft-)DTW.
-
-k-means energy of Eq. (5):  sum_i  1/m_i * min_j dtw_gamma(c_j, y_i);
-methods are compared with the hard energy (gamma = 0), as in Table 2.
-"""
-
 import numpy as np
 from numba import njit, prange
 
@@ -14,7 +8,6 @@ from .core import sdtw_forward, sqeuclidean_cost
 
 @njit(parallel=True, cache=True)
 def _pairwise(X, C, gamma):
-    """dtw_gamma between every series X[a] (N, n, p) and centroid C[b] (k, n', p)."""
     N, k = X.shape[0], C.shape[0]
     out = np.empty((N, k))
     for a in prange(N):
@@ -28,7 +21,6 @@ def _pairwise(X, C, gamma):
 
 
 def pairwise_sdtw(X, C, gamma):
-    """Matrix of dtw_gamma(X[a], C[b]); gamma = 0 gives hard DTW."""
     X = np.ascontiguousarray(X, dtype=np.float64)
     C = np.ascontiguousarray(C, dtype=np.float64)
     if X.ndim == 2:
@@ -39,18 +31,10 @@ def pairwise_sdtw(X, C, gamma):
 
 
 def kmeans_energy(X, C):
-    """Hard-DTW k-means energy (Eq. 5 with gamma = 0), normalised by series length."""
     return float(pairwise_sdtw(X, C, 0.0).min(1).sum() / X.shape[1])
 
 
 def dtw_kmeans(X, k, method, init_centroids, gamma=None, max_outer=30, max_inner=100, omega=0.0):
-    """Lloyd's algorithm where assignment and centring both use the method's geometry.
-
-    method: 'soft-DTW' (assign with dtw_gamma, centre with soft-DTW barycenter),
-            'soft-DTW_omega' (assign and centre with soft-DTW_omega, penalty omega),
-            'DBA' or 'subgradient' (assign with hard DTW, centre with that barycenter).
-    Returns (centroids, labels).
-    """
     C = np.array(init_centroids, dtype=np.float64)
     assign_gamma = gamma if method == "soft-DTW" else 0.0
     labels = None
@@ -64,7 +48,7 @@ def dtw_kmeans(X, k, method, init_centroids, gamma=None, max_outer=30, max_inner
         labels = new_labels
         for j in range(k):
             members = [X[i] for i in np.where(labels == j)[0]]
-            if not members:  # empty cluster: keep previous centroid
+            if not members:
                 continue
             if method == "soft-DTW":
                 C[j] = softdtw_barycenter(members, gamma, C[j], max_iter=max_inner)
@@ -79,7 +63,6 @@ def dtw_kmeans(X, k, method, init_centroids, gamma=None, max_outer=30, max_inner
 
 
 def nearest_centroid_fit(X, y, method, gamma=None, max_iter=100):
-    """One barycenter per class (init: Euclidean class mean)."""
     classes = np.unique(y)
     C = []
     for c in classes:
@@ -90,10 +73,9 @@ def nearest_centroid_fit(X, y, method, gamma=None, max_iter=100):
         elif method == "DBA":
             C.append(dba_barycenter(members, init, max_iter=max_iter))
         else:
-            C.append(init)  # Euclidean mean
+            C.append(init)
     return classes, np.array(C)
 
 
 def nearest_centroid_predict(X, classes, C, gamma=0.0):
-    """Assign each series to the class whose centroid is closest in dtw_gamma."""
     return classes[pairwise_sdtw(X, C, gamma).argmin(1)]

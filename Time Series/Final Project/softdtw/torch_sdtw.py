@@ -1,10 +1,3 @@
-"""Soft-DTW as a PyTorch loss, with the hand-written backward of Algorithm 2.
-
-The recursion runs in Numba on CPU (it is inherently sequential, cell by cell);
-PyTorch only sees a custom autograd.Function, so soft-DTW can be plugged into
-any network. Inputs: x of shape (B, n, p), y of shape (B, m, p).
-"""
-
 import numpy as np
 import torch
 from numba import njit, prange
@@ -15,12 +8,6 @@ from .core import sdtw_forward, sdtw_backward
 
 @njit(parallel=True, cache=True)
 def _batch_value_and_alignment(D, gamma, omega):
-    """D: (B, n, m) cost matrices -> values (B,), alignments E (B, n, m).
-
-    omega = 0: soft-DTW (Algorithms 1-2). omega > 0: soft-DTW with a warping
-    penalty, through the general soft DP of softdp.py; E is then the expected
-    usage of each cell (summed over the three edges entering it).
-    """
     B, n, m = D.shape
     values = np.empty(B)
     E = np.empty((B, n, m))
@@ -41,7 +28,7 @@ def _batch_value_and_alignment(D, gamma, omega):
 class SoftDTWFunction(torch.autograd.Function):
     @staticmethod
     def forward(ctx, x, y, gamma, omega=0.0):
-        D = torch.cdist(x, y) ** 2  # (B, n, m) squared Euclidean costs
+        D = torch.cdist(x, y) ** 2
         values, E = _batch_value_and_alignment(
             D.detach().cpu().double().numpy(), float(gamma), float(omega))
         E = torch.from_numpy(E).to(dtype=x.dtype, device=x.device)
@@ -51,18 +38,13 @@ class SoftDTWFunction(torch.autograd.Function):
     @staticmethod
     def backward(ctx, grad_output):
         x, y, E = ctx.saved_tensors
-        g = grad_output[:, None, None]  # chain rule: one scalar per pair
-        # d/dx_i = sum_j E_ij 2 (x_i - y_j) ;  d/dy_j = sum_i E_ij 2 (y_j - x_i)
+        g = grad_output[:, None, None]
         grad_x = 2.0 * (E.sum(2, keepdim=True) * x - E @ y) * g
         grad_y = 2.0 * (E.sum(1).unsqueeze(-1) * y - E.transpose(1, 2) @ x) * g
         return grad_x, grad_y, None, None
 
 
 class SoftDTWLoss(torch.nn.Module):
-    """Soft-DTW loss between batches of series (B, n, p) and (B, m, p).
-
-    omega > 0 adds a penalty to every warping step (soft-DTW_omega).
-    """
 
     def __init__(self, gamma=1.0, reduction="mean", omega=0.0):
         super().__init__()
@@ -74,7 +56,7 @@ class SoftDTWLoss(torch.nn.Module):
         self.reduction = reduction
 
     def forward(self, x, y):
-        if x.dim() == 2:  # (B, n) univariate -> (B, n, 1)
+        if x.dim() == 2:
             x, y = x.unsqueeze(-1), y.unsqueeze(-1)
         values = SoftDTWFunction.apply(x, y, self.gamma, self.omega)
         if self.reduction == "mean":
@@ -85,10 +67,6 @@ class SoftDTWLoss(torch.nn.Module):
 
 
 def soft_dtw_torch_naive(x, y, gamma):
-    """Plain-PyTorch forward (cell-by-cell, differentiated by autograd).
-
-    Slow; only used to check the hand-written backward. x: (n, p), y: (m, p).
-    """
     D = torch.cdist(x, y) ** 2
     n, m = D.shape
     inf = torch.tensor(float("inf"), dtype=x.dtype)

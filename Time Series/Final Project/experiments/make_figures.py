@@ -1,25 +1,10 @@
-"""Qualitative figures of the paper, reproduced (appendix of the report).
-
-  figures/barycenters_ECG200.png  (paper Fig. 5): soft-DTW (gamma = 1, 0.01), soft-DTW_omega,
-                                  DBA and subgradient barycenters of 10 ECG200 series, random init
-  figures/interpolation_GunPoint.png (paper Fig. 4): weighted barycenters of two
-                                  GunPoint series, Euclidean vs soft-DTW vs soft-DTW_omega (gamma = 1)
-  figures/kmeans_CBF.png          (paper Fig. 6): k-means on CBF, soft-DTW and
-                                  soft-DTW_omega (gamma = 1) vs DBA
-  figures/prior_zero_cost.png     expected alignment E with zero costs: the
-                                  data-independent prior of soft-DTW vs soft-DTW_omega
-  figures/nearest_centroid_full.png  (paper Fig. 7): soft-DTW vs DBA centroids on the 79 datasets
-  figures/data_alignment(_euclidean).png  slides: DTW / Euclidean matching on CBF and GunPoint
-Usage:  python -m experiments.make_figures
-"""
-
 import sys
 import warnings
 from contextlib import contextmanager
 
 import matplotlib
 
-if "ipykernel" not in sys.modules:  # imported from the notebook: keep its inline backend
+if "ipykernel" not in sys.modules:
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -37,8 +22,6 @@ plt.rcParams.update({"font.size": 9})
 
 @contextmanager
 def seaborn_style(font_scale=1.0):
-    """Style of the time-series figures: white background, light grid, black frame.
-    Also usable as a decorator; the style is undone afterwards (the heatmaps keep the default)."""
     import seaborn as sns
     with plt.rc_context():
         sns.set_theme(style="whitegrid", font_scale=font_scale,
@@ -51,26 +34,36 @@ def load(name):
     return X.astype(np.float64), y
 
 
+BARYCENTER_METHODS = ["soft-DTW, $\\gamma=1$", "soft-DTW, $\\gamma=0.01$",
+                      "soft-DTW$_\\omega$, $\\gamma=\\omega=0.1$", "DBA", "subgradient"]
+
+
+def compute_barycenter(method, Y, init):
+    if method == "soft-DTW, $\\gamma=1$":
+        return softdtw_barycenter(Y, 1.0, init)
+    if method == "soft-DTW, $\\gamma=0.01$":
+        return softdtw_barycenter(Y, 0.01, init)
+    if method == "DBA":
+        return dba_barycenter(Y, init)
+    if method == "subgradient":
+        return subgradient_barycenter(Y, init)
+    return soft_barycenter(Y, "adtw", 0.1, init, omega=0.1).reshape(init.shape)
+
+
 @seaborn_style(font_scale=0.8)
 def barycenters_figure(keep=None, out="figures/barycenters_ECG200.png"):
-    """keep: titles of the panels to draw (all five by default)."""
     X, y = load("ECG200")
     rng = np.random.default_rng(0)
-    Y = list(X[rng.choice(np.where(y == np.unique(y)[0])[0], 10, replace=False)])
+    first_class = np.where(y == np.unique(y)[0])[0]
+    Y = list(X[rng.choice(first_class, 10, replace=False)])
     init = rng.normal(size=Y[0].shape)
-    methods = {"soft-DTW, $\\gamma=1$": lambda: softdtw_barycenter(Y, 1.0, init),
-               "soft-DTW, $\\gamma=0.01$": lambda: softdtw_barycenter(Y, 0.01, init),
-               "soft-DTW$_\\omega$, $\\gamma=\\omega=0.1$":
-                   lambda: soft_barycenter(Y, "adtw", 0.1, init, omega=0.1).reshape(init.shape),
-               "DBA": lambda: dba_barycenter(Y, init),
-               "subgradient": lambda: subgradient_barycenter(Y, init)}
-    if keep is not None:
-        methods = {k: methods[k] for k in keep}
+    methods = BARYCENTER_METHODS if keep is None else keep
     fig, axes = plt.subplots(1, len(methods), figsize=(2.8 * len(methods), 2.4), sharey=True)
-    for ax, (title, fn) in zip(axes, methods.items()):
+    for ax, title in zip(axes, methods):
         for s in Y:
             ax.plot(s[:, 0], color="0.75", lw=0.7)
-        ax.plot(fn()[:, 0], color="C3", lw=1.8)
+        barycenter = compute_barycenter(title, Y, init)
+        ax.plot(barycenter[:, 0], color="C3", lw=1.8)
         ax.set_title(title)
         ax.set_xlabel("time step")
     axes[0].set_ylabel("value (z-normalised)")
@@ -80,7 +73,6 @@ def barycenters_figure(keep=None, out="figures/barycenters_ECG200.png"):
 
 
 def barycenters_slides_figure():
-    """Slides version: soft-DTW (gamma = 1, 0.01) and DBA only."""
     barycenters_figure(keep=["soft-DTW, $\\gamma=1$", "soft-DTW, $\\gamma=0.01$", "DBA"],
                        out="figures/barycenters_ECG200_slides.png")
 
@@ -88,7 +80,7 @@ def barycenters_slides_figure():
 @seaborn_style(font_scale=0.8)
 def interpolation_figure():
     X, _ = load("GunPoint")
-    a, b = X[29], X[25]  # one series of each class, 26 time steps apart: the interpolations differ clearly
+    a, b = X[29], X[25]
     fig, axes = plt.subplots(1, 3, figsize=(12, 2.6), sharey=True)
     for ax, title in zip(axes, ["Euclidean", "soft-DTW, $\\gamma=1$",
                                 "soft-DTW$_\\omega$, $\\gamma=\\omega=1$"]):
@@ -116,11 +108,11 @@ def kmeans_figure():
     X, y = load("CBF")
     k = len(np.unique(y))
     init = X[np.random.default_rng(0).choice(len(X), k, replace=False)]
-    fig, axes = plt.subplots(3, k, figsize=(10, 6), sharey=True)
-    for row, (title, method, gamma, omega) in enumerate([
-            ("soft-DTW, $\\gamma=1$", "soft-DTW", 1.0, 0.0),
+    runs = [("soft-DTW, $\\gamma=1$", "soft-DTW", 1.0, 0.0),
             ("soft-DTW$_\\omega$, $\\gamma=\\omega=1$", "soft-DTW_omega", 1.0, 1.0),
-            ("DBA", "DBA", None, 0.0)]):
+            ("DBA", "DBA", None, 0.0)]
+    fig, axes = plt.subplots(3, k, figsize=(10, 6), sharey=True)
+    for row, (title, method, gamma, omega) in enumerate(runs):
         C, labels = dtw_kmeans(X, k, method, init, gamma=gamma, omega=omega)
         for j in range(k):
             ax = axes[row, j]
@@ -146,8 +138,6 @@ def two_bumps(rng):
 
 @seaborn_style(font_scale=0.8)
 def E_vs_gamma_figure(rng=None):
-    """Expected alignment E between two shifted bumps, for increasing gamma (method section).
-    rng: the notebook passes its own generator, so that the later cells draw the same numbers."""
     from softdtw import dtw_path, soft_dtw_alignment
     rng = np.random.default_rng(0) if rng is None else rng
     x, y = two_bumps(rng)
@@ -165,7 +155,7 @@ def E_vs_gamma_figure(rng=None):
     for ax, g in zip(axes[1:], gammas):
         _, E = soft_dtw_alignment(x, y, g)
         ax.imshow(E, cmap="viridis", origin="upper")
-        ax.plot(jj, ii, color="white", lw=1.3, ls="--")  # optimal DTW path
+        ax.plot(jj, ii, color="white", lw=1.3, ls="--")
         ax.set_title(f"$E$, $\\gamma={g:g}$")
         ax.set_xticks([])
         ax.set_yticks([])
@@ -179,7 +169,7 @@ def E_vs_gamma_figure(rng=None):
 
 def prior_figure():
     n = 60
-    z = np.zeros((n, 1))  # identical constant series: all costs are zero
+    z = np.zeros((n, 1))
     fig, axes = plt.subplots(1, 3, figsize=(8, 3.1))
     for ax, (title, kind, omega) in zip(axes, [("soft-DTW", "dtw", 0.0),
                                                ("soft-DTW$_\\omega$, $\\omega=0.5$", "adtw", 0.5),
@@ -197,7 +187,6 @@ def prior_figure():
 
 @seaborn_style(font_scale=0.9)
 def E_vs_omega_figure(gamma=0.1, omegas=(0.0, 0.1, 1.0)):
-    """Slides: E and the optimal path of soft-DTW_omega on the two bumps of E_vs_gamma_figure."""
     x, y = two_bumps(np.random.default_rng(0))
     fig, axes = plt.subplots(1, len(omegas) + 1, figsize=(10.4, 2.9),
                              gridspec_kw={"width_ratios": [1.2] + [1] * len(omegas)})
@@ -210,7 +199,10 @@ def E_vs_omega_figure(gamma=0.1, omegas=(0.0, 0.1, 1.0)):
     x, y = x[:, None], y[:, None]
     for ax, omega in zip(axes[1:], omegas):
         Cd, Cv, Ch = edge_costs(x, y, "adtw", omega=omega)
-        E, A = ((sum(soft_dp(Cd, Cv, Ch, g)[1]))[1:, 1:] for g in (gamma, 1e-5))  # A: gamma -> 0
+        _, (Pd, Pv, Ph) = soft_dp(Cd, Cv, Ch, gamma)
+        E = (Pd + Pv + Ph)[1:, 1:]
+        _, (Pd, Pv, Ph) = soft_dp(Cd, Cv, Ch, 1e-5)
+        A = (Pd + Pv + Ph)[1:, 1:]
         ii, jj = np.nonzero(A > 0.5)
         ax.imshow(E, cmap="viridis")
         ax.plot(jj, ii, color="white", lw=1.3, ls="--")
@@ -228,7 +220,6 @@ def E_vs_omega_figure(gamma=0.1, omegas=(0.0, 0.1, 1.0)):
 @seaborn_style(font_scale=0.8)
 def nearest_centroid_slides_figure(src="results/classification.csv",
                                    out="figures/nearest_centroid_slides.png"):
-    """Accuracy of soft-DTW vs DBA centroids, one point per dataset (paper Fig. 7)."""
     cl = pd.read_csv(src)
     acc = cl[cl.method.isin(["DBA", "soft-DTW"])].groupby(["dataset", "method"]).acc.mean().unstack()
     fig, ax = plt.subplots(figsize=(3.4, 3.4))
@@ -273,29 +264,23 @@ def forecast_figure(examples=(("ShapesAll", 0), ("GunPoint", 2), ("CBF", 1)),
 
 
 def nearest_centroid_full_figure():
-    """Fig. 7 on the 79 datasets of the paper (results_full/)."""
     nearest_centroid_slides_figure("results_full/classification.csv", "figures/nearest_centroid_full.png")
 
 
 def forecast_slides_figure():
-    """Slides version, before soft-DTW_omega is introduced: Euclidean loss vs soft-DTW."""
     forecast_figure(curves=("Euclidean", "soft-DTW"), out="figures/forecast_examples_slides.png")
 
 
 def forecast_omega01_figure():
-    """Slides: Euclidean loss vs soft-DTW vs soft-DTW_omega with omega = 0.1."""
     forecast_figure(curves=("Euclidean", "soft-DTW", "soft-DTW_omega 0.1"), out="figures/forecast_omega01_examples.png")
 
 
 def forecast_omega1_slides_figure():
-    """Slides: the same with omega = 1."""
     forecast_figure(curves=("Euclidean", "soft-DTW", "soft-DTW_omega 1"), out="figures/forecast_omega_examples_slides.png")
 
 
 @seaborn_style(font_scale=0.8)
 def degenerate_forecast_figure(name="ShapesAll", k=0, out="figures/degenerate_forecast_slides.png"):
-    """Slides: the soft-DTW forecast of ShapesAll (left) and how DTW matches it with the truth (right):
-    one point of the flat forecast is matched with a whole segment of the truth."""
     from tslearn.metrics import dtw_path
     z = np.load("results/forecast_omega_examples.npz")
     inp, truth = z[f"{name}/input"][k], z[f"{name}/truth"][k]
@@ -315,12 +300,11 @@ def degenerate_forecast_figure(name="ShapesAll", k=0, out="figures/degenerate_fo
 
     ax = axes[1]
     path, _ = dtw_path(pred, truth)
-    top = pred + 3  # offset for display only
+    top = pred + 3
     for i, j in path[::3]:
         ax.plot([t[n0 + i], t[n0 + j]], [top[i], truth[j]], color="0.4", lw=0.6)
     ax.plot(t[n0:], top, color=FORECAST_CURVES["soft-DTW"][1], lw=1.2)
     ax.plot(t[n0:], truth, color="k", lw=1.2, ls="--")
-    # the two largest fans: one truth point <- many forecast points, one forecast point -> many truth points
     j_fan = np.bincount([j for _, j in path]).argmax()
     i_fan = np.bincount([i for i, _ in path]).argmax()
     n_j = sum(1 for _, j in path if j == j_fan)
@@ -341,8 +325,6 @@ def degenerate_forecast_figure(name="ShapesAll", k=0, out="figures/degenerate_fo
 
 
 def data_alignment_figure():
-    """Slides: two series of the same class on CBF and GunPoint, matched point to point
-    (Euclidean distance, figures/data_alignment_euclidean.png) and by DTW (figures/data_alignment.png)."""
     from tslearn.metrics import dtw_path
 
     ucr = UCR_UEA_datasets(use_cache=True)
@@ -361,15 +343,14 @@ def data_alignment_figure():
                 else:
                     path = [(i, i) for i in range(len(a))]
                     title = f"{name}: Euclidean, point $i$ with point $i$"
-                top = b + 4  # offset for display only
-                for i, j in path[::4]:  # one matched pair in four, evenly spread along the path
+                top = b + 4
+                for i, j in path[::4]:
                     ax.plot([i, j], [a[i], top[j]], color="0.4", lw=0.7)
                 ax.plot(a, color="C0", label="series 1")
                 ax.plot(top, color="C1", label="series 2")
                 ax.set_title(title, fontsize=11)
                 ax.set_xlabel("time step")
                 ax.set_ylabel("value (z-normalised)")
-                # series 2 is drawn 4 units higher: each series gets its own scale, in its colour
                 ticks = [-1, 0, 1, 2]
                 ax.set_yticks(ticks + [t + 4 for t in ticks], ticks * 2)
                 for k, label in enumerate(ax.get_yticklabels()):
@@ -381,6 +362,23 @@ def data_alignment_figure():
 
 
 if __name__ == "__main__":
-    for f in (barycenters_figure, barycenters_slides_figure, interpolation_figure, kmeans_figure, prior_figure, E_vs_omega_figure, forecast_figure, forecast_slides_figure, forecast_omega01_figure, forecast_omega1_slides_figure, degenerate_forecast_figure, E_vs_gamma_figure, nearest_centroid_slides_figure, nearest_centroid_full_figure, data_alignment_figure):
-        f()
-        print(f.__name__, "done", flush=True)
+    figures = [
+        barycenters_figure,
+        barycenters_slides_figure,
+        interpolation_figure,
+        kmeans_figure,
+        prior_figure,
+        E_vs_omega_figure,
+        forecast_figure,
+        forecast_slides_figure,
+        forecast_omega01_figure,
+        forecast_omega1_slides_figure,
+        degenerate_forecast_figure,
+        E_vs_gamma_figure,
+        nearest_centroid_slides_figure,
+        nearest_centroid_full_figure,
+        data_alignment_figure,
+    ]
+    for make in figures:
+        make()
+        print(make.__name__, "done", flush=True)

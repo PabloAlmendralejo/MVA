@@ -1,14 +1,3 @@
-"""UCR datasets of each experiment of the paper (appendix tables G-L), and full-paper mode.
-
-  Barycenters (Table 1):      79 datasets.
-  k-means (Table 2):          57 (random init) / 58 (Euclidean init) datasets.
-  Nearest centroid (Fig. 7):  no per-dataset table in the paper; we use the barycenter list.
-  Forecasting (Table 3):      76 datasets.
-
-Names are the 2018 / tslearn ones. SOFTDTW_FULL=1 switches every experiment to these lists
-and writes to results_full/; results/ keeps the reduced runs of the report.
-"""
-
 import os
 
 import pandas as pd
@@ -58,11 +47,6 @@ OUT = os.environ.get("SOFTDTW_OUT") or ("results_full" if FULL else "results")
 
 
 def checkpointed(part, fn):
-    """Rows of a job: read from the csv `part` if it exists, else computed by fn() and saved.
-
-    The csv is written to a temporary file and renamed, so an interrupted job leaves no
-    truncated checkpoint.
-    """
     if os.path.exists(part):
         return pd.read_csv(part).to_dict("records")
     rows = fn()

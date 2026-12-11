@@ -1,11 +1,3 @@
-"""Forecasting with soft-DTW_omega for every gamma of Table 3 (1, 0.1, 0.001;
-gamma = 0.01 is in exp_forecast_omega.py), omega in {0.1, 1}, random init and
-init from the Euclidean network. Training is deterministic (same seed), so the
-results are directly comparable with results/forecast.csv.
-
-Usage:  python -m experiments.exp_forecast_omega_gammas  ->  results/forecast_omega_gammas.csv
-"""
-
 import copy
 import os
 import warnings
@@ -29,7 +21,10 @@ def run(name):
     for gamma in GAMMAS:
         for omega in OMEGAS:
             for init in ("random", "euclidean"):
-                model = mlp(Xin.shape[1], Xout.shape[1]) if init == "random" else copy.deepcopy(base)
+                if init == "random":
+                    model = mlp(Xin.shape[1], Xout.shape[1])
+                else:
+                    model = copy.deepcopy(base)
                 model = train(model, SoftDTWLoss(gamma, omega=omega), Xin, Xout)
                 e, d, P = evaluate(model, Tin, Tout)
                 tmax, tmin = timing_errors(P, T)
@@ -43,7 +38,7 @@ if __name__ == "__main__":
     warnings.filterwarnings("ignore")
     os.makedirs("results/forecast_omega_gammas_parts", exist_ok=True)
 
-    for name in DATASETS:  # checkpointed per dataset
+    for name in DATASETS:
         part = f"results/forecast_omega_gammas_parts/{name}.csv"
         if os.path.exists(part):
             continue

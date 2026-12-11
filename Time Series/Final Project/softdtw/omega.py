@@ -1,9 +1,3 @@
-"""Barycenters for the soft distances of softdp.py: soft-DTW and soft-DTW_omega.
-
-KINDS: 'dtw' (soft-DTW) and 'adtw' (soft-DTW with a warping penalty omega, i.e. a
-soft version of amerced DTW).
-"""
-
 import numpy as np
 from numba import njit, prange
 from scipy.optimize import minimize
@@ -14,9 +8,6 @@ from .core import _as_2d
 
 
 def barycenter_objective(z, Y, kind, gamma, omega=0.0, weights=None):
-    """Barycenter objective sum_i S(z, y_i) / (N m_i) (Eq. 4) for S = soft-DTW or
-    soft-DTW_omega, with weights w_i (uniform 1/N by default). Returns (value, gradient wrt z).
-    """
     z = _as_2d(z)
     Y = [_as_2d(y) for y in Y]
     params = {"omega": omega} if kind == "adtw" else {}
@@ -30,7 +21,6 @@ def barycenter_objective(z, Y, kind, gamma, omega=0.0, weights=None):
 
 
 def soft_barycenter(Y, kind, gamma, init, omega=0.0, max_iter=100, weights=None):
-    """L-BFGS barycenter for soft-DTW or soft-DTW_omega."""
     Y = [_as_2d(y) for y in Y]
     init = _as_2d(init)
     shape = init.shape
@@ -49,14 +39,13 @@ def _pairwise_adtw(X, C, gamma, omega):
     B, m, _ = C.shape
     out = np.empty((A, B))
     for a in prange(A):
-        R = np.empty((n + 1, m + 1))  # reused for every centroid
+        R = np.empty((n + 1, m + 1))
         for b in range(B):
             out[a, b] = adtw_forward_value(X[a], C[b], gamma, omega, R)
     return out
 
 
 def pairwise_adtw(X, C, gamma, omega):
-    """Matrix of soft-DTW_omega(X[a], C[b]) for equal-length series."""
     X = np.ascontiguousarray(X, dtype=np.float64)
     C = np.ascontiguousarray(C, dtype=np.float64)
     if X.ndim == 2:

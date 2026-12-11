@@ -1,14 +1,3 @@
-"""Table 1 of the paper: soft-DTW barycenters vs DBA vs subgradient.
-
-Protocol (Section 4.1): for each dataset, pick a class at random and 10 series of
-that class, compute their barycenter with every method from the same init, and
-evaluate the hard DTW loss (Eq. 4, gamma = 0). Repeat 10 times. Max 100 iterations.
-Two inits: random N(0, 1) (UCR series are z-normalised) and the Euclidean mean.
-
-Usage:  python -m experiments.exp_barycenters [n_jobs]   ->  results/barycenters.csv
-        (SOFTDTW_FULL=1: the 79 datasets of the paper, in results_full/)
-"""
-
 import sys
 import time
 import warnings
@@ -37,8 +26,6 @@ def load(name):
 
 
 def run_dataset(name, seed=0, reps=None):
-    """All repetitions, or only those in `reps`. Skipped repetitions still draw their
-    random numbers, so each repetition always gets the same data and init."""
     warnings.filterwarnings("ignore")
     X, y = load(name)
     rng = np.random.default_rng(seed)
@@ -52,13 +39,15 @@ def run_dataset(name, seed=0, reps=None):
         if reps is not None and rep not in reps:
             continue
         for init_name, init in inits.items():
-            methods = [("soft-DTW", g, lambda g=g: softdtw_barycenter(Y, g, init, max_iter=MAX_ITER))
-                       for g in GAMMAS]
-            methods += [("DBA", np.nan, lambda: dba_barycenter(Y, init, max_iter=MAX_ITER)),
-                        ("subgradient", np.nan, lambda: subgradient_barycenter(Y, init, max_iter=MAX_ITER))]
-            for method, gamma, fn in methods:
+            methods = [("soft-DTW", g) for g in GAMMAS] + [("DBA", np.nan), ("subgradient", np.nan)]
+            for method, gamma in methods:
                 t0 = time.perf_counter()
-                xb = fn()
+                if method == "soft-DTW":
+                    xb = softdtw_barycenter(Y, gamma, init, max_iter=MAX_ITER)
+                elif method == "DBA":
+                    xb = dba_barycenter(Y, init, max_iter=MAX_ITER)
+                else:
+                    xb = subgradient_barycenter(Y, init, max_iter=MAX_ITER)
                 rows.append(dict(dataset=name, length=Y[0].shape[0], rep=rep, cls=cls,
                                  init=init_name, method=method, gamma=gamma,
                                  loss=dtw_barycenter_loss(xb, Y),
@@ -66,14 +55,28 @@ def run_dataset(name, seed=0, reps=None):
     return rows
 
 
+def run_job(name, rep):
+    part = f"{OUT}/barycenters_parts/{name}_{rep}.csv"
+    return checkpointed(part, lambda: run_dataset(name, reps=[rep]))
+
+
 if __name__ == "__main__":
     n_jobs = int(sys.argv[1]) if len(sys.argv) > 1 else 4
-    length = {d: load(d)[0].shape[1] for d in DATASETS}  # downloads each dataset once
-    jobs = sorted(((d, r) for d in DATASETS for r in range(N_REPS)), key=lambda j: -length[j[0]])
-    out = Parallel(n_jobs=n_jobs, verbose=10)(  # one job per repetition, longest series first
-        delayed(checkpointed)(f"{OUT}/barycenters_parts/{d}_{r}.csv",
-                              lambda d=d, r=r: run_dataset(d, reps=[r]))
-        for d, r in jobs)
-    df = pd.DataFrame([r for rows in out for r in rows])
+
+    length = {}
+    for d in DATASETS:
+        X, _ = load(d)
+        length[d] = X.shape[1]
+
+    jobs = []
+    for d in sorted(DATASETS, key=lambda d: -length[d]):
+        for r in range(N_REPS):
+            jobs.append((d, r))
+
+    out = Parallel(n_jobs=n_jobs, verbose=10)(delayed(run_job)(d, r) for d, r in jobs)
+    rows = []
+    for part_rows in out:
+        rows.extend(part_rows)
+    df = pd.DataFrame(rows)
     df.to_csv(f"{OUT}/barycenters.csv", index=False)
     print(df.groupby(["init", "method", "gamma"], dropna=False)["loss"].mean())

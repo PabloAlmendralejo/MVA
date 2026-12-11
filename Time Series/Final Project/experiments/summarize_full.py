@@ -1,27 +1,6 @@
-"""Summary tables of the full-paper runs (results_full/), next to the paper's values.
-
-Usage:  python -m experiments.summarize_full  ->  results_full/summary/*.csv
-
-  table1_barycenters_vs_paper.csv   % of datasets where soft-DTW has a lower mean hard-DTW
-                                    loss than DBA / subgradient (paper Table 1, rounded)
-  table3_forecast_vs_paper.csv      average rank of each training loss (paper Table 3)
-  fig7_classification_by_dataset.csv  mean test accuracy over the 3 splits, selected gammas
-  barycenters_omega_summary.csv     soft-DTW_omega vs DBA and vs soft-DTW (train / held-out)
-  forecast_omega_ranks.csv          Table 3 ranks when soft-DTW_omega replaces soft-DTW (same gamma)
-  forecast_omega_vs_softdtw.csv     soft-DTW_omega vs soft-DTW (same gamma): errors and timing
-  forecast_omega_vs_euclidean_net.csv  soft-DTW and soft-DTW_omega networks vs the Euclidean network,
-                                    on both metrics at once
-  classification_omega_by_dataset.csv  mean test accuracy: soft-DTW (15 / 5 gammas), soft-DTW_omega,
-                                    DBA, Euclidean NC
-  classification_omega_summary.csv  each method vs soft-DTW on the same 5 gammas
-  table2_kmeans_subset_vs_paper.csv % of datasets where soft-DTW has a lower k-means energy than
-                                    DBA / subgradient (paper Table 2; our 41-dataset subset)
-  kmeans_subset_omega_summary.csv   soft-DTW_omega vs soft-DTW and DBA: energy and ARI / NMI
-"""
-
 import os
 
-os.environ.setdefault("SOFTDTW_FULL", "1")  # summarises results_full/; before experiments.* is imported
+os.environ.setdefault("SOFTDTW_FULL", "1")
 
 import numpy as np
 import pandas as pd
@@ -41,10 +20,22 @@ PAPER2 = {("DBA", "random"): [16, 25, 60, 77], ("DBA", "euclidean"): [29, 24, 55
 OMEGAS = [0.1, 1.0]
 
 
-def forecast_omega_ranks(src):
-    """Average rank among {Euclidean net, 4 gammas}, with soft-DTW (omega = 0) or soft-DTW_omega."""
+def pct(mask):
+    return round(100 * float(mask.mean()), 1)
+
+
+def median_ratio(a, b, digits=3):
+    return round(float((a / b).median()), digits)
+
+
+def read_forecast(src):
     f = pd.read_csv(src)
     f["omega"] = f.omega.fillna(0.0)
+    return f
+
+
+def forecast_omega_ranks(src):
+    f = read_forecast(src)
     rows = []
     for metric in ["dtw", "euclid"]:
         for init in ["random", "euclidean"]:
@@ -52,16 +43,18 @@ def forecast_omega_ranks(src):
             for om in [0.0] + OMEGAS:
                 cols = {"Euclidean": x[x.model == "Euclidean"].set_index("dataset")[metric]}
                 for g in G:
-                    cols[g] = x[(x.model != "Euclidean") & (x.gamma == g) & (x.omega == om)].set_index("dataset")[metric]
+                    sel = x[(x.model != "Euclidean") & (x.gamma == g) & (x.omega == om)]
+                    cols[g] = sel.set_index("dataset")[metric]
                 rank = pd.DataFrame(cols).rank(axis=1).mean()
-                rows.append(dict(metric=metric, init=init, omega=om, euclidean_net=round(rank["Euclidean"], 2),
-                                 **{f"gamma={g}": round(rank[g], 2) for g in G}))
+                row = dict(metric=metric, init=init, omega=om, euclidean_net=round(rank["Euclidean"], 2))
+                for g in G:
+                    row[f"gamma={g}"] = round(rank[g], 2)
+                rows.append(row)
     return pd.DataFrame(rows)
 
 
 def forecast_omega_vs_softdtw(src):
-    f = pd.read_csv(src)
-    f["omega"] = f.omega.fillna(0.0)
+    f = read_forecast(src)
     rows = []
     for init in ["random", "euclidean"]:
         x = f[f.init == init]
@@ -70,58 +63,64 @@ def forecast_omega_vs_softdtw(src):
         eu = x[x.model == "Euclidean"].set_index("dataset").reindex(p.index)
         for g in G:
             for om in [0.0] + OMEGAS:
-                row = dict(init=init, gamma=g, omega=om,
-                           median_t_max_err_pct=round(float(p[("t_max_err", g, om)].median()), 2),
-                           median_t_min_err_pct=round(float(p[("t_min_err", g, om)].median()), 2),
-                           n_datasets_dtw_over_1p5x_euclidean_net=int((p[("dtw", g, om)] > 1.5 * eu.dtw).sum()),
-                           n_datasets_euclid_over_10x_euclidean_net=int((p[("euclid", g, om)] > 10 * eu.euclid).sum()))
+                dtw, euclid = p[("dtw", g, om)], p[("euclid", g, om)]
+                row = dict(init=init, gamma=g, omega=om)
+                row["median_t_max_err_pct"] = round(float(p[("t_max_err", g, om)].median()), 2)
+                row["median_t_min_err_pct"] = round(float(p[("t_min_err", g, om)].median()), 2)
+                row["n_datasets_dtw_over_1p5x_euclidean_net"] = int((dtw > 1.5 * eu.dtw).sum())
+                row["n_datasets_euclid_over_10x_euclidean_net"] = int((euclid > 10 * eu.euclid).sum())
                 if om > 0:
-                    row.update(median_dtw_ratio_vs_softDTW=round(float((p[("dtw", g, om)] / p[("dtw", g, 0.0)]).median()), 3),
-                               median_euclid_ratio_vs_softDTW=round(float((p[("euclid", g, om)] / p[("euclid", g, 0.0)]).median()), 3),
-                               pct_datasets_lower_dtw=round(100 * float((p[("dtw", g, om)] < p[("dtw", g, 0.0)]).mean()), 1),
-                               pct_datasets_lower_euclid=round(100 * float((p[("euclid", g, om)] < p[("euclid", g, 0.0)]).mean()), 1))
+                    soft_dtw, soft_euclid = p[("dtw", g, 0.0)], p[("euclid", g, 0.0)]
+                    row["median_dtw_ratio_vs_softDTW"] = median_ratio(dtw, soft_dtw)
+                    row["median_euclid_ratio_vs_softDTW"] = median_ratio(euclid, soft_euclid)
+                    row["pct_datasets_lower_dtw"] = pct(dtw < soft_dtw)
+                    row["pct_datasets_lower_euclid"] = pct(euclid < soft_euclid)
                 rows.append(row)
     return pd.DataFrame(rows)
 
 
 def forecast_vs_euclidean_net(src):
-    """Each soft-DTW / soft-DTW_omega network against the Euclidean network, on both metrics."""
-    f = pd.read_csv(src)
-    f["omega"] = f.omega.fillna(0.0)
+    f = read_forecast(src)
     rows = []
     for init in ["random", "euclidean"]:
         x = f[f.init == init]
         eu = x[x.model == "Euclidean"].set_index("dataset")
         for g in G:
             for om in [0.0] + OMEGAS:
-                s = x[(x.model != "Euclidean") & (x.gamma == g) & (x.omega == om)].set_index("dataset").reindex(eu.index)
+                s = x[(x.model != "Euclidean") & (x.gamma == g) & (x.omega == om)]
+                s = s.set_index("dataset").reindex(eu.index)
                 rows.append(dict(init=init, gamma=g, omega=om,
-                                 median_dtw_ratio_vs_euclidean_net=round(float((s.dtw / eu.dtw).median()), 3),
-                                 pct_datasets_lower_dtw=round(100 * float((s.dtw < eu.dtw).mean()), 1),
-                                 median_euclid_ratio_vs_euclidean_net=round(float((s.euclid / eu.euclid).median()), 3),
-                                 pct_datasets_lower_euclid=round(100 * float((s.euclid < eu.euclid).mean()), 1),
-                                 pct_datasets_lower_on_both=round(100 * float(((s.dtw < eu.dtw) & (s.euclid < eu.euclid)).mean()), 1)))
+                                 median_dtw_ratio_vs_euclidean_net=median_ratio(s.dtw, eu.dtw),
+                                 pct_datasets_lower_dtw=pct(s.dtw < eu.dtw),
+                                 median_euclid_ratio_vs_euclidean_net=median_ratio(s.euclid, eu.euclid),
+                                 pct_datasets_lower_euclid=pct(s.euclid < eu.euclid),
+                                 pct_datasets_lower_on_both=pct((s.dtw < eu.dtw) & (s.euclid < eu.euclid))))
     return pd.DataFrame(rows)
 
 
-def _select(df, keys):
-    """Best validation accuracy per (dataset, split); smallest gamma (then omega) on ties."""
+def best_on_validation(df, keys):
     df = df.sort_values(list(keys))
-    return df.loc[df.groupby(["dataset", "split"]).val_acc.idxmax()]
+    best = df.loc[df.groupby(["dataset", "split"]).val_acc.idxmax()]
+    return best.groupby("dataset").acc.mean()
 
 
 def classification_omega_by_dataset(src):
-    a = pd.read_csv(os.path.join(os.path.dirname(src), "classification_all_gammas.csv"))
-    co = pd.read_csv(src)
-    sd = a[a.method == "soft-DTW"]
-    sd5 = sd[np.isclose(sd.gamma.values[:, None], sorted(co.gamma.unique())).any(1)]
-    base = a[a.method != "soft-DTW"].groupby(["dataset", "method"]).acc.mean().unstack()
-    acc = lambda df, keys: _select(df, keys).groupby("dataset").acc.mean()
-    return pd.DataFrame({"soft-DTW_15_gammas": acc(sd, ["gamma"]), "soft-DTW_5_gammas": acc(sd5, ["gamma"]),
-                         "soft-DTW_omega_5_gammas_x_2_omegas": acc(co, ["gamma", "omega"]),
-                         "soft-DTW_omega_0.1_5_gammas": acc(co[co.omega == 0.1], ["gamma"]),
-                         "soft-DTW_omega_1_5_gammas": acc(co[co.omega == 1.0], ["gamma"]),
-                         "DBA": base["DBA"], "Euclidean_NC": base["Euclidean NC"]}).round(4)
+    all_gammas = pd.read_csv(os.path.join(os.path.dirname(src), "classification_all_gammas.csv"))
+    omega = pd.read_csv(src)
+    soft = all_gammas[all_gammas.method == "soft-DTW"]
+    omega_gammas = sorted(omega.gamma.unique())
+    soft5 = soft[np.isclose(soft.gamma.values[:, None], omega_gammas).any(1)]
+    base = all_gammas[all_gammas.method != "soft-DTW"].groupby(["dataset", "method"]).acc.mean().unstack()
+    table = pd.DataFrame({
+        "soft-DTW_15_gammas": best_on_validation(soft, ["gamma"]),
+        "soft-DTW_5_gammas": best_on_validation(soft5, ["gamma"]),
+        "soft-DTW_omega_5_gammas_x_2_omegas": best_on_validation(omega, ["gamma", "omega"]),
+        "soft-DTW_omega_0.1_5_gammas": best_on_validation(omega[omega.omega == 0.1], ["gamma"]),
+        "soft-DTW_omega_1_5_gammas": best_on_validation(omega[omega.omega == 1.0], ["gamma"]),
+        "DBA": base["DBA"],
+        "Euclidean_NC": base["Euclidean NC"],
+    })
+    return table.round(4)
 
 
 def classification_omega_summary(src):
@@ -131,11 +130,11 @@ def classification_omega_summary(src):
     for c in t.columns:
         row = dict(method=c, mean_acc=round(float(t[c].mean()), 4))
         if c != "soft-DTW_5_gammas":
-            row.update(pct_datasets_better=round(100 * float((t[c] > ref + 1e-12).mean()), 1),
-                       pct_datasets_tied=round(100 * float((abs(t[c] - ref) <= 1e-12).mean()), 1),
-                       pct_datasets_worse=round(100 * float((t[c] < ref - 1e-12).mean()), 1),
-                       mean_diff=round(float((t[c] - ref).mean()), 4),
-                       wilcoxon_p=round(float(wilcoxon(t[c], ref, zero_method="zsplit").pvalue), 4))
+            row["pct_datasets_better"] = pct(t[c] > ref + 1e-12)
+            row["pct_datasets_tied"] = pct(abs(t[c] - ref) <= 1e-12)
+            row["pct_datasets_worse"] = pct(t[c] < ref - 1e-12)
+            row["mean_diff"] = round(float((t[c] - ref).mean()), 4)
+            row["wilcoxon_p"] = round(float(wilcoxon(t[c], ref, zero_method="zsplit").pvalue), 4)
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -149,30 +148,38 @@ def table2_subset(src):
         for g, pv in zip(G, paper):
             s = e.xs((init, "soft-DTW", g), level=["init", "method", "gamma"])
             rows.append(dict(compared_with=comp, init=init, gamma=g,
-                             ours_pct_41_datasets=round(100 * float((s < c.reindex(s.index)).mean()), 1),
+                             ours_pct_41_datasets=pct(s < c.reindex(s.index)),
                              paper_pct_57_58_datasets=pv))
     return pd.DataFrame(rows)
 
 
 def kmeans_omega_summary(src):
     k = pd.read_csv(src)
-    k["gamma"], k["omega"] = k.gamma.fillna(-1), k.omega.fillna(0.0)
-    p = k.pivot_table(index=["dataset", "init"], columns=["method", "gamma", "omega"], values=["energy", "ari", "nmi"])
+    k["gamma"] = k.gamma.fillna(-1)
+    k["omega"] = k.omega.fillna(0.0)
+    p = k.pivot_table(index=["dataset", "init"], columns=["method", "gamma", "omega"],
+                      values=["energy", "ari", "nmi"])
     rows = []
     for init in ["random", "euclidean"]:
         x = p.xs(init, level="init")
         for g in G:
             for om in OMEGAS:
-                o, s = ("soft-DTW_omega", g, om), ("soft-DTW", g, 0.0)
+                omega_ari = x[("ari", "soft-DTW_omega", g, om)]
+                soft_ari = x[("ari", "soft-DTW", g, 0.0)]
+                omega_energy = x[("energy", "soft-DTW_omega", g, om)]
+                soft_energy = x[("energy", "soft-DTW", g, 0.0)]
+                dba_energy = x[("energy", "DBA", -1, 0.0)]
                 rows.append(dict(
                     init=init, gamma=g, omega=om,
-                    mean_ari_omega=round(float(x[("ari",) + o].mean()), 3), mean_ari_softDTW=round(float(x[("ari",) + s].mean()), 3),
+                    mean_ari_omega=round(float(omega_ari.mean()), 3),
+                    mean_ari_softDTW=round(float(soft_ari.mean()), 3),
                     mean_ari_DBA=round(float(x[("ari", "DBA", -1, 0.0)].mean()), 3),
-                    mean_nmi_omega=round(float(x[("nmi",) + o].mean()), 3), mean_nmi_softDTW=round(float(x[("nmi",) + s].mean()), 3),
-                    ari_wilcoxon_p_vs_softDTW=round(float(wilcoxon(x[("ari",) + o], x[("ari",) + s], zero_method="zsplit").pvalue), 4),
-                    median_energy_ratio_vs_softDTW=round(float((x[("energy",) + o] / x[("energy",) + s]).median()), 3),
-                    pct_datasets_lower_energy_than_softDTW=round(100 * float((x[("energy",) + o] < x[("energy",) + s]).mean()), 1),
-                    pct_datasets_lower_energy_than_DBA=round(100 * float((x[("energy",) + o] < x[("energy", "DBA", -1, 0.0)]).mean()), 1)))
+                    mean_nmi_omega=round(float(x[("nmi", "soft-DTW_omega", g, om)].mean()), 3),
+                    mean_nmi_softDTW=round(float(x[("nmi", "soft-DTW", g, 0.0)].mean()), 3),
+                    ari_wilcoxon_p_vs_softDTW=round(float(wilcoxon(omega_ari, soft_ari, zero_method="zsplit").pvalue), 4),
+                    median_energy_ratio_vs_softDTW=median_ratio(omega_energy, soft_energy),
+                    pct_datasets_lower_energy_than_softDTW=pct(omega_energy < soft_energy),
+                    pct_datasets_lower_energy_than_DBA=pct(omega_energy < dba_energy)))
     return pd.DataFrame(rows)
 
 
@@ -197,63 +204,81 @@ def table3(src):
         x["key"] = x.model.where(x.model == "Euclidean", "soft-DTW gamma=" + x.gamma.astype(str))
         p = x.pivot_table(index="dataset", columns="key", values=metric)
         rank = p.rank(axis=1).mean()
-        for k, pv in zip(["Euclidean"] + [f"soft-DTW gamma={g}" for g in G], paper):
+        keys = ["Euclidean"] + [f"soft-DTW gamma={g}" for g in G]
+        for k, pv in zip(keys, paper):
             rows.append(dict(metric=metric, init=init, model=k, ours_rank=round(rank[k], 2), paper_rank=pv,
-                             median_error_ratio_vs_euclidean_net=round(float((p[k] / p["Euclidean"]).median()), 3)))
+                             median_error_ratio_vs_euclidean_net=median_ratio(p[k], p["Euclidean"])))
     return pd.DataFrame(rows)
+
+
+def join_gammas(values):
+    return " / ".join(f"{v:.3g}" for v in values)
 
 
 def fig7(src):
     c = pd.read_csv(src)
     a = c.groupby(["dataset", "method"]).acc.mean().unstack()
-    a["selected_gammas_soft-DTW"] = (c[c.method == "soft-DTW"].groupby("dataset").gamma
-                                     .apply(lambda s: " / ".join(f"{v:.3g}" for v in s)))
+    a["selected_gammas_soft-DTW"] = c[c.method == "soft-DTW"].groupby("dataset").gamma.apply(join_gammas)
     a["soft-DTW_minus_DBA"] = a["soft-DTW"] - a["DBA"]
     return a.round(4)
 
 
 def omega_barycenters(src):
     w = pd.read_csv(src)
-    w["gamma"], w["omega"] = w.gamma.fillna(-1), w.omega.fillna(0)  # baselines: no gamma; soft-DTW: omega = 0
+    w["gamma"] = w.gamma.fillna(-1)
+    w["omega"] = w.omega.fillna(0)
+    levels = ["init", "method", "gamma", "omega"]
     rows = []
     for loss in ["train_loss", "heldout_loss"]:
         mean = w.groupby(["dataset", "init", "method", "gamma", "omega"])[loss].mean()
-        pairs = w.pivot_table(index=["dataset", "rep", "cls", "init"], columns=["method", "gamma", "omega"], values=loss)
+        pairs = w.pivot_table(index=["dataset", "rep", "cls", "init"], columns=["method", "gamma", "omega"],
+                              values=loss)
         for init in ["random", "euclidean"]:
             dba = mean.xs((init, "DBA"), level=["init", "method"]).droplevel(["gamma", "omega"])
             x = pairs.xs(init, level="init")
             for om in [0.0, 0.1, 1.0]:
                 meth = "soft-DTW" if om == 0 else "soft-DTW_omega"
                 for g in G:
-                    lv = ["init", "method", "gamma", "omega"]
-                    s = mean.xs((init, meth, g, om), level=lv)
+                    s = mean.xs((init, meth, g, om), level=levels)
                     d = dba.reindex(s.index)
-                    z = mean.xs((init, "soft-DTW", g, 0.0), level=lv)
-                    ok = s.notna() & d.notna()  # held-out loss is NaN when a class has no spare series
-                    rows.append(dict(
-                        loss=loss, init=init, method=meth, gamma=g, omega=om,
-                        pct_datasets_better_than_DBA=round(100 * (s[ok] < d[ok]).mean(), 1),
-                        pct_datasets_better_than_softDTW_same_gamma=np.nan if om == 0 else round(100 * (s[ok] < z[ok]).mean(), 1),
-                        median_ratio_vs_DBA=round(float((x[(meth, g, om)] / x[("DBA", -1, 0.0)]).median()), 3),
-                        median_ratio_vs_softDTW=np.nan if om == 0 else round(float((x[(meth, g, om)] / x[("soft-DTW", g, 0.0)]).median()), 3)))
+                    z = mean.xs((init, "soft-DTW", g, 0.0), level=levels)
+                    ok = s.notna() & d.notna()
+                    row = dict(loss=loss, init=init, method=meth, gamma=g, omega=om)
+                    row["pct_datasets_better_than_DBA"] = round(100 * (s[ok] < d[ok]).mean(), 1)
+                    if om == 0:
+                        row["pct_datasets_better_than_softDTW_same_gamma"] = np.nan
+                    else:
+                        row["pct_datasets_better_than_softDTW_same_gamma"] = round(100 * (s[ok] < z[ok]).mean(), 1)
+                    row["median_ratio_vs_DBA"] = median_ratio(x[(meth, g, om)], x[("DBA", -1, 0.0)])
+                    if om == 0:
+                        row["median_ratio_vs_softDTW"] = np.nan
+                    else:
+                        row["median_ratio_vs_softDTW"] = median_ratio(x[(meth, g, om)], x[("soft-DTW", g, 0.0)])
+                    rows.append(row)
     return pd.DataFrame(rows)
+
+
+JOBS = [
+    ("barycenters.csv", table1, "table1_barycenters_vs_paper.csv", False),
+    ("forecast.csv", table3, "table3_forecast_vs_paper.csv", False),
+    ("classification.csv", fig7, "fig7_classification_by_dataset.csv", True),
+    ("barycenters_omega.csv", omega_barycenters, "barycenters_omega_summary.csv", False),
+    ("forecast_omega.csv", forecast_omega_ranks, "forecast_omega_ranks.csv", False),
+    ("forecast_omega.csv", forecast_omega_vs_softdtw, "forecast_omega_vs_softdtw.csv", False),
+    ("forecast_omega.csv", forecast_vs_euclidean_net, "forecast_omega_vs_euclidean_net.csv", False),
+    ("classification_omega_all.csv", classification_omega_by_dataset, "classification_omega_by_dataset.csv", True),
+    ("classification_omega_all.csv", classification_omega_summary, "classification_omega_summary.csv", False),
+    ("kmeans_subset.csv", table2_subset, "table2_kmeans_subset_vs_paper.csv", False),
+    ("kmeans_subset.csv", kmeans_omega_summary, "kmeans_subset_omega_summary.csv", False),
+]
 
 
 if __name__ == "__main__":
     out = os.path.join(OUT, "summary")
     os.makedirs(out, exist_ok=True)
-    jobs = [("barycenters.csv", table1, "table1_barycenters_vs_paper.csv", False),
-            ("forecast.csv", table3, "table3_forecast_vs_paper.csv", False),
-            ("classification.csv", fig7, "fig7_classification_by_dataset.csv", True),
-            ("barycenters_omega.csv", omega_barycenters, "barycenters_omega_summary.csv", False),
-            ("forecast_omega.csv", forecast_omega_ranks, "forecast_omega_ranks.csv", False),
-            ("forecast_omega.csv", forecast_omega_vs_softdtw, "forecast_omega_vs_softdtw.csv", False),
-            ("forecast_omega.csv", forecast_vs_euclidean_net, "forecast_omega_vs_euclidean_net.csv", False),
-            ("classification_omega_all.csv", classification_omega_by_dataset, "classification_omega_by_dataset.csv", True),
-            ("classification_omega_all.csv", classification_omega_summary, "classification_omega_summary.csv", False),
-            ("kmeans_subset.csv", table2_subset, "table2_kmeans_subset_vs_paper.csv", False),
-            ("kmeans_subset.csv", kmeans_omega_summary, "kmeans_subset_omega_summary.csv", False)]
-    for src, fn, dst, index in jobs:
-        if os.path.exists(os.path.join(OUT, src)):
-            fn(os.path.join(OUT, src)).to_csv(os.path.join(out, dst), index=index)
-            print("wrote", os.path.join(out, dst))
+    for src, fn, dst, index in JOBS:
+        src_path = os.path.join(OUT, src)
+        if not os.path.exists(src_path):
+            continue
+        fn(src_path).to_csv(os.path.join(out, dst), index=index)
+        print("wrote", os.path.join(out, dst))

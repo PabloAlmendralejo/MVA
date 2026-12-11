@@ -1,5 +1,3 @@
-"""Correctness checks for softdtw/core.py and softdtw/torch_sdtw.py.  Run:  pytest tests -v"""
-
 import itertools
 from math import comb
 
@@ -16,12 +14,7 @@ from softdtw.torch_sdtw_diag import SoftDTWLossDiag
 rng = np.random.default_rng(0)
 
 
-# ---------------------------------------------------------------------------
-# Ground truth by brute force: enumerate every alignment path
-# ---------------------------------------------------------------------------
-
 def all_paths(n, m):
-    """Every monotone path (1,1) -> (n,m) with steps down, right, diagonal."""
     def rec(i, j):
         if (i, j) == (n - 1, m - 1):
             yield [(i, j)]
@@ -42,7 +35,6 @@ def _comb(n, k):
 
 
 def brute_force(D, gamma):
-    """Exact soft-min over all paths and Gibbs-expected alignment (Eq. 1 and 3)."""
     n, m = D.shape
     costs, mats = [], []
     for path in all_paths(n, m):
@@ -63,24 +55,19 @@ def brute_force(D, gamma):
     return value, E
 
 
-# ---------------------------------------------------------------------------
-# Tests
-# ---------------------------------------------------------------------------
-
 def test_path_count_is_delannoy():
     for n, m in [(1, 1), (2, 3), (4, 4), (5, 3)]:
         assert len(all_paths(n, m)) == delannoy(n - 1, m - 1)
 
 
 def test_worked_example_2x2():
-    """Delta = [[1,3],[2,1]], gamma = 1: three paths with costs 2, 4, 5."""
     D = np.array([[1.0, 3.0], [2.0, 1.0]])
     R = sdtw_forward(D, 1.0)
     expected = 1.0 - np.log(np.exp(-1) + np.exp(-4) + np.exp(-3))
     assert R[2, 2] == pytest.approx(expected, abs=1e-12)
     E = sdtw_backward(D, R, 1.0)
     p = np.exp(-np.array([2.0, 4.0, 5.0]))
-    p /= p.sum()  # diagonal, via (2,1), via (1,2)
+    p /= p.sum()
     assert np.allclose(E, [[1.0, p[2]], [p[1], 1.0]], atol=1e-12)
 
 
@@ -115,7 +102,6 @@ def test_gradient_finite_differences(gamma):
 
 
 def test_gamma_to_zero_sandwich():
-    """dtw - gamma log|A| <= dtw_gamma <= dtw, so dtw_gamma -> dtw as gamma -> 0."""
     x, y = rng.normal(size=(12, 1)), rng.normal(size=(15, 1))
     d0 = dtw(x, y)
     log_npaths = np.log(float(delannoy(11, 14)))
@@ -132,7 +118,6 @@ def test_alignment_tends_to_dtw_path():
 
 
 def test_self_value_is_not_zero():
-    """Known property: dtw_gamma(x, x) < 0 for gamma > 0 and n >= 2."""
     x = rng.normal(size=(10, 1))
     assert soft_dtw(x, x, 1.0) < 0
 
@@ -142,7 +127,6 @@ def test_matches_tslearn():
     for gamma in [0.1, 1.0]:
         x, y = rng.normal(size=(20, 2)), rng.normal(size=(17, 2))
         assert soft_dtw(x, y, gamma) == pytest.approx(tsm.soft_dtw(x, y, gamma=gamma), rel=1e-8)
-    # tslearn's dtw returns the square root of our (squared-cost) DTW
     x, y = rng.normal(size=(20, 1)), rng.normal(size=(17, 1))
     assert dtw(x, y) == pytest.approx(tsm.dtw(x, y) ** 2, rel=1e-8)
 
@@ -164,7 +148,6 @@ def test_torch_backward_matches_autograd(gamma):
 
 
 def test_torch_batch_and_chain_rule():
-    """Batch of different pairs, mean reduction, and an outer factor (chain rule)."""
     B, gamma = 4, 0.5
     x = torch.tensor(rng.normal(size=(B, 9, 1)), requires_grad=True)
     y = torch.tensor(rng.normal(size=(B, 12, 1)))

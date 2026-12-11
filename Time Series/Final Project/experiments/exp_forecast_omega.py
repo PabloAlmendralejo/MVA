@@ -1,23 +1,3 @@
-"""Forecasting (Table 3 protocol) with the soft-DTW variants: does a warping
-penalty prevent the degenerate soft-DTW forecasts (flat line + spikes)?
-
-Same data, MLP and training as exp_forecast.py. Training losses: Euclidean,
-soft-DTW and soft-DTW with a warping penalty omega, all with
-gamma = 0.01; random init and init from the Euclidean network.
-Test metrics: Euclidean and hard DTW (as in the paper) plus the timing error of
-the maximum and of the minimum of the forecast (|argmax pred - argmax truth|, in
-% of the horizon), which measures predictions that are right in shape but
-wrong in time.
-
-Usage:  python -m experiments.exp_forecast_omega  ->  results/forecast_omega.csv,
-        results/forecast_omega_examples.npz
-
-Full-paper mode (SOFTDTW_FULL=1): the 76 datasets and every gamma of Table 3, losses
-Euclidean, soft-DTW and soft-DTW_omega (omega in {0.1, 1}), both inits. Training is
-deterministic, so the Euclidean and soft-DTW rows reproduce results_full/forecast.csv.
-Usage:  python -m experiments.exp_forecast_omega [n_jobs]  ->  results_full/forecast_omega.csv
-"""
-
 import copy
 import os
 import sys
@@ -28,11 +8,11 @@ import pandas as pd
 
 from softdtw.torch_sdtw import SoftDTWLoss
 from experiments.datasets import FULL
-from experiments.exp_forecast import (DATASETS, GAMMAS, euclidean_loss, evaluate, load, mlp,
-                                      run_all, train)
+from experiments.exp_forecast import (DATASETS, GAMMAS, euclidean_loss, evaluate, first_examples, load,
+                                      merge_examples, mlp, run_all, train)
 
 GAMMA = 0.01
-LOSSES = {  # label -> omega
+LOSSES = {
     "soft-DTW": 0.0,
     "soft-DTW_omega 0.1": 0.1,
     "soft-DTW_omega 1": 1.0,
@@ -65,7 +45,10 @@ def run(name):
 
     for label, omega in LOSSES.items():
         for init in ("random", "euclidean"):
-            model = mlp(Xin.shape[1], Xout.shape[1]) if init == "random" else copy.deepcopy(base)
+            if init == "random":
+                model = mlp(Xin.shape[1], Xout.shape[1])
+            else:
+                model = copy.deepcopy(base)
             model = train(model, SoftDTWLoss(GAMMA, omega=omega), Xin, Xout)
             P = record(label, init, model)
             if init == "random":
@@ -75,7 +58,6 @@ def run(name):
 
 
 def run_full(name):
-    """Full mode: Euclidean, soft-DTW and soft-DTW_omega for every gamma, both inits."""
     Xin, Xout, Tin, Tout = load(name)
     T = Tout.numpy()
     rows, preds = [], {}
@@ -91,12 +73,20 @@ def run_full(name):
     preds["Euclidean"] = record("Euclidean", np.nan, np.nan, "random", base)
     record("Euclidean", np.nan, np.nan, "euclidean", base)
 
+    losses = [("soft-DTW", 0.0)]
+    for w in OMEGAS:
+        losses.append(("soft-DTW_omega", w))
+
     for gamma in GAMMAS:
-        for label, omega in [("soft-DTW", 0.0)] + [("soft-DTW_omega", w) for w in OMEGAS]:
+        for label, omega in losses:
             for init in ("random", "euclidean"):
-                model = mlp(Xin.shape[1], Xout.shape[1]) if init == "random" else copy.deepcopy(base)
+                if init == "random":
+                    model = mlp(Xin.shape[1], Xout.shape[1])
+                else:
+                    model = copy.deepcopy(base)
                 model = train(model, SoftDTWLoss(gamma, omega=omega), Xin, Xout)
-                P = record(label, gamma, omega if omega > 0 else np.nan, init, model)
+                saved_omega = omega if omega > 0 else np.nan
+                P = record(label, gamma, saved_omega, init, model)
                 if init == "random":
                     preds[f"{label} {gamma} {omega}"] = P
 
@@ -110,16 +100,14 @@ if __name__ == "__main__" and FULL:
 elif __name__ == "__main__":
     warnings.filterwarnings("ignore")
     os.makedirs("results/forecast_omega_parts", exist_ok=True)
-    for name in DATASETS:  # checkpointed per dataset
+    for name in DATASETS:
         part = f"results/forecast_omega_parts/{name}"
         if os.path.exists(part + ".csv"):
             continue
         rows, preds, Tin, Tout = run(name)
-        k = slice(0, 5)
-        np.savez(part + ".npz", input=Tin[k], truth=Tout[k], **{m: P[k] for m, P in preds.items()})
+        np.savez(part + ".npz", **first_examples(Tin, Tout, preds))
         pd.DataFrame(rows).to_csv(part + ".csv", index=False)
         print(name, "done", flush=True)
-    pd.concat([pd.read_csv(f"results/forecast_omega_parts/{d}.csv") for d in DATASETS]).to_csv(
-        "results/forecast_omega.csv", index=False)
-    np.savez("results/forecast_omega_examples.npz",
-             **{f"{d}/{k}": v for d in DATASETS for k, v in np.load(f"results/forecast_omega_parts/{d}.npz").items()})
+    parts = [pd.read_csv(f"results/forecast_omega_parts/{d}.csv") for d in DATASETS]
+    pd.concat(parts).to_csv("results/forecast_omega.csv", index=False)
+    np.savez("results/forecast_omega_examples.npz", **merge_examples("results/forecast_omega_parts", DATASETS))
