@@ -137,15 +137,20 @@ def kmeans_figure():
     plt.close()
 
 
+def two_bumps(rng):
+    t = np.linspace(0, 1, 60)
+    x = np.exp(-((t - 0.35) / 0.07) ** 2) + 0.05 * rng.normal(size=t.size)
+    y = np.exp(-((t - 0.55) / 0.07) ** 2) + 0.05 * rng.normal(size=t.size)
+    return x, y
+
+
 @seaborn_style(font_scale=0.8)
 def E_vs_gamma_figure(rng=None):
     """Expected alignment E between two shifted bumps, for increasing gamma (method section).
     rng: the notebook passes its own generator, so that the later cells draw the same numbers."""
     from softdtw import dtw_path, soft_dtw_alignment
     rng = np.random.default_rng(0) if rng is None else rng
-    t = np.linspace(0, 1, 60)
-    x = np.exp(-((t - 0.35) / 0.07) ** 2) + 0.05 * rng.normal(size=t.size)
-    y = np.exp(-((t - 0.55) / 0.07) ** 2) + 0.05 * rng.normal(size=t.size)
+    x, y = two_bumps(rng)
     A, _ = dtw_path(x, y)
     ii, jj = np.nonzero(A)
     gammas = [0.001, 0.01, 0.1, 1.0, 10.0]
@@ -187,6 +192,36 @@ def prior_figure():
         ax.set_yticks([])
     plt.tight_layout()
     plt.savefig("figures/prior_zero_cost.png", dpi=200)
+    plt.close()
+
+
+@seaborn_style(font_scale=0.9)
+def E_vs_omega_figure(gamma=0.1, omegas=(0.0, 0.1, 1.0)):
+    """Slides: E and the optimal path of soft-DTW_omega on the two bumps of E_vs_gamma_figure."""
+    x, y = two_bumps(np.random.default_rng(0))
+    fig, axes = plt.subplots(1, len(omegas) + 1, figsize=(10.4, 2.9),
+                             gridspec_kw={"width_ratios": [1.2] + [1] * len(omegas)})
+    axes[0].plot(x, color="C0", label="$x$")
+    axes[0].plot(y, color="C1", label="$y$")
+    axes[0].set_title("two shifted bumps")
+    axes[0].set_xlabel("time step")
+    axes[0].set_ylabel("value")
+    axes[0].legend(frameon=False)
+    x, y = x[:, None], y[:, None]
+    for ax, omega in zip(axes[1:], omegas):
+        Cd, Cv, Ch = edge_costs(x, y, "adtw", omega=omega)
+        E, A = ((sum(soft_dp(Cd, Cv, Ch, g)[1]))[1:, 1:] for g in (gamma, 1e-5))  # A: gamma -> 0
+        ii, jj = np.nonzero(A > 0.5)
+        ax.imshow(E, cmap="viridis")
+        ax.plot(jj, ii, color="white", lw=1.3, ls="--")
+        ax.set_title(("soft-DTW" if omega == 0 else "soft-DTW$_\\omega$") + f", $\\omega={omega:g}$")
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.grid(False)
+        ax.set_xlabel("$y_j$")
+    axes[1].set_ylabel("$x_i$")
+    plt.tight_layout()
+    plt.savefig("figures/E_vs_omega_slides.png", dpi=200)
     plt.close()
 
 
@@ -248,8 +283,13 @@ def forecast_slides_figure():
 
 
 def forecast_omega01_figure():
-    """Slides: soft-DTW vs soft-DTW_omega with omega = 0.1."""
-    forecast_figure(curves=("soft-DTW", "soft-DTW_omega 0.1"), out="figures/forecast_omega01_examples.png")
+    """Slides: Euclidean loss vs soft-DTW vs soft-DTW_omega with omega = 0.1."""
+    forecast_figure(curves=("Euclidean", "soft-DTW", "soft-DTW_omega 0.1"), out="figures/forecast_omega01_examples.png")
+
+
+def forecast_omega1_slides_figure():
+    """Slides: the same with omega = 1."""
+    forecast_figure(curves=("Euclidean", "soft-DTW", "soft-DTW_omega 1"), out="figures/forecast_omega_examples_slides.png")
 
 
 @seaborn_style(font_scale=0.8)
@@ -341,6 +381,6 @@ def data_alignment_figure():
 
 
 if __name__ == "__main__":
-    for f in (barycenters_figure, barycenters_slides_figure, interpolation_figure, kmeans_figure, prior_figure, forecast_figure, forecast_slides_figure, forecast_omega01_figure, degenerate_forecast_figure, E_vs_gamma_figure, nearest_centroid_slides_figure, nearest_centroid_full_figure, data_alignment_figure):
+    for f in (barycenters_figure, barycenters_slides_figure, interpolation_figure, kmeans_figure, prior_figure, E_vs_omega_figure, forecast_figure, forecast_slides_figure, forecast_omega01_figure, forecast_omega1_slides_figure, degenerate_forecast_figure, E_vs_gamma_figure, nearest_centroid_slides_figure, nearest_centroid_full_figure, data_alignment_figure):
         f()
         print(f.__name__, "done", flush=True)

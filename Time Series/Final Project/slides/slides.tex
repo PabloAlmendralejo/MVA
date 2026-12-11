@@ -9,6 +9,9 @@
 
 \setbeamertemplate{navigation symbols}{}
 \definecolor{omegacol}{RGB}{217,119,43}
+\definecolor{worsecol}{RGB}{150,40,40}
+\definecolor{bettercol}{RGB}{35,105,60}
+\definecolor{samecol}{RGB}{70,140,200}
 \newcommand{\sdtw}{\mathrm{dtw}_\gamma}
 \newcommand{\minop}{\mathop{\mathrm{min}^\gamma}}
 \newcommand{\ours}[1]{{\color{omegacol}#1}}
@@ -82,7 +85,6 @@ The minimum jumps from one path to another when $x$ changes.
 \begin{block}{Our setup}
 \footnotesize
 \begin{itemize}
-\item \textbf{Implementation:} from scratch; value and gradient by dynamic programming in $O(nm)$.
 \item \textbf{Data:} UCR archive, the paper's dataset lists; for $k$-means only, we left out the most expensive ones.
 \item \textbf{Experiments:} the paper's four: barycenters, $k$-means, nearest centroid, forecasting.
 \end{itemize}
@@ -105,19 +107,19 @@ The minimum jumps from one path to another when $x$ changes.
  & \multicolumn{2}{c}{Datasets where soft-DTW beats DBA: ours (paper)}\\
  & Random start & Euclidean-mean start\\
 \midrule
-Barycenters (lower DTW loss) & 97\% (97\%) & 96\% (90\%)\\
-$k$-means (lower DTW loss) & 85\% (77\%) & 85\% (69\%)\\
-Nearest centroid (higher accuracy) & \multicolumn{2}{c}{89\% (75\%)}\\
+Barycenters (lower DTW distance) & \textcolor{bettercol}{97\%} (97\%) & \textcolor{bettercol}{96\%} (90\%)\\
+$k$-means (lower DTW distance) & \textcolor{bettercol}{85\%} (77\%) & \textcolor{bettercol}{85\%} (69\%)\\
+Nearest centroid ($\geq$ accuracy) & \multicolumn{2}{c}{\textcolor{bettercol}{89\%} (75\%)}\\
 \bottomrule
 \end{tabular}\\[0.15cm]
 \vspace{0.4cm}
 \begin{block}{What the paper does not show}
 \begin{itemize}
-\item The paper shows that soft-DTW tends to beat DBA, but not by much: its DTW loss is only 12\% lower from a random start, and 4\% lower from the Euclidean mean.
-\item Soft-DTW is $10\times$ slower than DBA.
+\item The paper shows that soft-DTW tends to beat DBA, but not by much: its DTW distance is only \textcolor{bettercol}{12\% lower} from a random start, and \textcolor{bettercol}{4\% lower} from the Euclidean mean.
+\item Soft-DTW is \textcolor{worsecol}{$10\times$ slower} than DBA.
 \end{itemize}
 \end{block}
-\note{We reproduce the paper's four experiments on its own dataset lists, with gamma equal to 0.001, and its claims hold. Soft-DTW barycenters reach a lower DTW loss than DBA's on 97 percent of the 79 datasets, and in k-means on 85 percent; its centroids classify at least as well on 89 percent. In forecasting, each loss wins on its own metric. But the paper only reports win rates: the median gain is 12 percent from a random start and only 4 percent when both methods start from the Euclidean mean, and soft-DTW costs about 10 times DBA's time. And forecasting from scratch can go wrong, as we show next.}
+\note{We reproduce the paper's four experiments on its own dataset lists, with gamma equal to 0.001, and its claims hold. Soft-DTW barycenters reach a lower DTW distance than DBA's on 97 percent of the 79 datasets, and in k-means on 85 percent; its centroids classify at least as well on 89 percent. In forecasting, each loss wins on its own metric. But the paper only reports win rates: the median gain is 12 percent from a random start and only 4 percent when both methods start from the Euclidean mean, and soft-DTW costs about 10 times DBA's time. And forecasting from scratch can go wrong, as we show next.}
 \end{frame}
 
 \begin{frame}{A degenerate solution}
@@ -145,10 +147,9 @@ Nearest centroid (higher accuracy) & \multicolumn{2}{c}{89\% (75\%)}\\
 \[
 r_{i,j}=\minop\{r_{i-1,j-1}+\delta_{i,j},\;r_{i-1,j}+\delta_{i,j}+\ours{\omega},\;r_{i,j-1}+\delta_{i,j}+\ours{\omega}\}
 \]
+\vspace{-0.6cm}
 \begin{itemize}
 \item Cost of an alignment: $\langle A,\Delta\rangle+\omega\times(\#\text{stretching steps})$
-\item Same $O(nm)$ forward and backward.
-
 \end{itemize}
 \end{column}
 \begin{column}{0.38\textwidth}
@@ -159,15 +160,15 @@ Limit & Recovers\\
 \midrule
 $\omega=0$ & soft-DTW\\
 $\omega\to\infty$ & Euclidean distance\\
-$\gamma\to0$ & amerced DTW\\
 \bottomrule
-\end{tabular}\\[0.1cm]
-{\scriptsize Amerced DTW: Herrmann \& Webb, 2023.}\\[0.3cm]
-\includegraphics[width=\textwidth]{prior_zero_cost.png}\\
-{\scriptsize $E$ with zero costs: the larger $\omega$, the less time is stretched.}
+\end{tabular}
 \end{column}
 \end{columns}
-\note{In soft-DTW the three steps entering a cell cost the same, so stretching time is free. We add a penalty omega to the two stretching steps. Omega zero gives soft-DTW, omega infinite only the diagonal (Euclidean distance), gamma to zero gives amerced DTW. Same O(nm) cost. It is a combination of existing ideas; what is new is using it as a smooth loss in the paper's experiments.}
+\vspace{0.3cm}
+\centering
+\includegraphics[width=0.8\textwidth]{E_vs_omega_slides.png}\\
+{\scriptsize $E$ for the two shifted bumps ($\gamma=0.1$); dashed white: optimal path. The larger $\omega$, the less time is stretched.}
+\note{In soft-DTW the three steps entering a cell cost the same, so stretching time is free. We add a penalty omega to the two stretching steps. Omega zero gives soft-DTW, omega infinite only the diagonal (Euclidean distance). It is a combination of existing ideas; what is new is using it as a smooth loss in the paper's experiments.}
 \end{frame}
 \begin{frame}{Forecasting with soft-DTW$_\omega$}
 \begin{columns}[c]
@@ -176,48 +177,63 @@ $\gamma\to0$ & amerced DTW\\
 {\scriptsize $\omega=0.1$}\\
 \includegraphics[width=\textwidth]{forecast_omega01_examples.png}\\[0.1cm]
 {\scriptsize $\omega=1$}\\
-\includegraphics[width=\textwidth]{forecast_omega_examples.png}
+\includegraphics[width=\textwidth]{forecast_omega_examples_slides.png}
 \end{column}
 \begin{column}{0.4\textwidth}
 \centering
 \scriptsize
 76 datasets, from scratch ($\gamma=0.01$)\\[0.1cm]
-\begin{tabular}{@{}l@{\;}c@{\;}c@{}}
+\begin{tabular}{@{}l@{\ \ }c@{\ \ }c@{}}
 \toprule
- & DTW & Eucl.\ error\\
- & avg.\ rank & vs Eucl.\ loss\\
+ & \multicolumn{2}{c}{Datasets where it beats}\\
+ & \multicolumn{2}{c}{the Euclidean loss}\\
+ & Lower DTW & Lower Eucl.\\
+ & distance & error\\
 \midrule
-Euclidean loss & 3.22 & $1\times$\\
-Soft-DTW & 2.13 & $2.2\times$\\
-Soft-DTW$_\omega$, $\omega=0.1$ & 2.08 & $1.4\times$\\
-Soft-DTW$_\omega$, $\omega=1$ & 2.57 & $1.01\times$\\
+Soft-DTW & \textcolor{bettercol}{70\%} & \textcolor{worsecol}{7\%}\\
+Soft-DTW$_\omega$, $\omega=0.1$ & \textcolor{bettercol}{76\%} & \textcolor{worsecol}{11\%}\\
+Soft-DTW$_\omega$, $\omega=1$ & \textcolor{bettercol}{76\%} & \textcolor{worsecol}{33\%}\\
 \bottomrule
 \end{tabular}\\[0.3cm]
-\small
-$\omega=0.1$ ties with soft-DTW in DTW and lowers its Euclidean error. $\omega=1$ has the Euclidean error of the Euclidean loss and a 6\% lower DTW.
+\begin{block}{By how much?}
+\scriptsize
+\begin{tabular}{@{}l@{\ \ }c@{\ \ }c@{}}
+ & DTW & Eucl.\ error\\
+Soft-DTW & \textcolor{bettercol}{19\% lower} & \textcolor{worsecol}{118\% higher}\\
+$\omega=0.1$ & \textcolor{bettercol}{13\% lower} & \textcolor{worsecol}{42\% higher}\\
+$\omega=1$ & \textcolor{bettercol}{6\% lower} & \textcolor{samecol}{same (1.5\% higher)}\\
+\end{tabular}
+\end{block}
 \end{column}
 \end{columns}
-\note{Top, omega equal to 0.1; bottom, omega equal to 1; soft-DTW in red in both. Over the 76 datasets, omega equal to 0.1 has the same DTW rank as plain soft-DTW, but a much lower Euclidean error: 1.4 times that of the Euclidean network instead of 2.2. Omega equal to 1 has the same Euclidean error as the Euclidean network and still a 6 percent lower DTW, a compromise that neither soft-DTW nor the Euclidean loss reaches. It also removes the failures: with gamma 0.001, training from scratch fails on one dataset instead of 18, and the flat line on ShapesAll disappears. Starting from the Euclidean network also avoids the failures.}
+\note{Top, omega equal to 0.1; bottom, omega equal to 1; soft-DTW in red and the Euclidean network in blue in both. The table counts on how many of the 76 datasets each loss beats the Euclidean loss; the box gives the medians. Soft-DTW and both omegas usually have a lower DTW, but soft-DTW pays for it with 2.2 times the Euclidean error, omega equal to 0.1 only with 1.4 times. Omega equal to 1 has the same Euclidean error as the Euclidean network and still a 6 percent lower DTW, a compromise that neither soft-DTW nor the Euclidean loss reaches. It also removes the failures: with gamma 0.001, training from scratch fails on one dataset instead of 18, and the flat line on ShapesAll disappears. Starting from the Euclidean network also avoids the failures.}
 \end{frame}
 
 \begin{frame}{Does the penalty help outside forecasting?}
 \centering
-We rerun each experiment replacing soft-DTW by soft-DTW$_\omega$,\\
-on exactly the same problems.\\[0.5cm]
-\begin{tabular}{llcc}
+{\small
+\begin{tabular}{lcccc}
 \toprule
- & & \multicolumn{2}{c}{Soft-DTW$_\omega$ vs soft-DTW ($\gamma=0.01$)}\\
-Experiment & Measured by & $\omega=0.1$ & $\omega=1$\\
+ & \multicolumn{4}{c}{Datasets where soft-DTW$_\omega$ beats soft-DTW}\\
+ & \multicolumn{2}{c}{$\omega=0.1$} & \multicolumn{2}{c}{$\omega=1$}\\
+ & Random & Eucl.\ mean & Random & Eucl.\ mean\\
 \midrule
-Barycenters & DTW loss & worse: up to 12\% higher & worse: 22--47\% higher\\
-$k$-means & DTW loss & worse: 5--7\% higher & worse: 25--32\% higher\\
-Nearest centroid & accuracy & \multicolumn{2}{c}{same: 0.72 vs 0.72}\\
-Barycenters & computing time & better: 1.4--2$\times$ faster & better: 3.4--4.5$\times$ faster\\
+Barycenters (lower DTW distance) & \textcolor{worsecol}{41\%} & \textcolor{worsecol}{5\%} & \textcolor{worsecol}{32\%} & \textcolor{worsecol}{5\%}\\
+$k$-means (lower DTW distance) & \textcolor{worsecol}{15\%} & \textcolor{worsecol}{17\%} & \textcolor{worsecol}{7\%} & \textcolor{worsecol}{5\%}\\
+Nearest centroid ($\geq$ accuracy) & \multicolumn{2}{c}{\textcolor{samecol}{58\%}} & \multicolumn{2}{c}{\textcolor{samecol}{46\%}}\\
 \bottomrule
-\end{tabular}\\[0.3cm]
-{\small $\%\ \text{higher} = 100\left(\dfrac{L_\omega}{L_{\text{soft-DTW}}}-1\right),\qquad L=\sum_i \mathrm{dtw}(x,y_i)$}\\[0.4cm]
-The penalty only pays off in forecasting.
-\note{We also tried soft-DTW omega in the other experiments, on exactly the same problems as plain soft-DTW. We score the barycenters and centroids with the DTW loss, the sum of the DTW distances to the series, as in the paper. A 12 percent higher loss means that the barycenter found with soft-DTW omega is 12 percent farther from its series than the one found with soft-DTW. So it does not help: the loss is slightly higher with omega 0.1 and clearly higher with omega 1, and in nearest centroid the accuracy is the same. The reason is that DTW lets time stretch for free, while omega charges every stretch, so it optimises a different objective; the larger omega, the further from DTW. Its only advantage is speed. So the penalty is useful where free warping is the problem, in forecasting.}
+\end{tabular}}\\[0.4cm]
+\begin{block}{By how much? ($\omega=0.1$ / $\omega=1$)}
+\small
+\begin{itemize}
+\item DTW distance: barycenters \textcolor{worsecol}{up to 12\%} / \textcolor{worsecol}{22--47\% higher}, $k$-means \textcolor{worsecol}{5--7\%} / \textcolor{worsecol}{25--32\% higher}.
+\item Accuracy for nearest centroid: same (0.711 vs 0.722).
+\item Computing time (barycenters): \textcolor{bettercol}{1.4--2$\times$} / \textcolor{bettercol}{3.4--4.5$\times$ faster}.
+\end{itemize}
+\end{block}
+\vspace{0.2cm}
+\textbf{The penalty only pays off in forecasting.}
+\note{We also tried soft-DTW omega in the other experiments, on exactly the same problems as plain soft-DTW. We score the barycenters and centroids with their DTW distance, the sum of the DTW distances to the series, as in the paper. A 12 percent higher distance means that the barycenter found with soft-DTW omega is 12 percent farther from its series than the one found with soft-DTW. The table counts, as on slide 4, on how many datasets it beats soft-DTW. Gamma is 0.01 for barycenters and k-means, and chosen on the validation set for nearest centroid. So it does not help: the distance is slightly higher with omega 0.1 and clearly higher with omega 1, and in nearest centroid the accuracy is the same. The reason is that DTW lets time stretch for free, while omega charges every stretch, so it optimises a different objective; the larger omega, the further from DTW. Its only advantage is speed. So the penalty is useful where free warping is the problem, in forecasting.}
 \end{frame}
 
 % ----------------------------------------------------------------------
