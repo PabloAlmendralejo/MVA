@@ -35,9 +35,12 @@
 \begin{frame}{Comparing series that are shifted or stretched in time}
 \begin{overlayarea}{\textwidth}{3.3cm}
 \begin{onlyenv}<1>
-\begin{block}{Motivation: a loss between time series}
-Averaging, clustering, classifying series, or training a network that outputs a series, all need a loss between two series.\\[0.15cm]
-The Euclidean distance compares point $i$ with point $i$: it penalises series with the same shape, shifted or stretched in time.
+\begin{block}{Motivation. How to compare two series fairly?}
+\begin{itemize}
+\item Clustering, classification need a distance
+\item Averaging, forecasting minimise it, so it must be differentiable
+\item Euclidean distance compares point $i$ with point $i$, so it penalises shifts and stretches
+\end{itemize}
 \end{block}
 \end{onlyenv}
 \begin{onlyenv}<2>
@@ -62,7 +65,7 @@ The minimum jumps from one path to another when $x$ changes.
 \only<1>{\includegraphics[width=0.8\textwidth]{data_alignment_euclidean.png}}%
 \only<2>{\includegraphics[width=0.8\textwidth]{data_alignment.png}}
 
-\note{Step 1: many tasks on time series need a loss between two series. The Euclidean distance matches point i with point i, vertical lines, so it penalises series with the same shape, shifted in time: on CBF the jumps happen at different times, on GunPoint the hand moves slightly earlier. Step 2: DTW finds the cheapest monotone alignment, the tilted lines, by dynamic programming in O(nm). But the minimum is not differentiable: when x changes the optimal path jumps, so DTW cannot be used as a loss. That is the goal of the paper.}
+\note{Step 1: to cluster or classify series, we need a distance; to average them or train a network, we minimise that distance, so it must also be differentiable. The Euclidean distance matches point i with point i, vertical lines, so it penalises series with the same shape, shifted in time: on CBF the jumps happen at different times, on GunPoint the hand moves slightly earlier. Step 2: DTW finds the cheapest monotone alignment, the tilted lines, by dynamic programming in O(nm). But the minimum is not differentiable: when x changes the optimal path jumps, so DTW cannot be used as a loss. That is the goal of the paper.}
 \end{frame}
 
 % ----------------------------------------------------------------------
@@ -113,10 +116,10 @@ Nearest centroid ($\geq$ accuracy) & \multicolumn{2}{c}{\textcolor{bettercol}{89
 \bottomrule
 \end{tabular}\\[0.15cm]
 \vspace{0.4cm}
-\begin{block}{What the paper does not show}
+\begin{block}{However, by how much does it win, and at what cost?}
 \begin{itemize}
-\item The paper shows that soft-DTW tends to beat DBA, but not by much: its DTW distance is only \textcolor{bettercol}{12\% lower} from a random start, and \textcolor{bettercol}{4\% lower} from the Euclidean mean.
-\item Soft-DTW is \textcolor{worsecol}{$10\times$ slower} than DBA.
+\item \textbf{DTW distance} \textcolor{bettercol}{12\% lower} (random start), \textcolor{bettercol}{4\% lower} (Euclidean mean)
+\item \textbf{Computing time} \textcolor{worsecol}{$10\times$ slower} than DBA
 \end{itemize}
 \end{block}
 \note{We reproduce the paper's four experiments on its own dataset lists, with gamma equal to 0.001, and its claims hold. Soft-DTW barycenters reach a lower DTW distance than DBA's on 97 percent of the 79 datasets, and in k-means on 85 percent; its centroids classify at least as well on 89 percent. In forecasting, each loss wins on its own metric. But the paper only reports win rates: the median gain is 12 percent from a random start and only 4 percent when both methods start from the Euclidean mean, and soft-DTW costs about 10 times DBA's time. And forecasting from scratch can go wrong, as we show next.}
