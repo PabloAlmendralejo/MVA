@@ -28,14 +28,14 @@ figures/              figures of the report
 ```
 
 ## Experiments
-Run them from the project root, e.g. `SOFTDTW_FULL=1 python -m experiments.exp_barycenters`. They write to `results_full/` and take days on a laptop.
+Run them from the project root, e.g. `python -m experiments.exp_barycenters`. They write to `results_full/` and take days on a laptop; `python -m experiments.summarize_full` then writes the summary tables of `results_full/summary/`.
 
 | Experiment (paper) | soft-DTW, DBA, subgradient | soft-DTW_ω |
 |---|---|---|
-| Barycenters (Table 1) | `exp_barycenters` | `exp_barycenters_omega` (argument `extra` for γ = 1, 0.001) |
-| k-means (Table 2) | `exp_kmeans` (full run: `exp_kmeans_subset`, all methods) | `exp_kmeans_omega` |
+| Barycenters (Table 1) | `exp_barycenters` | `exp_barycenters_omega` |
+| k-means (Table 2) | `exp_kmeans_subset` | `exp_kmeans_subset` |
 | Nearest centroid (Fig. 7) | `exp_classification` | `exp_classification_omega` |
-| Forecasting (Table 3) | `exp_forecast` | `exp_forecast_omega` (γ = 0.01), `exp_forecast_omega_gammas` |
+| Forecasting (Table 3) | `exp_forecast` | `exp_forecast_omega` |
 
 Also: `python -m experiments.data_diagnosis full` (Data section, writes `results_full/data_diagnosis.csv`) and `python -m experiments.make_figures` (qualitative figures).
 

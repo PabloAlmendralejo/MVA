@@ -42,7 +42,7 @@ FORECAST = [d for d in BARYCENTERS if d not in _FORECAST_EXCLUDED] + [
 
 assert (len(BARYCENTERS), len(KMEANS_RANDOM), len(KMEANS_EUCLIDEAN), len(FORECAST)) == (79, 57, 58, 76)
 
-FULL = os.environ.get("SOFTDTW_FULL") == "1"
+FULL = os.environ.get("SOFTDTW_FULL", "1") == "1"
 OUT = os.environ.get("SOFTDTW_OUT") or ("results_full" if FULL else "results")
 
 

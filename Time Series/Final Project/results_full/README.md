@@ -10,7 +10,7 @@ These are the results used by the report (`report/`), the slides and the noteboo
 
 It also holds the same experiments for our variant, **soft-DTW_omega** (soft-DTW with a penalty ω on every warping step), run on the same data, draws and initialisations as soft-DTW so that the two are directly comparable.
 
-Protocols and code are those of the report, run with `SOFTDTW_FULL=1` (see the project README). The summary tables are produced by `python -m experiments.summarize_full`.
+Protocols and code are those of the report (see the project README). The summary tables are produced by `python -m experiments.summarize_full`.
 
 **Status:**
 
