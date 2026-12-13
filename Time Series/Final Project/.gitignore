@@ -22,7 +22,10 @@ slides/*.toc
 slides/*.synctex.gz
 slides/*.bbl
 slides/*.blg
+slides/*.fls
+slides/*.fdb_latexmk
 
 results_full/*_parts/
 results_full/logs/
 results_full/*.npz
+!results_full/forecast_omega_examples.npz

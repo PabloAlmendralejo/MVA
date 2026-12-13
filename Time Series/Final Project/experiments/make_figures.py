@@ -218,7 +218,7 @@ def E_vs_omega_figure(gamma=0.1, omegas=(0.0, 0.1, 1.0)):
 
 
 @seaborn_style(font_scale=0.8)
-def nearest_centroid_slides_figure(src="results/classification.csv",
+def nearest_centroid_slides_figure(src="results_full/classification.csv",
                                    out="figures/nearest_centroid_slides.png"):
     cl = pd.read_csv(src)
     acc = cl[cl.method.isin(["DBA", "soft-DTW"])].groupby(["dataset", "method"]).acc.mean().unstack()
@@ -243,7 +243,7 @@ FORECAST_CURVES = {"Euclidean": ("Euclidean loss", "C0"),
 def forecast_figure(examples=(("ShapesAll", 0), ("GunPoint", 2), ("CBF", 1)),
                     curves=("soft-DTW", "soft-DTW_omega 1"),
                     out="figures/forecast_omega_examples.png"):
-    z = np.load("results/forecast_omega_examples.npz")
+    z = np.load("results_full/forecast_omega_examples.npz")
     fig, axes = plt.subplots(1, len(examples), figsize=(10, 2.4))
     for ax, (name, k) in zip(axes, examples):
         inp, truth = z[f"{name}/input"][k], z[f"{name}/truth"][k]
@@ -282,7 +282,7 @@ def forecast_omega1_slides_figure():
 @seaborn_style(font_scale=0.8)
 def degenerate_forecast_figure(name="ShapesAll", k=0, out="figures/degenerate_forecast_slides.png"):
     from tslearn.metrics import dtw_path
-    z = np.load("results/forecast_omega_examples.npz")
+    z = np.load("results_full/forecast_omega_examples.npz")
     inp, truth = z[f"{name}/input"][k], z[f"{name}/truth"][k]
     pred, eucl = z[f"{name}/soft-DTW"][k], z[f"{name}/Euclidean"][k]
     n0 = len(inp)

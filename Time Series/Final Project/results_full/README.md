@@ -6,7 +6,7 @@ This folder holds the results of reproducing Cuturi & Blondel (2017) on **the sa
 - classification: 79 datasets;
 - k-means: 41 of the paper's 57 datasets (the CPU-affordable ones).
 
-The report (`report/`) is based on a reduced run on 10–13 datasets, whose results are in `results/`.
+These are the results used by the report (`report/`), the slides and the notebook. `data_diagnosis.csv` is the diagnosis of the 84 datasets (Data section), and `forecast_omega_examples.npz` holds the example forecasts of the figures, taken from a reduced run on a few datasets.
 
 It also holds the same experiments for our variant, **soft-DTW_omega** (soft-DTW with a penalty ω on every warping step), run on the same data, draws and initialisations as soft-DTW so that the two are directly comparable.
 
@@ -415,4 +415,3 @@ There are no infinite values and no failed runs. Every job finished:
 - **Forecasting depends on the number of PyTorch threads,** because the floating-point summation order changes. The results reproduce bit for bit with the same thread setting:
   - 3 threads per process for normal datasets;
   - all threads for the largest ones, which run alone because of memory.
-- **The reduced results in `results/` were produced with a different scipy version.** That is why some numbers differ slightly from this run, although the code is the same.

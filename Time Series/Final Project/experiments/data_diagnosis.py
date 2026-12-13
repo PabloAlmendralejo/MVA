@@ -1,3 +1,4 @@
+import os
 import sys
 import warnings
 
@@ -44,7 +45,8 @@ if __name__ == "__main__":
     warnings.filterwarnings("ignore")
     rng = np.random.default_rng(0)
     full = "full" in sys.argv[1:]
-    out = "results/data_diagnosis_full.csv" if full else "results/data_diagnosis.csv"
+    out = "results_full/data_diagnosis.csv" if full else "results/data_diagnosis.csv"
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     rows = []
     for name in DATASETS + (OTHERS if full else []):
         X, y, ntr, nte = load_all(name)

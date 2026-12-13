@@ -22,13 +22,13 @@ experiments/          one script per experiment (see below), data_diagnosis.py,
                       dataset lists), summarize_full.py
 tests/                test-suite: brute-force enumeration of alignments, finite
                       differences, tslearn, autograd
-results/              CSV results of the experiments (reduced runs, used by the report)
-results_full/         results on the paper's dataset lists, with a README
+results_full/         results of the experiments on the paper's dataset lists (used by
+                      the report, the slides and the notebook), with a README
 figures/              figures of the report
 ```
 
 ## Experiments
-Run them from the project root, e.g. `python -m experiments.exp_kmeans`. Each script writes a CSV in `results/` and checkpoints every job in `results/*_parts/`, so an interrupted run resumes where it stopped.
+Run them from the project root, e.g. `python -m experiments.exp_kmeans`. Without `SOFTDTW_FULL=1` (below) the scripts run a reduced version on a few datasets, for development, and write to `results/` (not included). Each script checkpoints every job in a `*_parts/` folder, so an interrupted run resumes where it stopped.
 
 | Experiment (paper) | soft-DTW, DBA, subgradient | soft-DTW_ω |
 |---|---|---|
@@ -37,14 +37,14 @@ Run them from the project root, e.g. `python -m experiments.exp_kmeans`. Each sc
 | Nearest centroid (Fig. 7) | `exp_classification` | `exp_classification_omega` |
 | Forecasting (Table 3) | `exp_forecast` | `exp_forecast_omega` (γ = 0.01), `exp_forecast_omega_gammas` |
 
-Also: `python -m experiments.data_diagnosis` (Data section) and `python -m experiments.make_figures` (qualitative figures).
+Also: `python -m experiments.data_diagnosis full` (Data section, writes `results_full/data_diagnosis.csv`) and `python -m experiments.make_figures` (qualitative figures).
 
 ### Full-paper runs
 With `SOFTDTW_FULL=1` the scripts use the paper's dataset lists (`experiments/datasets.py`) and write to `results_full/`:
 ```bash
 SOFTDTW_FULL=1 python -m experiments.exp_barycenters 20   # 20 = parallel jobs
 ```
-k-means runs on the 41 cheapest of the paper's 57 datasets with `python -m experiments.exp_kmeans_subset 20` (all methods, soft-DTW_ω included). `python -m experiments.summarize_full` writes the tables of `results_full/summary/`; `results_full/README.md` describes the results and how they compare with the paper. The full runs take days on a laptop.
+k-means runs on the 41 cheapest of the paper's 57–58 datasets with `python -m experiments.exp_kmeans_subset 20` (all methods, soft-DTW_ω included). `python -m experiments.summarize_full` writes the tables of `results_full/summary/`; `results_full/README.md` describes the results and how they compare with the paper. The full runs take days on a laptop.
 
 ## Setup (Windows, Python ≥ 3.11)
 ```bash
