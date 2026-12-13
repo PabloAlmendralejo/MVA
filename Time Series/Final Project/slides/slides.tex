@@ -170,7 +170,6 @@ $\omega\to\infty$ & Euclidean distance\\
 \vspace{0.3cm}
 \centering
 \includegraphics[width=0.8\textwidth]{E_vs_omega_slides.png}\\
-{\scriptsize $E$ for the two shifted bumps ($\gamma=0.1$); dashed white: optimal path. The larger $\omega$, the less time is stretched.}
 \note{In soft-DTW the three steps entering a cell cost the same, so stretching time is free. We add a penalty omega to the two stretching steps. Omega zero gives soft-DTW, omega infinite only the diagonal (Euclidean distance). It is a combination of existing ideas; what is new is using it as a smooth loss in the paper's experiments.}
 \end{frame}
 \begin{frame}{Forecasting with soft-DTW$_\omega$}
@@ -185,7 +184,7 @@ $\omega\to\infty$ & Euclidean distance\\
 \begin{column}{0.4\textwidth}
 \centering
 \scriptsize
-76 datasets, from scratch ($\gamma=0.01$)\\[0.1cm]
+76 datasets, $\gamma=0.01$\\[0.1cm]
 \begin{tabular}{@{}l@{\ \ }c@{\ \ }c@{}}
 \toprule
  & \multicolumn{2}{c}{Datasets where it beats}\\
@@ -242,11 +241,26 @@ Nearest centroid ($\geq$ accuracy) & \multicolumn{2}{c}{\textcolor{samecol}{58\%
 % ----------------------------------------------------------------------
 \begin{frame}{Conclusion}
 \vspace{0.3cm}
-The paper's claims hold in all the experiments, but the gains over DBA are small and cost $10\times$ the time. Our soft-DTW$_\omega$ removes the failures of soft-DTW in forecasting, with $\omega=1$ it has the Euclidean error of the Euclidean loss and a lower DTW error. In the other experiments it is not better than soft-DTW, only faster.
-\vspace{0.6cm}
+\textbf{Reproduction}
+\begin{itemize}
+  \item The paper's claims hold in all the experiments
+  \item The gains over DBA are small and cost $10\times$ the time
+\end{itemize}
+\vspace{0.4cm}
 
-\textbf{Limitations.} $\omega$ is set by hand, and because of the computational cost we only tested two values ($0.1$ and $1$). Tuning it could lead to better results.
-\vspace{0.8cm}
+\textbf{Soft-DTW$_\omega$}
+\begin{itemize}
+  \item Removes the failures of soft-DTW in forecasting.
+  \item It is not better than soft-DTW in the rest of the experiments, just a bit faster.
+\end{itemize}
+\vspace{0.4cm}
+
+\textbf{Limitations}
+\begin{itemize}
+  \item $\omega$ set by hand, only two values tested ($0.1$ and $1$)
+  \item Tuning it could lead to better results
+\end{itemize}
+\vspace{0.6cm}
 \begin{center}
 {\Large Thank you. Questions?}
 \end{center}
