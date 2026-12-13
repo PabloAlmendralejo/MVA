@@ -9,6 +9,7 @@
 
 % compact layout: the body must fit in 5 pages
 \setlength{\parskip}{3pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
 \captionsetup{font=small}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 \providecommand{\R}{\mathbb{R}}
@@ -35,6 +36,7 @@ A time series can be defined as a function $x:t\mapsto x(t)\in\R^p$ observed at 
 \textbf{Reproduction:} we reproduce, on the UCR datasets of the paper (79 for barycenters and nearest centroid, 76 for forecasting and 41 of the 58 for $k$-means), the paper's barycenter (its Table 1), $k$-means (its Table 2), nearest-centroid (its Fig.~7) and forecasting (its Table 3) experiments.
 \textbf{Beyond the paper:} (i) we report magnitudes and computational costs that the paper omits. (ii) we propose soft-DTW with a warping penalty, which charges a cost $\omega$ for every time-stretching step (a soft version of amerced DTW~\cite{herrmann2023amercing}). (iii) we compare it with soft-DTW in all four experiments of the paper, with the paper's own protocols.
 \textbf{Work repartition:} Pablo took care of the theoretical part, he built the theoretical framework, wrote the report and proposed soft-DTW$_\omega$. Pol ran all the experiments and wrote the code. Each of us made half of the slides.
+\textbf{Use of AI and reused code:} the code was written with the help of an AI assistant (Claude). We designed the experiments, supervised the code and checked every result. No code was reused from the authors' implementation; \texttt{tslearn} is only used to load the data.
 
 % ======================================================================
 \section{Method}
