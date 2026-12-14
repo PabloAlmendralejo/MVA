@@ -259,7 +259,7 @@ Nearest centroid ($\geq$ accuracy) & \multicolumn{2}{c}{\textcolor{samecol}{58\%
 \textbf{Limitations}
 \begin{itemize}
   \item $\omega$ set by hand, only two values tested ($0.1$ and $1$)
-  \item Tuning it could lead to better results
+  \item There is no neutral metric to tune Soft-DTW$_\omega$. DTW favours $\omega \to 0$ and Euclidean favours $\omega \to \infty$
 \end{itemize}
 \vspace{0.6cm}
 \begin{center}
