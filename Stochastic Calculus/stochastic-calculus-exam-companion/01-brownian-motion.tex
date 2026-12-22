@@ -1,0 +1,218 @@
+\chapter{Brownian motion and its first properties}
+
+\section{Crash course on stochastic processes}
+All random variables, if not specified, are defined on $(\Omega,\F,\P)$.
+
+\begin{definition}
+$(X_t)_{t\in T}$ is a \emph{stochastic process} on $(\mathsf X,\mathcal X)$ if for every $t\in T$, $\omega\mapsto X_t(\omega)$ is $\F/\mathcal X$-measurable.
+\end{definition}
+
+\begin{remark}
+We are mostly interested in $T=\R_+$ and $\mathsf X=\R$ or $\R^d$ with their Borel $\sigma$-fields.
+\end{remark}
+
+\begin{remark}
+We characterize the distribution of a process through its finite-dimensional distributions.
+\end{remark}
+
+\begin{definition}[fidis]
+For $I=\{t_1,\dots,t_n\}\subset T$ finite, $\nu^X_I$ is the law of $(X_{t_1},\dots,X_{t_n})$ on $(\mathsf X^I,\mathcal X^{\otimes I})$. The distribution of $(X_t)$ is the collection $\{\nu^X_I: I\subset T\text{ finite}\}$.
+\end{definition}
+
+\begin{corollary}
+$(X_t)$ and $(Y_t)$ have the same distribution iff for all $n$ and pairwise distinct $t_1,\dots,t_n$, $(X_{t_1},\dots,X_{t_n})\overset{d}{=}(Y_{t_1},\dots,Y_{t_n})$.
+\end{corollary}
+
+\begin{definition}
+$(X^1_t)_{t\in T^1}$ and $(X^2_t)_{t\in T^2}$ are \emph{independent} if for all finite families $t^1_1,\dots,t^1_n\in T^1$, $t^2_1,\dots,t^2_m\in T^2$, the vectors $(X^1_{t^1_1},\dots,X^1_{t^1_n})$ and $(X^2_{t^2_1},\dots,X^2_{t^2_m})$ are independent.
+\end{definition}
+
+\section{Definitions and first properties}
+
+\begin{definition}[Brownian motion]
+A real process $(B_t)_{t\ge0}$ is a (1D standard) \emph{Brownian motion} (BM) if
+(i) it is a.s.\ continuous; (ii) $B_0=0$ a.s.; (iii) for all $0\le t_1<\dots<t_n$, $B_{t_1},B_{t_2}-B_{t_1},\dots,B_{t_n}-B_{t_{n-1}}$ are independent; (iv) for $s<t$, $B_t-B_s\sim\mathrm N(0,t-s)$.
+\end{definition}
+
+\begin{remark}
+Starting from $(\tilde B_t)$ satisfying (ii)--(iv), there is a modification that is continuous and even $(1/2-\varepsilon)$-H\"older (Theorem~\ref{thm:holder-mod}).
+\end{remark}
+
+\begin{definition}
+$(X_t)$ and $(\tilde X_t)$ are \emph{modifications} of each other if $\P(X_t=\tilde X_t)=1$ for all $t\in T$.
+\end{definition}
+
+\begin{theorem}\label{thm:holder-mod}
+If $(\tilde B_t)$ satisfies (ii)--(iv), there is a modification $(B_t)$ that is locally $(1/2-\varepsilon)$-H\"older for every $\varepsilon\in(0,1/2)$.
+\end{theorem}
+\begin{cproof}
+For $s<t$, $\tilde B_t-\tilde B_s\overset d=\sqrt{t-s}\,G$ with $G\sim\mathrm N(0,1)$, so for every integer $m\ge1$,
+$\E|\tilde B_t-\tilde B_s|^{2m}=\E[G^{2m}]\,|t-s|^{m}$.
+Apply Kolmogorov's continuity theorem (Theorem~\ref{thm:kolmo-cont}) with $p=2m$, $1+\varepsilon'=m$: there is a modification that is locally $\alpha$-H\"older for every $\alpha<(m-1)/(2m)$. All these modifications are indistinguishable (continuous and equal on $\Q_+$ a.s.), and $(m-1)/(2m)\uparrow1/2$, which gives every exponent $<1/2$.
+\end{cproof}
+
+If $T$ is not countable, being modifications does not imply $\P(\forall t,\ X_t=\tilde X_t)=1$.
+
+\begin{definition}
+$(X_t)$ and $(\tilde X_t)$ are \emph{indistinguishable} if $\P(\forall t\in T,\ X_t=\tilde X_t)=1$.
+\end{definition}
+
+If $(X_t)$, $(\tilde X_t)$ are a.s.\ continuous and modifications of each other on $\Q_+$, they are indistinguishable (a countable union of null sets is null, then use continuity).
+
+\begin{remark}
+$(B_t)_{t\in[0,T]}$ is defined the same way, restricting times to $[0,T]$.
+\end{remark}
+
+\section{Gaussian characterization of the BM}
+
+\begin{proposition}\label{prop:bm-gauss}
+$(B_t)$ is a BM iff it is a.s.\ continuous and for all $t_1<\dots<t_n$, $(B_{t_1},\dots,B_{t_n})$ is a centred Gaussian vector with $\Cov(B_{t_i},B_{t_j})=t_i\wedge t_j$.
+\end{proposition}
+\begin{proof}
+Let $M\in\R^{n\times n}$ be the lower-triangular matrix of ones. For a random vector $G$:
+$G\sim\mathrm N(0,\mathrm{diag}(a_1,\dots,a_n))\iff MG\sim\mathrm N(0,\Sigma_a)$ with $(\Sigma_a)_{ij}=\sum_{\ell\le i\wedge j}a_\ell$.
+($\Rightarrow$: $MG$ is Gaussian with covariance $M\,\mathrm{diag}(a)M^\top$, whose $(i,j)$ entry is $\E[(\sum_{\ell\le i}G_\ell)(\sum_{\ell\le j}G_\ell)]=\sum_{\ell\le i\wedge j}a_\ell$; $\Leftarrow$: $M$ is invertible.)
+Apply this to $G=(B_{t_1},B_{t_2}-B_{t_1},\dots)$, $a_\ell=t_\ell-t_{\ell-1}$ ($t_0=0$): $MG=(B_{t_1},\dots,B_{t_n})$ and $\sum_{\ell\le i\wedge j}(t_\ell-t_{\ell-1})=t_i\wedge t_j$.
+\end{proof}
+
+\begin{remark}
+Equivalently: $(B_t)$ is a BM iff it is a continuous Gaussian process with mean $0$ and covariance $s\wedge t$.
+\end{remark}
+
+\begin{definition}
+$(X_t)_{t\in T}$ is a \emph{Gaussian process} with mean $m(t)$ and covariance $\gamma(s,t)$ if every $(X_{t_1},\dots,X_{t_n})$ is Gaussian with $\E X_{t_i}=m(t_i)$, $\Cov(X_{t_i},X_{t_j})=\gamma(t_i,t_j)$.
+\end{definition}
+
+\begin{proposition}[Invariances]\label{prop:invariances}
+If $(B_t)$ is a BM, so are: (a) $(-B_t)$; (b) $\tilde B_t=tB_{1/t}$ ($t>0$), $\tilde B_0=0$; (c) $(\frac1{\sqrt a}B_{at})$ for $a>0$; (d) $(B_T-B_{T-t})_{t\in[0,T]}$.
+\end{proposition}
+\begin{proof}
+(a), (c), (d): each is a continuous centred Gaussian process (linear image of $B$), with covariances $s\wedge t$, $\frac1a(as\wedge at)=s\wedge t$, and for (d), $s\le t$:
+\added{$\Cov(B_T-B_{T-s},B_T-B_{T-t})=T-(T-t)-(T-s)+(T-t)=s$.}
+(b) $\tilde B$ is centred Gaussian and, for $0<s\le t$, \added{$\Cov(\tilde B_s,\tilde B_t)=st\,(\tfrac1s\wedge\tfrac1t)=st\cdot\tfrac1t=s$.} So (ii)--(iv) hold; it remains to see continuity at $0$. $\tilde B$ admits a continuous modification $\bar B$ (Theorem~\ref{thm:holder-mod}); since $\tilde B$ is continuous on $(0,\infty)$,
+$\P(\sup_{t>0}|\bar B_t-\tilde B_t|>0)=\P(\sup_{t\in\Q_+^*}|\bar B_t-\tilde B_t|>0)\le\sum_{t\in\Q_+^*}\P(\bar B_t\ne\tilde B_t)=0$.
+Hence $\tilde B=\bar B$ on $(0,\infty)$ a.s.\ and $\lim_{t\downarrow0}\tilde B_t=\lim_{t\downarrow0}\bar B_t=0$.
+\end{proof}
+
+\begin{definition}[$d$-dim.\ BM]
+$(B_t)$ valued in $\R^d$ is a ($d$-standard) BM if (i)--(iii) hold and $B_t-B_s\sim\mathrm N(0,(t-s)I_d)$ for $s<t$.
+\end{definition}
+
+\begin{proposition}
+If $B^1,\dots,B^d$ are independent 1D BMs, $B=(B^1,\dots,B^d)$ is a $d$-dim.\ BM. Conversely the components of a $d$-dim.\ BM are independent 1D BMs.
+\end{proposition}
+\begin{cproof}
+$\Rightarrow$: continuity and $B_0=0$ are clear. For $t_1<\dots<t_n$, the family of all increments $\{B^i_{t_k}-B^i_{t_{k-1}}\}_{i,k}$ is independent (independence within each $B^i$ plus independence between the $B^i$), so the vector increments $(B_{t_k}-B_{t_{k-1}})_k$ are independent, and each is $\mathrm N(0,(t_k-t_{k-1})I_d)$ (independent Gaussian coordinates).
+$\Leftarrow$: each $B^i$ is continuous, $B^i_0=0$, with independent $\mathrm N(0,t-s)$ increments, so a BM. The vector $(B_{t_1},\dots,B_{t_n})$ is Gaussian and $\Cov(B^i_s,B^j_t)=0$ for $i\neq j$ (diagonal covariance of increments), so the families $(B^i_{t_k})_k$, $i=1,\dots,d$, are uncorrelated jointly Gaussian, hence independent.
+\end{cproof}
+
+\section{Construction of the BM}
+
+\begin{theorem}\label{thm:construction}
+If $(\Omega,\F,\P)$ supports i.i.d.\ $\mathrm N(0,1)$ variables $(G_{k,n})_{k,n}$, there is a BM $(B_t)_{t\in[0,1]}$ on it.
+\end{theorem}
+\begin{proof}
+\emph{Construction (L\'evy).} Let $X_0(t)=tG_{0,0}$. Given $X_n$ (piecewise linear on the grid $\{k2^{-n}\}$), define $X_{n+1}$ on the grid $\{k2^{-(n+1)}\}$ by
+\[
+X_{n+1}(k2^{-(n+1)})=\begin{cases}X_n(k2^{-(n+1)}) & k \text{ even},\\ X_n(k2^{-(n+1)})+2^{-(n+2)/2}G_{k,n+1} & k\text{ odd},\end{cases}
+\]
+and interpolate linearly. Each $X_n$ is continuous and, at any finite set of times, a centred Gaussian vector (linear in the $G$'s).
+
+\emph{Uniform convergence.} $\|X_{n+1}-X_n\|_\infty=2^{-(n+2)/2}\max_{k\text{ odd}}|G_{k,n+1}|$. With $A_n=\{\|X_{n+1}-X_n\|_\infty\ge2^{-n/4}\}$ and Markov at order $8$,
+$\P(A_n)\le2^{n}\,\E|G|^8\,2^{-8(n/4+1)}\le C2^{-n}$, summable. By Borel--Cantelli, $\|X_{n+1}-X_n\|_\infty\le2^{-n/4}$ eventually, so $(X_n)$ is a.s.\ Cauchy in $C([0,1])$ and converges uniformly to a continuous $X$ with $X(0)=0$.
+
+\emph{Gaussian limit.} For fixed $t_1,\dots,t_k$, $(X_n(t_i))_i$ are centred Gaussian vectors converging a.s.; hence the limit is centred Gaussian and the covariances converge (a.s.\ limits of Gaussians converge in all $L^p$).
+
+\emph{Covariance.} By induction, $\Cov(X_n(\ell 2^{-n}),X_n(k2^{-n}))=(\ell\wedge k)2^{-n}$. True for $n=0$. If $\ell$ odd and $k$ even at level $n+1$: $X_{n+1}(\ell2^{-(n+1)})=\frac12[X_n(\frac{\ell-1}{2^{n+1}})+X_n(\frac{\ell+1}{2^{n+1}})]+2^{-(n+2)/2}G_{\ell,n+1}$ and the new Gaussian is independent of level $n$, so the covariance is $\frac12\big[\frac{(\ell-1)\wedge k}{2^{n+1}}+\frac{(\ell+1)\wedge k}{2^{n+1}}\big]=\frac{\ell\wedge k}{2^{n+1}}$ (as $k\ne\ell$). If $\ell,k$ both odd:
+$\frac1{2^{n+3}}\{(\ell-1)\wedge(k-1)+(\ell+1)\wedge(k-1)+(\ell-1)\wedge(k+1)+(\ell+1)\wedge(k+1)\}+\frac{\1_{k=\ell}}{2^{n+2}}$, which equals $\frac{\ell}{2^{n+1}}$ if $\ell<k$ and $\frac{4\ell-2}{2^{n+3}}+\frac1{2^{n+2}}=\frac{\ell}{2^{n+1}}$ if $\ell=k$. Grid points are never modified later, so for dyadic $s,t$ the limit covariance is $s\wedge t$; by continuity in $L^2$ it holds for all $s,t$. By Proposition~\ref{prop:bm-gauss}, $X$ is a BM on $[0,1]$.
+\end{proof}
+
+\begin{corollary}
+There is a probability space carrying a BM on $\R_+$.
+\end{corollary}
+\begin{proof}
+Take independent BMs $(B^k)_{k\ge0}$ on $[0,1]$ and set $B_t=B^{\lfloor t\rfloor}_{t-\lfloor t\rfloor}+\sum_{k<\lfloor t\rfloor}B^k_1$. \added{It is continuous (the pieces glue at integers since $B^k_0=0$), centred Gaussian, and its increments over disjoint intervals are built from independent pieces, with the right variances.}
+\end{proof}
+
+\section{Canonical space and Wiener measure}
+Let $\mathbb W^d=C(\R_+,\R^d)$ with $d_W(w,\tilde w)=\sum_{n\ge0}2^{-n}\big(\|w-\tilde w\|_{\infty,n}\wedge1\big)$, where $\|w-\tilde w\|_{\infty,n}=\sup_{[0,n]}|w-\tilde w|$ (uniform convergence on compacts). $(\mathbb W^d,d_W)$ is Polish.
+
+\begin{theorem}
+If $(B_t)$ is a continuous BM, $\omega\mapsto(B_t(\omega))_{t\ge0}$ is $\F/\mathcal W^d$-measurable ($\mathcal W^d$ the Borel $\sigma$-field). Its law $\mu_W$ is the \emph{Wiener measure}.
+\end{theorem}
+\begin{proof}
+This result extends to any a.s.\ continuous process. Consider the canonical process $W_t:w\in\mathbb W^d\mapsto w_t\in\R^d$; it is continuous from $(\mathbb W^d,d_W)$ to $\R^d$, hence measurable. The key lemma is $\mathcal W^d=\sigma(W_t:t\ge0)$ (Remark below). Then $B^{-1}(\{W_t\in A\})=\{B_t\in A\}\in\F$ gives measurability, and under $\mu_W$, $(W_t)$ is a $d$-dimensional BM.
+\end{proof}
+
+\begin{remark}[Proof of the key lemma]
+($\supset$) each $W_t$ is continuous. ($\subset$) For fixed $w$ let $F(\tilde w)=d_W(w,\tilde w)$; the ball is $B(w,r)=F^{-1}([0,r))$, so it is enough that $F$ is $\sigma(W_t:t\ge0)$-measurable. By density of $\Q$ and continuity, $\|w-\tilde w\|_{\infty,n}=\sup_{[0,n]\cap\Q}|w_t-\tilde w_t|$, a countable supremum of measurable maps; so each $\tilde w\mapsto\|w-\tilde w\|_{\infty,n}$ and hence $F$ is measurable. \added{Since $\mathbb W^d$ is separable, every open set is a countable union of open balls}, so $\mathcal W^d\subset\sigma(W_t:t\ge0)$.
+\end{remark}
+
+\begin{definition}
+A stochastic process indexed by $T$ is a family of random variables $\{Y_t\}_{t\in T}$; the \emph{path} associated with $\omega$ is $t\mapsto Y_t(\omega)$. (For simplicity each $Y_t$ is $\mathsf X$-valued; everything extends to $Y_t$ valued in $(\mathsf X_t,\mathcal X_t)$.)
+\end{definition}
+
+\emph{Question.} Can we see the process as one random variable? We need a $\sigma$-field on $\mathsf X^T=\{t\mapsto x_t\}$: this is the role of the canonical process.
+
+
+\begin{definition}[Canonical process]
+On $\mathsf X^T$, $X_t((x_s)_s)=x_t$; the product $\sigma$-field is $\mathcal X^{\otimes T}=\sigma(X_t:t\in T)$.
+\end{definition}
+
+\begin{theorem}
+Any process $(Y_t)_{t\in T}$ defines a random variable $Y:(\Omega,\F)\to(\mathsf X^T,\mathcal X^{\otimes T})$.
+\end{theorem}
+\begin{cproof}
+$\mathcal X^{\otimes T}$ is generated by $\{X_t^{-1}(A)\}$ and $Y^{-1}(X_t^{-1}(A))=\{Y_t\in A\}\in\F$; preimages of a generating family being measurable suffices.
+\end{cproof}
+
+\begin{definition}
+For $J\subset I\subset T$, $X^J_I:(x_t)_{t\in I}\mapsto(x_t)_{t\in J}$. A \emph{cylinder} is $(X^J)^{-1}(A_J)$ with $J$ finite, $A_J\in\mathcal X^{\otimes J}$; it is \emph{rectangular} if $A_J=\prod_{j\in J}A_j$. Write $\mathcal C$, $\mathcal C^R$.
+\end{definition}
+
+\begin{example}
+For $\mathsf X=\R$, $T=\N$: $B(0,1)\times\R\times\R\times\cdots$ and $[0,1]^d\times\R\times\cdots$ are cylinders.
+\end{example}
+
+\begin{proposition}\label{prop:cylinders}
+(1) $\mathcal X^{\otimes T}=\sigma(\mathcal C)=\sigma(\mathcal C^R)$. (2) Two probabilities on $\mathcal X^{\otimes T}$ agreeing on $\mathcal C^R$ are equal. (3) Two processes have the same law on $\mathsf X^T$ iff they have the same fidis.
+\end{proposition}
+\begin{proof}
+(1) $\mathcal C^R\subset\mathcal C\subset\mathcal X^{\otimes T}$, and $X_t^{-1}(A)\in\mathcal C^R$. \added{(2) $\mathcal C^R$ is stable under finite intersection (a $\pi$-system) and generates $\mathcal X^{\otimes T}$; by the $\pi$--$\lambda$ theorem two probabilities equal on it are equal. (3) The law of $Y$ on a rectangular cylinder is $\P(Y_{t_1}\in A_1,\dots,Y_{t_n}\in A_n)$, a fidi; apply (2).}
+\end{proof}
+
+\begin{remark}
+Point (3) means: $(Y_{t_1},\dots,Y_{t_n})\overset d=(Z_{t_1},\dots,Z_{t_n})$ for all pairwise distinct $t_i$. So a law on $(\mathsf X^T,\mathcal X^{\otimes T})$ is characterized by its fidis $\{(X^J)_\#\mu\}$.
+\end{remark}
+
+\begin{definition}
+Fidis $\{\mu_J\}$ are \emph{compatible} if $(X^J_I)_\#\mu_I=\mu_J$ for $J\subset I$ finite.
+\end{definition}
+
+\begin{theorem}[Kolmogorov extension]
+If $\mathsf X$ is Polish and $\{\mu_I\}$ compatible, there is a unique $\mu$ on $\mathcal X^{\otimes T}$ with $(X^I)_\#\mu=\mu_I$.
+\end{theorem}
+\begin{proof}
+Admitted in the course (uniqueness is Proposition~\ref{prop:cylinders}; existence uses Carath\'eodory's extension with inner regularity of Polish measures). Not needed for the exam.
+\end{proof}
+
+\section{Independence}
+\begin{theorem}
+Two processes are independent as random variables in $\mathsf X^T$, $\mathsf Y^T$ iff all their finite-dimensional vectors are independent.
+\end{theorem}
+\begin{cproof}
+($\Rightarrow$) clear. ($\Leftarrow$) For rectangular cylinders $C\subset\mathsf X^T$, $D\subset\mathsf Y^T$, $\P(X\in C,Y\in D)=\P(X\in C)\P(Y\in D)$ by assumption. Fix $D$; both sides are finite measures in $C$ agreeing on the $\pi$-system $\mathcal C^R$, hence on $\mathcal X^{\otimes T}$. Then fix $C$ and repeat in $D$.
+\end{cproof}
+
+\section{Kolmogorov continuity theorem}
+\begin{theorem}[Kolmogorov]\label{thm:kolmo-cont}
+Let $(X_t)_{t\in I}$, $I$ an interval, be valued in a complete metric space and $\E[d(X_t,X_s)^p]\le C|t-s|^{1+\varepsilon}$. Then there is a modification $\tilde X$ that is locally $\alpha$-H\"older for every $\alpha\in(0,\varepsilon/p)$, with H\"older constant $A$ satisfying $\E[A^p]<\infty$ on each compact.
+\end{theorem}
+\begin{cproof}
+Take $I=[0,1]$; $D_n=\{k2^{-n}\}$, $D=\bigcup D_n$. Let $K_n=\max_{k<2^n}d(X_{(k+1)2^{-n}},X_{k2^{-n}})$. Then
+$\E[K_n^p]\le\sum_k\E[d(\cdot,\cdot)^p]\le2^nC2^{-n(1+\varepsilon)}=C2^{-n\varepsilon}$.
+\emph{Chaining.} If $s<t$ in $D$ with $2^{-(m+1)}<t-s\le2^{-m}$, write $s$ and $t$ as limits of dyadics of increasing level; connecting through one step per level gives $d(X_s,X_t)\le2\sum_{n\ge m}K_n$. Hence
+$d(X_s,X_t)\le2\sum_{n\ge m}2^{-n\alpha}(2^{n\alpha}K_n)\le\frac{2\cdot2^{\alpha}}{1-2^{-\alpha}}\,A'\,|t-s|^\alpha$, with $A'=\sup_n2^{n\alpha}K_n$.
+\emph{Integrability.} $\|A'\|_p\le\sum_n2^{n\alpha}\|K_n\|_p\le C^{1/p}\sum_n2^{n(\alpha-\varepsilon/p)}<\infty$ since $\alpha<\varepsilon/p$. So $A'<\infty$ a.s.\ and $X$ is $\alpha$-H\"older on $D$.
+\emph{Extension.} Set $\tilde X_t=\lim_{s\to t,s\in D}X_s$ (exists by uniform continuity and completeness). $\tilde X$ is $\alpha$-H\"older. For fixed $t$, $X_s\to X_t$ in probability (moment bound) and $X_s\to\tilde X_t$ a.s., so $\tilde X_t=X_t$ a.s.: $\tilde X$ is a modification.
+\end{cproof}

@@ -1,0 +1,165 @@
+\chapter{Stochastic integrals}
+We fix $(\Omega,\F,(\F_t),\P)$ satisfying the usual conditions.
+
+\section{$L^2$-martingales}
+\begin{definition}
+$\mathcal M^{2,c}$ is the set of continuous martingales bounded in $L^2$ and null at $0$, quotiented by indistinguishability. \added{By Proposition~\ref{prop:L2-bounded}, $M_t\to M_\infty$ in $L^2$ and $\E M_\infty^2=\E\br M_\infty$.}
+\end{definition}
+
+\begin{proposition}
+If $M\in\mathcal M^{2,c}$, then $M^\tau\in\mathcal M^{2,c}$ for every stopping time $\tau$. If $M,N\in\mathcal M^{2,c}$, $\br{M,N}_\infty$ is well defined in $L^1$, so $(M,N)\mapsto\E\br{M,N}_\infty$ is well defined on $\mathcal M^{2,c}$.
+\end{proposition}
+\begin{proof}
+\added{$M^\tau$ is a continuous martingale (Corollary~\ref{cor:stopped-mart}) with $\E M_{t\wedge\tau}^2=\E\br M_{t\wedge\tau}\le\E\br M_\infty$.} From $2\br{M,N}_t=\br{M+N}_t-\br M_t-\br N_t$, $\br{M,N}$ is continuous, of finite variation, and $2|\br{M,N}_t|\le\br{M+N}_t+\br M_t+\br N_t$, whose limit as $t\to\infty$ is in $L^1$ (previous chapter).
+\end{proof}
+
+\begin{theorem}\label{thm:M2-hilbert}
+$\br{M,N}_{\mathcal M^{2,c}}=\E\br{M,N}_\infty$ \added{$=\E[M_\infty N_\infty]$} is a scalar product on $\mathcal M^{2,c}$, making it a Hilbert space; $\|M\|^2=\E M_\infty^2$.
+\end{theorem}
+\begin{proof}
+It is bilinear, symmetric and non-negative. If $\E\br N_\infty=0$ then $\br N_\infty=0$, so $\br N\equiv0$ and (previous chapter) $N_t=N_0=0$ for all $t$ a.s.
+Completeness: let $(M^n)$ be Cauchy. Since $\|M^n\|^2=\E\br{M^n}_\infty=\E(M^n_\infty)^2$, $(M^n_\infty)$ is Cauchy in $L^2$: there is $M_\infty\in L^2$ with $M^n_\infty\to M_\infty$ in $L^2$ (and a.s.\ along a subsequence). Define $M_t=\E[M_\infty\mid\F_t]$ (c\`adl\`ag version, Theorem~\ref{thm:regularization}); it converges in $L^2$ and a.s.\ to $M_\infty$. By Doob, $\E\sup_t|M^n_t-M_t|^2\le4\sup_t\E|M^n_t-M_t|^2=4\E|M^n_\infty-M_\infty|^2\to0$. So, along a subsequence, $M^n\to M$ uniformly a.s.; on the set $\Omega_0$ ($\P(\Omega_0)=1$) where this holds set $\tilde M_t=M_t$, and $\tilde M_t=0$ otherwise. Then $\tilde M$ is continuous, $\tilde M\in\mathcal M^{2,c}$, it is a modification of $M$, and $\E\br{M^n-\tilde M}_\infty=\E|M^n_\infty-\tilde M_\infty|^2\to0$.
+\end{proof}
+
+\begin{definition}
+For $M\in\mathcal M^{2,c}$, $\mathcal L^2(M)$ is the set of \emph{progressive}\footnote{The transcription says ``non-progressive''; progressive measurability is what is meant.} processes $H$ with $\E\int_0^\infty H_s^2\,\mathrm d\br M_s<\infty$. We set $H\sim K$ iff $\E\int_0^\infty|H_s-K_s|^2\mathrm d\br M_s=0$, and $L^2(M)=\mathcal L^2(M)/\sim$.
+\end{definition}
+
+\begin{theorem}
+For every $M\in\mathcal M^{2,c}$, $L^2(M)$ is a Hilbert space for $\br{H,K}_{L^2(M)}=\E\int_0^\infty H_sK_s\,\mathrm d\br M_s$.
+\end{theorem}
+\begin{proof}
+Same lines as the proof that every $L^2$ space is a Hilbert space \added{(it is $L^2$ of the finite measure $\mathrm d\br M_s\,\mathrm d\P$ on $(\R_+\times\Omega,\mathcal P)$, $\mathcal P$ the progressive $\sigma$-field)}.
+\end{proof}
+
+\begin{theorem}[It\^o integral]\label{thm:ito-integral}
+Let $M\in\mathcal M^{2,c}$. For every $H\in L^2(M)$ there is a unique $H\cdot M=\int_0^\cdot H\,\mathrm dM\in\mathcal M^{2,c}$ such that
+\[\br{H\cdot M,N}_t=\int_0^tH_s\,\mathrm d\br{M,N}_s\quad\forall t,\qquad\forall N\in\mathcal M^{2,c}\]
+\added{(in particular $\br{H\cdot M,N}_{\mathcal M^{2,c}}=\E\int_0^\infty H\,\mathrm d\br{M,N}$)}. The map $H\in L^2(M)\mapsto H\cdot M\in\mathcal M^{2,c}$ is an \emph{isometry}: $\E[(\int_0^\infty H_s\mathrm dM_s)^2]=\E\int_0^\infty H_s^2\mathrm d\br M_s$.
+For elementary $H=\sum_iH_i\1_{(t_i,t_{i+1}]}$ ($0=t_0<\dots<t_n$, $H_i$ bounded $\F_{t_i}$-measurable), $(H\cdot M)_t=\sum_iH_i(M_{t_{i+1}\wedge t}-M_{t_i\wedge t})$.
+\end{theorem}
+\begin{proof}
+\emph{Elementary case (notes).} For $H$ elementary let $I_t=\sum_iH_i(M_{t_{i+1}\wedge t}-M_{t_i\wedge t})$; $I\in\mathcal M^{2,c}$. For $\tau\in\R_+$, $\E I_\tau^2=\sum_i\E[H_i^2(M_{t_{i+1}\wedge\tau}-M_{t_i\wedge\tau})^2]$: expanding the square, the cross terms $\E[H_iH_j\Delta_iM\Delta_jM]$, $j<i$, vanish by conditioning on $\F_{t_i}$. Since $H_i$ is $\F_{t_i}$-measurable and $\E[(M_t-M_s)^2\mid\F_s]=\E[\br M_t-\br M_s\mid\F_s]$, $\E I_\tau^2=\E\sum_iH_i^2(\br M_{t_{i+1}\wedge\tau}-\br M_{t_i\wedge\tau})=\E\int_0^\tau H_s^2\mathrm d\br M_s$: the isometry on elementary processes. For $N\in\mathcal M^{2,c}$, $\int_0^tH\,\mathrm d\br{M,N}=\sum_iH_i(\br{M,N}_{t_{i+1}\wedge t}-\br{M,N}_{t_i\wedge t})$, and one checks \added{(same conditioning, using that $MN-\br{M,N}$ is a martingale)} that $I_tN_t-\int_0^tH\,\mathrm d\br{M,N}$ is a martingale; hence $\br{I,N}=\int H\,\mathrm d\br{M,N}$. The map $H\mapsto I^H$ is an isometry on the set $\mathcal E$ of elementary processes, so it extends uniquely to the closure of $\mathcal E$, which is $L^2(M)$ \added{(density of $\mathcal E$ in $L^2(M)$)}.
+
+\emph{Uniqueness.} If $I^1,I^2$ both satisfy $\br{I^j,N}=\int H\,\mathrm d\br{M,N}$ for all $N$, take $N=I^1-I^2$: $\br{I^1-I^2}\equiv0$, so $I^1\sim I^2$ in $\mathcal M^{2,c}$.
+
+\emph{Existence (Riesz).} Define the linear form $\varphi_H(N)=\E\int_0^\infty H_s\,\mathrm d\br{M,N}_s$ on $\mathcal M^{2,c}$. By Kunita--Watanabe and Cauchy--Schwarz, $|\varphi_H(N)|\le(\E\int_0^\infty H_s^2\mathrm d\br M_s)^{1/2}(\E\br N_\infty)^{1/2}=\|H\|_{L^2(M)}\|N\|_{\mathcal M^{2,c}}$: it is continuous. By the Riesz theorem there is a unique $H\cdot M\in\mathcal M^{2,c}$ with $\br{H\cdot M,N}_{\mathcal M^{2,c}}=\varphi_H(N)$ for all $N$.
+\added{\emph{From $\infty$ to every $t$.} Apply this to $N^\tau$, $\tau$ a bounded stopping time: $\E[(H\cdot M)_\infty N_\tau]=\E[(H\cdot M)_\tau N_\tau]$ (OST and conditioning on $\F_\tau$) and $\br{M,N^\tau}=\br{M,N}^\tau$, so $X=(H\cdot M)N-\int_0^\cdot H\,\mathrm d\br{M,N}$ satisfies $\E X_\tau=0=\E X_0$ for every bounded $\tau$; by the converse of Remark~\ref{rem:EXtau} below, $X$ is a martingale, i.e.\ $\br{H\cdot M,N}=\int H\,\mathrm d\br{M,N}$. \emph{Isometry}: $N=H\cdot M$ gives $\E\br{H\cdot M}_\infty=\E\int H\,\mathrm d\br{M,H\cdot M}=\E\int H^2\,\mathrm d\br M$.}
+\end{proof}
+
+\begin{remark}\label{rem:EXtau}
+For every right-continuous martingale $X$ and bounded stopping time $\tau$, $\E X_\tau=\E X_0$ (optional stopping, bounded case). \added{Conversely, an adapted right-continuous integrable $X$ with $\E X_\tau=\E X_0$ for every bounded stopping time $\tau$ is a martingale: for $s<t$ and $A\in\F_s$ use $\tau=s\1_A+t\1_{A^c}$ and $\tau=t$, which gives $\E[X_t\1_A]=\E[X_s\1_A]$.}
+\end{remark}
+
+\begin{proposition}
+Let $M\in\mathcal M^{2,c}$, $H\in L^2(M)$, $N\in\mathcal M^{2,c}$. For every bounded stopping time $\tau$, $\E[(H\cdot M)_\tau N_\tau]=\E\int_0^\tau H_s\,\mathrm d\br{M,N}_s$.
+\end{proposition}
+\begin{proof}
+Apply the previous remark to the martingale $C_t=(H\cdot M)_tN_t-\int_0^tH_s\,\mathrm d\br{M,N}_s$ \added{(a uniformly integrable martingale, null at $0$)}: $\E C_\tau=0$.
+\end{proof}
+
+\begin{remark}
+The characterization extends to the bracket: $\br{\int_0^\cdot H\,\mathrm dM,N}_t=\int_0^tH_s\,\mathrm d\br{M,N}_s$. In particular, if $\int_0^\cdot H\,\mathrm dM\in\mathcal M^{2,c}$, then $\E\int_0^\infty H_s\,\mathrm dM_s=0$.
+\end{remark}
+
+\begin{proposition}\label{prop:HM-KN}
+Let $M,N\in\mathcal M^{2,c}$, $H\in L^2(M)$. For every $A\in\F_0$, $\int_0^\cdot\1_AH_s\,\mathrm d\br{M,N}_s=\1_A\int_0^\cdot H_s\,\mathrm d\br{M,N}_s$ \added{(and $(\1_AH)\cdot M=\1_A(H\cdot M)$)}. Moreover, for $K\in L^2(N)$, $\br{H\cdot M,K\cdot N}=\int_0^\cdot H_sK_s\,\mathrm d\br{M,N}_s$.
+\end{proposition}
+\begin{proof}
+The first identity is immediate by definition. For the second: $\br{H\cdot M,K\cdot N}=\int H\,\mathrm d\br{M,K\cdot N}$ and $\br{M,K\cdot N}=\br{K\cdot N,M}=\int K\,\mathrm d\br{N,M}$, so $\br{H\cdot M,K\cdot N}=\int HK\,\mathrm d\br{M,N}$ \added{(Proposition~\ref{prop:stieltjes-props}(3))}. The notes first take $K$ elementary (true by definition for $\1_A$, $A\in\F_0$, then by linearity for step processes) and conclude by approximation in $L^2(N)$.
+\end{proof}
+
+\begin{proposition}
+Let $M\in\mathcal M^{2,c}$ and $H,K$ with $K\in L^2(M)$, $HK\in L^2(M)$. Then $((HK)\cdot M)_t=(H\cdot(K\cdot M))_t$ for all $t$.
+\end{proposition}
+\begin{proof}
+For $N\in\mathcal M^{2,c}$, by the characterization, $\br{(HK)\cdot M,N}_t=\int_0^tH_sK_s\,\mathrm d\br{M,N}_s=\int_0^tH_s\,\mathrm d\br{K\cdot M,N}_s=\br{H\cdot(K\cdot M),N}_t$. \added{By uniqueness in Theorem~\ref{thm:ito-integral},} $(HK)\cdot M=H\cdot(K\cdot M)$.
+\end{proof}
+
+\begin{proposition}\label{prop:HM-stopped}
+Let $M\in\mathcal M^{2,c}$, $H\in L^2(M)$, $\tau$ a stopping time. Then $(H\cdot M)^\tau_t=((H\1_{[0,\tau]})\cdot M)_t$ \added{$=(H\cdot M^\tau)_t$}.
+\end{proposition}
+\begin{proof}
+$H\1_{[0,\tau]}\in L^2(M)$. For all $N\in\mathcal M^{2,c}$ and $t$:
+$\br{(H\cdot M)^\tau,N}_t=\br{H\cdot M,N}_{t\wedge\tau}=\int_0^{t\wedge\tau}H\,\mathrm d\br{M,N}=\int_0^tH\1_{[0,\tau]}\,\mathrm d\br{M,N}=\int_0^tH\,\mathrm d\br{M,N^\tau}=\br{(H\1_{[0,\tau]})\cdot M,N}_t$.
+Since $\br{M,N^\tau}=\br{M^\tau,N}$, the claim follows. The special case $H=1$ is $M^\tau_t=\int_0^t\mathrm dM^\tau_s=(\1_{[0,\tau]}\cdot M)_t$.
+\end{proof}
+
+\section{Integration with respect to continuous local martingales}
+\begin{definition}
+For $M\in\mathcal M^c_{loc}$ with $M_0=0$, $L^2_{loc}(M)$ is the set of progressive $H$ with $\int_0^tH_s^2\,\mathrm d\br M_s<\infty$ a.s.\ for every $t\ge0$.
+\end{definition}
+
+\begin{theorem}\label{thm:integral-loc}
+Let $M\in\mathcal M^c_{loc}$ with $M_0=0$.
+(a) For $H\in L^2_{loc}(M)$ there is a \added{unique} continuous local martingale $H\cdot M$ \added{null at $0$} such that $\br{H\cdot M,N}_t=\int_0^tH_s\,\mathrm d\br{M,N}_s$ for all $t$ and every $N\in\mathcal M^c_{loc}$ null at $0$.
+(b) If $K\in L^2_{loc}(N)$, $\br{H\cdot M,K\cdot N}_t=\int_0^tH_sK_s\,\mathrm d\br{M,N}_s$.
+(c) If $M\in\mathcal M^{2,c}$ and $H\in L^2(M)$, this coincides with the integral of Theorem~\ref{thm:ito-integral}.
+\end{theorem}
+\begin{proof}
+\emph{Uniqueness}: as in the $\mathcal M^{2,c}$ case \added{(take $N=I^1-I^2$; $\br N\equiv0$ gives $N\equiv0$)}.
+\emph{Existence}: let $\tau_n=\inf\{t:\br M_t+\int_0^tH_s^2\,\mathrm d\br M_s\ge n\}$. Then $\br{M^{\tau_n}}_\infty\le n$, so $M^{\tau_n}$ is a martingale bounded in $L^2$, and $\int_0^\infty H_s^2\,\mathrm d\br{M^{\tau_n}}_s=\int_0^{\tau_n}H_s^2\,\mathrm d\br M_s\le n$: $H\in L^2(M^{\tau_n})$. So $H\cdot M^{\tau_n}$ is defined for every $n$. For $m<n$, $(H\cdot M^{\tau_n})^{\tau_m}=H\cdot M^{\tau_m}$: for every $N\in\mathcal M^{2,c}$,
+$\br{(H\cdot M^{\tau_n})^{\tau_m},N}_t=\br{H\cdot M^{\tau_n},N}_{t\wedge\tau_m}=\int_0^{t\wedge\tau_m}H\,\mathrm d\br{M^{\tau_n},N}=\int_0^tH\,\mathrm d\br{M^{\tau_m\wedge\tau_n},N}=\br{H\cdot M^{\tau_m},N}_t$.
+So the stopped processes are compatible; as $\tau_n\uparrow\infty$ a.s., $(H\cdot M)_t=(H\cdot M^{\tau_n})_t$ on $\{t\le\tau_n\}$ defines a continuous adapted process, which is a continuous local martingale by construction ($(H\cdot M)^{\tau_n}=H\cdot M^{\tau_n}$ is a martingale).
+Let $N\in\mathcal M^c_{loc}$ null at $0$ and $\sigma_n=\tau_n\wedge\inf\{t:|N_t|\ge n\}$, so that $N^{\sigma_n}\in\mathcal M^{2,c}$ \added{(bounded)}. For every $n$:
+$\br{H\cdot M,N}^{\sigma_n}_t=\br{(H\cdot M)^{\tau_n},N^{\sigma_n}}_t=\br{H\cdot M^{\tau_n},N^{\sigma_n}}_t=\int_0^tH\,\mathrm d\br{M^{\tau_n},N^{\sigma_n}}=\int_0^{t\wedge\sigma_n}H\,\mathrm d\br{M,N}$.
+Since $\sigma_n\to\infty$ a.s., $\br{H\cdot M,N}_t=\int_0^tH\,\mathrm d\br{M,N}$. This proves (a).
+(b) Same as in the $\mathcal M^{2,c}$ case (Proposition~\ref{prop:HM-KN}), with localization and continuity.
+(c) If $M\in\mathcal M^{2,c}$ and $H\in L^2(M)$, $\E\br{H\cdot M}_\infty=\E\int_0^\infty H_s^2\,\mathrm d\br M_s<\infty$, so $H\cdot M\in\mathcal M^{2,c}$ \added{(Proposition~\ref{prop:L2-bounded})}, and by uniqueness it coincides with the integral defined before.
+\end{proof}
+
+\begin{remark}[Isometry at a stopping time]\label{rem:isometry-tau}
+If $\tau$ is a stopping time with $\E\int_0^\tau H_s^2\,\mathrm d\br M_s<\infty$, then $(H\cdot M)^\tau\in\mathcal M^{2,c}$, hence $\E\int_0^\tau H_s\,\mathrm dM_s=0$ and $\E[(\int_0^\tau H_s\,\mathrm dM_s)^2]=\E\int_0^\tau H_s^2\,\mathrm d\br M_s$. \added{For a BM: $\E[(\int_0^TH_s\,\mathrm dB_s)^2]=\E\int_0^TH_s^2\,\mathrm ds$.}
+\end{remark}
+
+\section{Integration with respect to continuous semimartingales}
+As integrands we take progressive processes $H$ that are \emph{locally bounded}: a.s., $\sup_{[0,t]}|H_s|<\infty$ for all $t$. Continuous processes are locally bounded. For any process $V$ of bounded variation, a locally bounded process is a.s.\ integrable w.r.t.\ $|\mathrm dV|$ on $[0,t]$ for all $t$; similarly, a locally bounded process belongs to $L^2_{loc}(M)$ for every continuous local martingale $M$.
+
+\begin{definition}
+Let $X=X_0+M+V$ be a semimartingale (canonical decomposition). For $H$ locally bounded and progressive, $(H\cdot X)_t=\int_0^tH_s\,\mathrm dX_s=\int_0^tH_s\,\mathrm dM_s+\int_0^tH_s\,\mathrm dV_s$.
+\end{definition}
+
+\begin{proposition}\label{prop:semimart-integral}
+Let $X=X_0+M+V$ be a semimartingale and $H,K$ locally bounded. (a) $H\cdot(K\cdot X)=(HK)\cdot X$. (b) For every stopping time $\tau$, $(H\cdot X)^\tau=(H\1_{[0,\tau]})\cdot X=H\cdot X^\tau$. (c) $(H,X)\mapsto H\cdot X$ is bilinear. (d) If $V\equiv0$, $\int_0^\cdot H\,\mathrm dX$ is a local martingale. (e) If $H_t=\sum_{i=0}^pH_{t_i}\1_{(t_i,t_{i+1}]}(t)$, then $\int_0^tH_s\,\mathrm dX_s=\sum_{i=0}^{p-1}H_{t_i}(X_{t_{i+1}\wedge t}-X_{t_i\wedge t})$.
+\end{proposition}
+\begin{cproof}[Proof (``easy consequence of the previous results'' in the notes; completed)]
+Each property holds separately for the martingale part (previous sections, via the characterization by covariations and localization) and for the Stieltjes part (pathwise measure theory, Proposition~\ref{prop:stieltjes-props}); add them. For (e), martingale part: the elementary formula of Theorem~\ref{thm:ito-integral}, after localization.
+\end{cproof}
+
+\begin{proposition}[Riemann sums]\label{prop:riemann-ito}
+Let $X=X_0+M+V$ be a semimartingale and $H$ continuous adapted. For every $t$ and meshes $(t^n_i)$ of $[0,t]$ with size $\to0$, $\sum_iH_{t^n_i}(X_{t^n_{i+1}\wedge t}-X_{t^n_i\wedge t})\to\int_0^tH_s\,\mathrm dX_s$ in probability.
+\end{proposition}
+\begin{proof}
+The finite variation part is Proposition~\ref{prop:riemann-stieltjes}; the only difficult part is the local martingale part, so let $X=M$. Define $K^n_t=H_{t^n_i}$ if $t^n_i<t\le t^n_{i+1}$, $0$ otherwise; then $\sum_iH_{t^n_i}(X_{t^n_{i+1}\wedge t}-X_{t^n_i\wedge t})=\int_0^tK^n_s\,\mathrm dX_s$. If first $\sup_{[0,t]}|H_s|+\br X_t\le R$ a.s., then $(\int_0^u(K^n_s-H_s)\mathrm dX_s)_{u\le t}$ is a martingale bounded in $L^2$ and $\E[(\int_0^t(K^n_s-H_s)\mathrm dX_s)^2]=\E\int_0^t(K^n_s-H_s)^2\mathrm d\br X_s\to0$ by dominated convergence; so $\int_0^tK^n\mathrm dX\to\int_0^tH\mathrm dX$ in $L^2$.
+In general let $\tau_m=\inf\{u\ge0:\sup_{r\le u}|H_r|+\br X_u\ge m\}$. For $\varepsilon>0$,
+$\P(|\int_0^tK^n\mathrm dX-\int_0^tH\mathrm dX|>\varepsilon)\le\P(\tau_m\le t)+\P(|\int_0^tK^{n,m}\mathrm dX^{\tau_m}-\int_0^tH\1_{[0,\tau_m]}\mathrm dX^{\tau_m}|>\varepsilon)$, where $K^{n,m}$ is built from $H^{\tau_m}$. By the first case the second term $\to0$ as $n\to\infty$; then let $m\to\infty$.
+\end{proof}
+
+\begin{remark}
+In contrast to the Stieltjes integral, $\sum_iH_{t^n_{i+1}}(X_{t^n_{i+1}}-X_{t^n_i})-\sum_iH_{t^n_i}(X_{t^n_{i+1}}-X_{t^n_i})$ does not in general go to $0$ in probability: e.g.\ $H=X=B$ a BM \added{(the difference is $\sum(\Delta B)^2\to t$; in general it tends to $\br{H,X}_t$)}.
+\end{remark}
+
+We conclude the chapter with an easy instance of It\^o's formula.
+
+\begin{proposition}[Integration by parts]\label{prop:ibp}
+For continuous semimartingales $X,Y$: $X_tY_t=X_0Y_0+\int_0^tX_s\,\mathrm dY_s+\int_0^tY_s\,\mathrm dX_s+\br{X,Y}_t$ for all $t$.
+\end{proposition}
+\begin{proof}
+Let $(t^n_i)$ be meshes of $[0,t]$. As shown above, in probability, $\sum_iX_{t^n_i}(Y_{t^n_{i+1}}-Y_{t^n_i})\to\int_0^tX\,\mathrm dY$, $\sum_iY_{t^n_i}(X_{t^n_{i+1}}-X_{t^n_i})\to\int_0^tY\,\mathrm dX$ (Proposition~\ref{prop:riemann-ito}) and $\sum_i(X_{t^n_{i+1}}-X_{t^n_i})(Y_{t^n_{i+1}}-Y_{t^n_i})\to\br{X,Y}_t$ (Proposition~\ref{prop:semimart-qv}). The sum of the three terms is $\sum_i(X_{t^n_{i+1}}Y_{t^n_{i+1}}-X_{t^n_i}Y_{t^n_i})=X_tY_t-X_0Y_0$.
+\end{proof}
+
+\begin{remark}
+This shows that the product of two semimartingales is a semimartingale.
+\end{remark}
+
+\begin{remark}
+It identifies $M_t^2-\br M_t$ for a continuous martingale with $M_0=0$: $M_t^2-\br M_t=2\int_0^tM_s\,\mathrm dM_s$.
+\end{remark}
+
+\begin{example}
+For a BM $B$ and $m,n\ge1$: $\br{B^m,B^n}_t=mn\int_0^tB_s^{m+n-2}\,\mathrm ds$.
+\end{example}
+\begin{cproof}[Proof (the notes' induction is garbled; completed)]
+\emph{Claim}: $B^m_t=m\int_0^tB_s^{m-1}\mathrm dB_s+\frac{m(m-1)}2\int_0^tB_s^{m-2}\mathrm ds$ (It\^o's formula for $x^m$), by induction on $m$. True for $m=1$. If true for $m-1$, integration by parts with $X=B^{m-1}$, $Y=B$: $B^m=\int B^{m-1}\mathrm dB+\int B\,\mathrm dB^{m-1}+\br{B^{m-1},B}$. By the hypothesis, $\mathrm dB^{m-1}=(m-1)B^{m-2}\mathrm dB+\frac{(m-1)(m-2)}2B^{m-3}\mathrm ds$ and $\br{B^{m-1},B}=(m-1)\int B^{m-2}\mathrm ds$. So $B^m=m\int B^{m-1}\mathrm dB+[\frac{(m-1)(m-2)}2+(m-1)]\int B^{m-2}\mathrm ds$, and $\frac{(m-1)(m-2)}2+(m-1)=\frac{m(m-1)}2$.
+Hence the martingale part of $B^m$ is $m\int B^{m-1}\mathrm dB$, and by Theorem~\ref{thm:integral-loc}(b), $\br{B^m,B^n}=\int mB^{m-1}\,nB^{n-1}\,\mathrm d\br B=mn\int_0^tB_s^{m+n-2}\mathrm ds$. (Initialization $m=n=1$: $\br{B,B}_t=t$.)
+\end{cproof}

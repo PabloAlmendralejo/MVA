@@ -1,0 +1,75 @@
+\chapter{Useful material}
+
+\section{Recurring techniques}\label{an:techniques}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Martingale + optional stopping.} To compute $\P(\text{hit }b\text{ before }-a)$, $\E e^{-\lambda\tau}$, $\E\tau$: find a martingale $M$ (BM, $B^2-t$, $e^{\theta B-\theta^2t/2}$, $\sinh$/$\cosh$ combinations, $e^{-2\mu X}$ for drift $\mu$, $f(X)$ with $\mathcal Lf=0$), stop it so it is \emph{bounded}, apply OST (Theorem~\ref{thm:ost}), let $t\to\infty$ by dominated convergence. Examples: TD~4.9, 4.10, 4.12, 7.4, 9.3.
+\item \textbf{Localization.} Local martingale $\to$ martingale with $\tau_n=\inf\{t:|M_t|\ge n\}$ (Corollary~\ref{cor:canonical-loc}); prove the statement for $M^{\tau_n}$, then $n\to\infty$ (Fatou/dominated/monotone convergence).
+\item \textbf{Truncation} before subtracting an expectation that might be infinite: replace $Y$ by $Y\wedge n$ (Doob $L^p$, Theorem~\ref{thm:doob-lp-discrete}; Exam Ex.~3(4)).
+\item \textbf{Layer-cake / Fubini}: $\E\rho(Y)=\int\P(Y\ge\lambda)\mathrm d\rho(\lambda)$; $\E Y^p=\int_0^\infty p\lambda^{p-1}\P(Y\ge\lambda)\mathrm d\lambda$; $\E\int_0^Tf(B_t)\mathrm dt=\int_0^T\E f(B_t)\mathrm dt$.
+\item \textbf{Isometry} for $L^2$ convergence of stochastic integrals: $\E(\int H\mathrm dM)^2=\E\int H^2\mathrm d\br M$ (Theorem~\ref{thm:ito-integral}, Remark~\ref{rem:isometry-tau}). For a BM: $\E\int_0^T|H_n-H|^2(B_t)\mathrm dt=\int_0^T\!\int|H_n-H|^2(y)p_t(y)\mathrm dy\mathrm dt\le\sqrt{2T/\pi}\,\|H_n-H\|_{L^2(\mathrm dy)}^2$.
+\item \textbf{Discretize and pass to the limit} (dyadic grids, right-continuity): Doob continuous, strong Markov, OST, regularization.
+\item \textbf{Freezing lemma}: if $X$ is $\G$-measurable and $Y\indep\G$, $\E[\Phi(X,Y)\mid\G]=\varphi(X)$, $\varphi(x)=\E\Phi(x,Y)$ (Markov, strong Markov).
+\item \textbf{Characterize a BM}: Gaussian + covariance $s\wedge t$ + continuity (Proposition~\ref{prop:bm-gauss}); or continuous local martingale with $\br M_t=t$ (L\'evy, Theorem~\ref{thm:levy}); or time change (DDS, Theorem~\ref{thm:dds}).
+\item \textbf{Uniqueness via brackets}: a continuous local martingale of finite variation is constant (Theorem~\ref{thm:fv-locmart}); $\br M=0\Rightarrow M=M_0$.
+\item \textbf{Borel--Cantelli} with Gaussian tails and Chebyshev for a.s.\ statements (quadratic variation, LIL, construction of the BM).
+\item \textbf{Brownian zero-time}: a.s.\ $\mathrm{Leb}\{t:B_t=a\}=0$ (Fubini), so $\int\1_{B_s=a}\mathrm dB_s=0$ and $\int\1_{B_s=a}\mathrm ds=0$.
+\end{enumerate}
+
+\section{It\^o formula beyond $C^2$}\label{an:ito-c1}
+\begin{proposition}[It\^o for $C^1$ functions with bounded piecewise-continuous $f''$]
+Let $f\in C^1(\R)$ such that $f'$ is absolutely continuous with a bounded derivative $f''$, continuous except at finitely many points $a_1,\dots,a_k$. Then for a BM (more generally a continuous semimartingale with $\int\1_{X_s=a_i}\mathrm d\br X_s=0$):
+$f(B_t)=f(B_0)+\int_0^tf'(B_s)\mathrm dB_s+\frac12\int_0^tf''(B_s)\mathrm ds$.
+\end{proposition}
+\begin{proof}
+Mollify ($f_n=f*\varphi_n$), apply It\^o to $f_n$, pass to the limit: uniform convergence of $f_n,f_n'$, isometry for the stochastic integral, dominated convergence for the $\mathrm ds$-integral since $f''_n\to f''$ off $\{a_i\}$ and $B$ spends zero time at each $a_i$. (Exam Ex.~2(2).)
+\end{proof}
+\noindent\textbf{Tanaka formulas.} $|B_t-a|=|B_0-a|+\int_0^t\sgn(B_s-a)\mathrm dB_s+L^a_t$, $(B_t-a)^+=(B_0-a)^++\int_0^t\1_{B_s>a}\mathrm dB_s+\frac12L^a_t$, with the local time $L^a_t=\lim_{\varepsilon\to0}\frac1{2\varepsilon}\mathrm{Leb}\{s\le t:|B_s-a|<\varepsilon\}$ (in $L^2$). Occupation formula: $\int_0^th(B_s)\mathrm ds=\int h(a)L^a_t\mathrm da$.
+
+\section{Formulas}\label{an:formulas}
+\subsection*{Gaussian}
+$G\sim\mathrm N(0,1)$: $\E G^{2k}=(2k-1)!!$ ($\E G^2=1$, $\E G^4=3$), $\E|G|=\sqrt{2/\pi}$, $\E e^{aG}=e^{a^2/2}$, $\E[Ge^{aG}]=ae^{a^2/2}$, $\E[Gf(G)]=\E f'(G)$, $\E e^{aG^2}=(1-2a)^{-1/2}$ ($a<\frac12$).
+Tails: $\frac{x}{1+x^2}\phi(x)\le\P(G>x)\le\frac{\phi(x)}x$, $\P(G>x)\le\frac12e^{-x^2/2}$.
+Conditioning: $\E[X\mid Y]=\mu_X+\Sigma_{XY}\Sigma_{YY}^{-1}(Y-\mu_Y)$; independence $\iff$ zero covariance (jointly Gaussian).
+
+\subsection*{Brownian motion}
+\begin{itemize}[leftmargin=*]
+\item Covariance $s\wedge t$; $\int_0^TB_t\mathrm dt\sim\mathrm N(0,T^3/3)$; $\Cov(B_s,\int_0^TB)=s(T-s/2)$.
+\item Invariances: $-B$, $tB_{1/t}$, $c^{-1/2}B_{ct}$, $B_T-B_{T-t}$, $B_{s+t}-B_s$, rotations of $d$-dim BM.
+\item Martingales: $B_t$, $B_t^2-t$, $B_t^3-3tB_t$, $e^{\theta B_t-\theta^2t/2}$, $f(t,B_t)$ with $\partial_tf+\frac12\partial_{xx}f=0$.
+\item $\br B_t=t$; infinite total variation; $\frac12$-H\"older$^-$; $\limsup_{t\to\infty}B_t/\sqrt{2t\log\log t}=1$ (TD~3.13).
+\item $S_t=\sup_{s\le t}B_s\overset d=|B_t|$; $f_{S_t,B_t}(a,b)=\frac{2(2a-b)}{\sqrt{2\pi t^3}}e^{-(2a-b)^2/2t}$, $a>0$, $b<a$ (TD~3.2).
+\item Hitting time $\tau_a$ ($a>0$): density $\frac a{\sqrt{2\pi t^3}}e^{-a^2/2t}$; $\E e^{-\lambda\tau_a}=e^{-a\sqrt{2\lambda}}$; $\tau_a<\infty$ a.s., $\E\tau_a=\infty$; $(\tau_a)_a$ has independent stationary increments, $\tau_{ca}\overset d=c^2\tau_a$.
+\item Exit of $(-a,b)$: $\P(\tau_b<\tau_{-a})=\frac a{a+b}$, $\E\tau=ab$, $\E e^{-\lambda\tau}=\frac{\cosh((a-b)\sqrt{\lambda/2})}{\cosh((a+b)\sqrt{\lambda/2})}$ (TD~4.9).
+\item With drift $\mu$: $\P(\tau_b<\tau_{-a})=\frac{e^{2\mu a}-1}{e^{2\mu a}-e^{-2\mu b}}$; $\sup_t(B_t-\mu t)\sim\mathrm{Exp}(2\mu)$ (TD~4.10, 4.12).
+\item Last zero before $1$: arcsine law $\P(\sigma\le s)=\frac2\pi\arcsin\sqrt s$ (TD~3.3).
+\item $d$-dim.: point recurrent in $d=1$, neighbourhood recurrent but no point hit in $d=2$, transient ($|B_t|\to\infty$) for $d\ge3$; $\P_x(T_r<\infty)=(r/|x|)^{d-2}$ (TD~7.2--7.4).
+\end{itemize}
+
+\subsection*{Martingale inequalities}
+\begin{itemize}[leftmargin=*]
+\item Doob maximal: $\lambda\P(\sup_{t\le T}M_t\ge\lambda)\le\E[M_T\1_{\{\sup M\ge\lambda\}}]\le\E M_T^+$ (submartingale, right-continuous).
+\item Doob $L^p$: $\|\sup_{t\le T}|M_t|\|_p\le\frac p{p-1}\|M_T\|_p$; $L^2$: $\E\sup M^2\le4\E M_T^2$.
+\item $L\log L$: $\E\sup_{t\le T}X_t\le\frac e{e-1}(1+\E[X_T\log^+X_T])$ (Exam Ex.~3).
+\item $\P(\sup_{s\le t}|M_s|\ge a)\le a^{-2}\E\br M_t$; $\E\sup|M|\le3\E\br M_\infty^{1/2}$ (TD~5.15--5.16). Lenglart-type: $\P(|\int_0^tH\mathrm dM|\ge a)\le\P(\int_0^tH^2\mathrm d\br M\ge b)+b/a^2$ (TD~6.11).
+\item (Not in the course, classical:) Burkholder--Davis--Gundy: $c_p\E\br M_T^{p/2}\le\E\sup_{t\le T}|M_t|^p\le C_p\E\br M_T^{p/2}$, $p>0$.
+\end{itemize}
+
+\subsection*{SDEs and generators}
+\begin{itemize}[leftmargin=*]
+\item $\mathrm dX=b(X)\mathrm dt+\sigma(X)\mathrm dB$: generator $\mathcal Lf=b\cdot\nabla f+\frac12\mathrm{Tr}(\sigma\sigma^\top\nabla^2f)$; $f(X_t)-\int_0^t\mathcal Lf(X_s)\mathrm ds$ is a local martingale; $f(X_t)e^{-\lambda t}$ is a local martingale if $\mathcal Lf=\lambda f$ (TD~9.3).
+\item Scale function (1D): $F'(x)=\exp(-\int_0^x2b/\sigma^2)$ makes $F(X)$ a local martingale (TD~9.5).
+\item Ornstein--Uhlenbeck $\mathrm dX=-\theta X\mathrm dt+\sigma\mathrm dB$: $X_t=e^{-\theta t}X_0+\sigma\int_0^te^{-\theta(t-s)}\mathrm dB_s\sim\mathrm N(e^{-\theta t}x,\frac{\sigma^2}{2\theta}(1-e^{-2\theta t}))$.
+\item Geometric BM $\mathrm dX=\mu X\mathrm dt+\sigma X\mathrm dB$: $X_t=X_0\exp((\mu-\frac{\sigma^2}2)t+\sigma B_t)$.
+\item Existence/uniqueness: Lipschitz $\Rightarrow$ strong + pathwise (Theorem~\ref{thm:sde-lip}); pathwise $\Rightarrow$ weak uniqueness (Yamada--Watanabe, Theorem~\ref{thm:yw}); bounded drift, $\sigma=I$: Girsanov (Example~\ref{ex:bounded-drift}); $\delta\le\sigma\le M$ without drift: time change (TD~9.4); Tanaka's SDE $\mathrm dX=\sgn(X)\mathrm dB$: weak but not pathwise uniqueness (Example~\ref{ex:tanaka-sde}).
+\item Girsanov: under $\mathrm dQ=\mathcal E(L)_T\mathrm dP$, $M-\br{M,L}$ is a $Q$-local martingale; $B-\int_0^\cdot\theta_s\mathrm ds$ is a $Q$-BM if $L=\int\theta\mathrm dB$. Novikov: $\E e^{\frac12\br L_T}<\infty$.
+\end{itemize}
+
+\section{Checklist before applying a theorem}
+\begin{itemize}[leftmargin=*]
+\item It\^o: $f\in C^2$ (or $C^{1,2}$ in $(t,x)$)? If not, mollify (Section~\ref{an:ito-c1}).
+\item OST: are the stopping times bounded, or is the (stopped) martingale UI? Otherwise false (TD~4.13: $\E B_{\tau_1}=1\ne0$).
+\item Local martingale vs martingale: need $\E\sup_{s\le t}|M_s|<\infty$ or $\E\br M_t<\infty$ (Theorems~\ref{thm:locmart-mart}, \ref{thm:L2-bracket}).
+\item Isometry: integrand in $L^2(M)$, i.e.\ $\E\int H^2\mathrm d\br M<\infty$ (TD~6.13 shows it cannot be dropped).
+\item Doob's inequalities need right-continuity and (for $L^p$) a martingale or a non-negative submartingale.
+\item Girsanov: check $\E\mathcal E(L)_T=1$ (Novikov).
+\end{itemize}

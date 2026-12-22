@@ -1,0 +1,207 @@
+\chapter{Likely exam candidates: natural extensions of the main theorems}\label{an2}
+The 2025--26 exam asked for results that are \emph{not} in the notes but extend a main theorem of the course with the technique of its proof (Tanaka $\leftarrow$ It\^o, $L\log L$ $\leftarrow$ Doob $L^p$, martingale representation $\leftarrow$ It\^o integral). Below are the canonical extensions of the other main theorems, written as guided exercises in the style of the exam, each with a full solution.
+
+\begin{center}\small
+\begin{tabular}{lll}
+\textbf{Candidate} & \textbf{Extends} & \textbf{Main tools}\\\hline
+\ref{an2:occupation} Local time, occupation formula & It\^o / Tanaka (Exam Ex.~2) & Tanaka, stochastic Fubini\\
+\ref{an2:levy} L\'evy: $S-B\overset d=|B|$ & reflection, Tanaka & density, Skorokhod lemma\\
+\ref{an2:bdg} BDG inequalities & Doob $L^p$, bracket & It\^o on $|x|^p$, H\"older\\
+\ref{an2:gauss} Deterministic bracket $\Rightarrow$ Gaussian & L\'evy & complex exponential\\
+\ref{an2:fk} Feynman--Kac & heat equation, It\^o & It\^o with time\\
+\ref{an2:dirichlet} Dirichlet problem, exit times & OST & localization\\
+\ref{an2:ou} Ornstein--Uhlenbeck & linear SDE & It\^o on $e^{\theta t}X_t$\\
+\ref{an2:bridge} Brownian bridge as an SDE & linear SDE, TD 2.8 & DDS\\
+\ref{an2:flow} Moments, dependence on $x$ & SDE (Lipschitz) & Doob, Gronwall\\
+\ref{an2:comparison} Comparison theorem & SDE (Lipschitz) & It\^o on $(x^+)^2$, Gronwall\\
+\ref{an2:drift} Hitting time with drift & Girsanov / Cameron--Martin & OST\\
+\ref{an2:expineq} Exponential martingale inequality & exponential martingale & supermartingale, Fatou
+\end{tabular}
+\end{center}
+
+%-------------------------------------------------
+\section{Local time and the occupation formula}\label{an2:occupation}
+\stmt{Let $B$ be a BM and $a\in\R$; set $\sgn(x)=1$ for $x\ge0$, $-1$ for $x<0$.
+(1) Using Exam Ex.~2, show $|B_t-a|=|B_0-a|+\int_0^t\sgn(B_s-a)\,\mathrm dB_s+L^a_t$, where $L^a_t=\lim_{\varepsilon\to0}\frac1{2\varepsilon}\mathrm{Leb}\{s\le t:|B_s-a|<\varepsilon\}$ in $L^2$.
+(2) Show that $t\mapsto L^a_t$ has a continuous non-decreasing version which increases only on $\{s:B_s=a\}$.
+(3) (Occupation formula.) For $h$ continuous with compact support, show $\int_0^th(B_s)\,\mathrm ds=\int_\R h(a)L^a_t\,\mathrm da$ a.s.}
+(1) By Exam Ex.~2 (page~\pageref{exam:ex2}), $(B_t-a)^+=(B_0-a)^++\int_0^t\1_{\{B_s\ge a\}}\mathrm dB_s+\frac12L^a_t$. Since $|x-a|=2(x-a)^+-(x-a)$,
+$|B_t-a|=|B_0-a|+\int_0^t(2\1_{\{B_s\ge a\}}-1)\,\mathrm dB_s+L^a_t$, and $2\1_{\{x\ge a\}}-1=\sgn(x-a)$.
+
+(2) By (1), $L^a_t=|B_t-a|-|B_0-a|-\int_0^t\sgn(B_s-a)\mathrm dB_s$, which has a continuous version. For $s\le t$ the approximating quantities $\frac1{2\varepsilon}\mathrm{Leb}\{r\le t:\dots\}$ are non-decreasing in $t$, so the limit is too (take an a.s.\ convergent subsequence, for all rational times simultaneously). If $B_r\ne a$ for $r\in[u,v]$, by continuity $|B_r-a|\ge\delta>0$ on $[u,v]$, so for $\varepsilon<\delta$ the set $\{r\in[u,v]:|B_r-a|<\varepsilon\}$ is empty and $L^a_v-L^a_u=0$.
+
+(3) Let $F(x)=\int_\R(x-a)^+h(a)\,\mathrm da$. Then $F'(x)=\int\1_{\{x\ge a\}}h(a)\mathrm da$, $F''=h$, so $F\in C^2$ and It\^o gives
+$F(B_t)=F(B_0)+\int_0^tF'(B_s)\mathrm dB_s+\frac12\int_0^th(B_s)\mathrm ds$.
+On the other hand, multiply the Tanaka formula by $h(a)$ and integrate in $a$:
+$F(B_t)=F(B_0)+\int_\R h(a)\big(\int_0^t\1_{\{B_s\ge a\}}\mathrm dB_s\big)\mathrm da+\frac12\int_\R h(a)L^a_t\,\mathrm da$.
+By the stochastic Fubini theorem (TD~6.6, page~\pageref{td:6.6}; the integrand $\1_{\{B_s\ge a\}}$ is bounded and $|h(a)|\mathrm da$ is a finite measure), the middle term equals $\int_0^tF'(B_s)\mathrm dB_s$. Comparing the two expressions gives the formula. (One uses a version of $(a,t,\omega)\mapsto L^a_t$ that is jointly measurable; such a version exists, e.g.\ from the formula in (1).)
+
+\noindent\emph{Remark.} With $h\to\1_{(a-\varepsilon,a+\varepsilon)}/(2\varepsilon)$ one recovers the definition of $L^a$: $L^a_t$ is the \emph{density} of the occupation measure of $B$.
+
+%-------------------------------------------------
+\section{L\'evy's theorem: $S-B$ has the law of $|B|$}\label{an2:levy}
+\stmt{Let $B$ be a BM from $0$, $S_t=\sup_{s\le t}B_s$ and $L=L^0$ its local time at $0$.
+(1) For fixed $t$, show $S_t-B_t\overset d=|B_t|$ (use the density of $(S_t,B_t)$, TD~3.2).
+(2) (Skorokhod lemma.) Let $y$ be continuous with $y(0)\ge0$. Show there is a unique pair $(z,\ell)$ of continuous functions with: $z=y+\ell\ge0$; $\ell$ non-decreasing, $\ell(0)=0$; $\ell$ increases only on $\{t:z(t)=0\}$. Moreover $\ell(t)=\sup_{s\le t}(-y(s))\vee0$.
+(3) Deduce that the processes $(S_t-B_t,S_t)_{t\ge0}$ and $(|B_t|,L_t)_{t\ge0}$ have the same law.}
+(1) By TD~3.2 (page~\pageref{td:3.2}), $(S_t,B_t)$ has density $f(a,b)=\frac{2(2a-b)}{\sqrt{2\pi t^3}}e^{-(2a-b)^2/2t}$ on $\{a>0,b<a\}$. With $y=a-b>0$:
+$f_{S_t-B_t}(y)=\int_0^\infty f(a,a-y)\,\mathrm da=\int_0^\infty\frac{2(a+y)}{\sqrt{2\pi t^3}}e^{-(a+y)^2/2t}\mathrm da=\frac2{\sqrt{2\pi t}}e^{-y^2/2t}$,
+which is the density of $|B_t|$.
+
+(2) \emph{Existence.} Set $\ell(t)=\sup_{s\le t}(-y(s))\vee0$: continuous, non-decreasing, $\ell(0)=0$ (as $y(0)\ge0$), and $z=y+\ell\ge y-y=0$. If $\ell$ increases at $t$, then $\ell(t)=-y(t)$, i.e.\ $z(t)=0$.
+\emph{Uniqueness.} If $(z',\ell')$ is another pair, $g=z-z'=\ell-\ell'$ is continuous of finite variation, so $g(t)^2=2\int_0^tg\,\mathrm dg=2\int_0^t(z-z')\,\mathrm d\ell-2\int_0^t(z-z')\,\mathrm d\ell'$. Since $\mathrm d\ell$ only charges $\{z=0\}$ and $\mathrm d\ell'$ only $\{z'=0\}$, this equals $-2\int z'\,\mathrm d\ell-2\int z\,\mathrm d\ell'\le0$. So $g\equiv0$.
+
+(3) Call $\Phi(y)=(z,\ell)$ the map of (2); it is a measurable function of the path $y$.
+\begin{itemize}
+\item With $y=-B$: $\ell(t)=\sup_{s\le t}B_s=S_t$ and $z=S-B$. So $(S-B,S)=\Phi(-B)$.
+\item By the previous section with $a=0$: $|B_t|=\beta_t+L_t$ with $\beta_t=\int_0^t\sgn(B_s)\mathrm dB_s$; $L$ is continuous, non-decreasing, $L_0=0$, increases only when $|B|=0$. So $(|B|,L)=\Phi(\beta)$.
+\end{itemize}
+$-B$ is a BM, and $\beta$ is a BM by L\'evy's characterization ($\br\beta_t=t$, Theorem~\ref{thm:levy}). Same input law, same measurable map: $(S-B,S)\overset d=(|B|,L)$ as processes.
+
+%-------------------------------------------------
+\section{Burkholder--Davis--Gundy inequalities}\label{an2:bdg}
+\stmt{Let $M$ be a continuous local martingale, $M_0=0$, $M^*_T=\sup_{t\le T}|M_t|$, and $p\ge2$.
+(1) Assume $M$ and $\br M$ bounded. Using It\^o on $|x|^p$, show $\E|M_T|^p=\frac{p(p-1)}2\E\int_0^T|M_s|^{p-2}\mathrm d\br M_s$.
+(2) Deduce, with H\"older and Doob, $\E[(M^*_T)^p]\le C_p\E[\br M_T^{p/2}]$, where $C_p$ depends only on $p$.
+(3) Remove the boundedness assumption.
+(4) Show $\E[\br M_T]=\E[M_T^2]\le\E[(M^*_T)^2]\le4\E[\br M_T]$ (the case $p=2$, both directions).
+(5) Application: for $H$ progressive, $\E\sup_{t\le T}|\int_0^tH_s\mathrm dB_s|^p\le C_pT^{p/2-1}\E\int_0^T|H_s|^p\mathrm ds$.}
+(1) $x\mapsto|x|^p$ is $C^2$ for $p\ge2$, with derivative $p|x|^{p-1}\sgn(x)$ and second derivative $p(p-1)|x|^{p-2}$. It\^o:
+$|M_T|^p=\int_0^Tp|M_s|^{p-1}\sgn(M_s)\mathrm dM_s+\frac{p(p-1)}2\int_0^T|M_s|^{p-2}\mathrm d\br M_s$.
+The stochastic integral has a bounded integrand and $\E\br M_T<\infty$, so it is a true martingale with zero mean.
+
+(2) By (1) and H\"older with exponents $\frac p{p-2}$ and $\frac p2$:
+$\E|M_T|^p\le\frac{p(p-1)}2\E[(M^*_T)^{p-2}\br M_T]\le\frac{p(p-1)}2\big(\E(M^*_T)^p\big)^{1-2/p}\big(\E\br M_T^{p/2}\big)^{2/p}$.
+Doob (Theorem~\ref{thm:doob-lp-cont}): $\E(M^*_T)^p\le(\frac p{p-1})^p\E|M_T|^p$. Combining, with $c=(\frac p{p-1})^p\frac{p(p-1)}2$:
+$\E(M^*_T)^p\le c\,(\E(M^*_T)^p)^{1-2/p}(\E\br M_T^{p/2})^{2/p}$. Since $\E(M^*_T)^p<\infty$ ($M$ bounded), divide: $(\E(M^*_T)^p)^{2/p}\le c(\E\br M_T^{p/2})^{2/p}$, i.e.\ $\E(M^*_T)^p\le c^{p/2}\E\br M_T^{p/2}$.
+
+(3) Let $\tau_n=\inf\{t:|M_t|+\br M_t\ge n\}$. Apply (2) to $M^{\tau_n}$ ($\br{M^{\tau_n}}=\br M^{\tau_n}$): $\E\sup_{t\le T\wedge\tau_n}|M_t|^p\le C_p\E\br M_{T\wedge\tau_n}^{p/2}\le C_p\E\br M_T^{p/2}$. Let $n\to\infty$ (monotone convergence).
+
+(4) If $\E\br M_T<\infty$, $M^T$ is a square-integrable martingale and $\E M_T^2=\E\br M_T$ (Theorem~\ref{thm:L2-bracket}); $M_T^2\le(M^*_T)^2$, and Doob $L^2$ gives $\E(M^*_T)^2\le4\E M_T^2$. If $\E\br M_T=\infty$, localize.
+
+(5) $\br{\int H\mathrm dB}_T=\int_0^TH_s^2\mathrm ds$ and, by H\"older (exponents $\frac p2$, $\frac p{p-2}$), $(\int_0^TH_s^2\mathrm ds)^{p/2}\le T^{p/2-1}\int_0^T|H_s|^p\mathrm ds$.
+
+\noindent\emph{Remark.} BDG holds for every $p>0$ in both directions: $c_p\E\br M_T^{p/2}\le\E(M^*_T)^p\le C_p\E\br M_T^{p/2}$. For $p=1$ see TD~5.16.
+
+%-------------------------------------------------
+\section{Martingales with deterministic bracket are Gaussian (Wiener integrals)}\label{an2:gauss}
+\stmt{Let $M$ be a continuous local martingale with $M_0=0$ and $\br M_t=\varphi(t)$, a deterministic (continuous, non-decreasing) function.
+(1) For $u\in\R$, show that $Z_t=\exp(iuM_t+\frac{u^2}2\varphi(t))$ is a martingale.
+(2) Deduce that for $s\le t$, $M_t-M_s$ is independent of $\F_s$ with law $\mathrm N(0,\varphi(t)-\varphi(s))$; hence $M$ is a centered Gaussian process with $\Cov(M_s,M_t)=\varphi(s\wedge t)$.
+(3) Application: for deterministic $f,g\in L^2([0,T])$, $\int_0^Tf\,\mathrm dB\sim\mathrm N(0,\int_0^Tf^2)$ and $\Cov(\int_0^Tf\,\mathrm dB,\int_0^Tg\,\mathrm dB)=\int_0^Tfg$.}
+(1) Apply It\^o with time (Proposition~\ref{prop:ito-time}, with the finite variation process $\varphi(t)$) to the real and imaginary parts of $F(v,x)=e^{iux+u^2v/2}$:
+$\mathrm dZ_t=Z_t\big(iu\,\mathrm dM_t+\frac{u^2}2\mathrm d\varphi(t)-\frac{u^2}2\mathrm d\br M_t\big)=iuZ_t\,\mathrm dM_t$,
+because $\mathrm d\br M=\mathrm d\varphi$. So $Z$ is a (complex) continuous local martingale with $|Z_t|=e^{u^2\varphi(t)/2}\le e^{u^2\varphi(T)/2}$ on $[0,T]$: bounded, hence a true martingale (Theorem~\ref{thm:locmart-mart}).
+
+(2) From (1): $\E[e^{iu(M_t-M_s)}\mid\F_s]=e^{-u^2(\varphi(t)-\varphi(s))/2}$ for all $u$. The conditional characteristic function is deterministic and Gaussian: $M_t-M_s\sim\mathrm N(0,\varphi(t)-\varphi(s))$ and is independent of $\F_s$. Independent Gaussian increments give a Gaussian process; for $s\le t$, $\Cov(M_s,M_t)=\Var(M_s)=\varphi(s)$.
+
+(3) $M_t=\int_0^tf\,\mathrm dB$ has $\br M_t=\int_0^tf^2$, deterministic; apply (2). Covariance by polarization ($\br{\int f\mathrm dB,\int g\mathrm dB}_T=\int_0^Tfg$).
+
+%-------------------------------------------------
+\section{Feynman--Kac formula}\label{an2:fk}
+\stmt{Let $V\ge0$ be continuous and bounded, and $u\in C^{1,2}([0,T]\times\R^d)$ bounded, solving
+$\partial_tu=\frac12\Delta u-Vu$ on $(0,T]\times\R^d$, $u(0,\cdot)=f$.
+(1) Fix $(t,x)$, let $X_s=x+B_s$, $A_s=\int_0^sV(X_r)\mathrm dr$ and $Y_s=u(t-s,X_s)e^{-A_s}$, $s\in[0,t]$. Show that $Y$ is a local martingale.
+(2) Deduce $u(t,x)=\E\big[f(x+B_t)\exp(-\int_0^tV(x+B_s)\mathrm ds)\big]$.
+(3) Case $V=0$: compare with Proposition~\ref{prop:semigroup} and Exam Problem~(B1).}
+(1) It\^o with time (Proposition~\ref{prop:ito-time}) for $(s,A_s,X_s)\mapsto u(t-s,X_s)e^{-A_s}$, where $s$ and $A_s$ have finite variation and $\mathrm dA_s=V(X_s)\mathrm ds$:
+$\mathrm dY_s=e^{-A_s}\big[-\partial_tu+\frac12\Delta u-Vu\big](t-s,X_s)\,\mathrm ds+e^{-A_s}\nabla u(t-s,X_s)\cdot\mathrm dB_s=e^{-A_s}\nabla u(t-s,X_s)\cdot\mathrm dB_s$.
+So $Y$ is a continuous local martingale.
+
+(2) $|Y_s|\le\|u\|_\infty$ ($A\ge0$): bounded, hence a true martingale. Therefore $u(t,x)=Y_0=\E Y_t=\E[u(0,X_t)e^{-A_t}]=\E[f(X_t)e^{-A_t}]$.
+
+(3) With $V=0$: $u(t,x)=\E f(x+B_t)=P_tf(x)$, the heat semigroup, which solves $\partial_tu=\frac12\Delta u$. In Exam (B1) the same computation is done backwards in time ($g(s,x)=P_{t-s}f(x)$).
+
+\noindent\emph{Remark (SDE version).} If $X$ solves $\mathrm dX=b(X)\mathrm dt+\sigma(X)\mathrm dB$ with generator $\mathcal L$ (Section~\ref{an:formulas}) and $\partial_tu=\mathcal Lu-Vu$, the same proof gives $u(t,x)=\E[f(X^x_t)e^{-\int_0^tV(X^x_s)\mathrm ds}]$ (assuming $\nabla u\,\sigma$ bounded, so that the stochastic integral is a martingale).
+
+%-------------------------------------------------
+\section{Exit times and the Dirichlet problem}\label{an2:dirichlet}
+\stmt{Let $D\subset\R^d$ be a bounded open set contained in the ball $B(0,R)$, $B$ a $d$-dim.\ BM from $x\in D$, $\tau=\inf\{t:B_t\notin D\}$.
+(1) Show $\E_x\tau\le R^2/d$ (in particular $\tau<\infty$ a.s.).
+(2) If $D=B(0,R)$, show $\E_x\tau=(R^2-|x|^2)/d$.
+(3) Let $u\in C^2(D)\cap C(\bar D)$ with $\Delta u=0$ in $D$ and $u=f$ on $\partial D$. Show $u(x)=\E_x[f(B_\tau)]$.
+(4) (Dynkin.) If $u\in C^2$ on a neighbourhood of $\bar D$ and $\frac12\Delta u=-g$ in $D$, $u=0$ on $\partial D$, $g$ bounded continuous, show $u(x)=\E_x\int_0^\tau g(B_s)\mathrm ds$.}
+(1) $|B_t|^2-dt$ is a martingale (It\^o: $\mathrm d|B|^2=2B\cdot\mathrm dB+d\,\mathrm dt$). OST at the bounded time $\tau\wedge t$: $\E_x|B_{\tau\wedge t}|^2=|x|^2+d\,\E_x[\tau\wedge t]$. The left side is $\le R^2$, so $\E_x[\tau\wedge t]\le R^2/d$; monotone convergence.
+
+(2) Now $|B_\tau|=R$. Let $t\to\infty$ in the identity of (1): left side by dominated convergence ($|B_{\tau\wedge t}|\le R$), right side by monotone convergence: $R^2=|x|^2+d\,\E_x\tau$.
+
+(3) $u$ is only $C^2$ inside $D$: localize. Let $D_n=\{y\in D:\mathrm{dist}(y,\partial D)>1/n\}$ and $\tau_n$ the exit time of $D_n$. On a neighbourhood of $\bar D_n$, $u$ is $C^2$ with bounded derivatives, so It\^o gives $u(B_{t\wedge\tau_n})=u(x)+\int_0^{t\wedge\tau_n}\nabla u(B_s)\cdot\mathrm dB_s$, a martingale with bounded integrand: $\E_xu(B_{t\wedge\tau_n})=u(x)$. Let $t\to\infty$ ($\tau_n\le\tau<\infty$), then $n\to\infty$: $\tau_n\uparrow\tau$, $B_{\tau_n}\to B_\tau$ by continuity, and $u$ is bounded and continuous on $\bar D$, so by dominated convergence $\E_xf(B_\tau)=\E_xu(B_\tau)=u(x)$.
+
+(4) It\^o: $u(B_{t\wedge\tau})+\int_0^{t\wedge\tau}g(B_s)\mathrm ds=u(x)+\int_0^{t\wedge\tau}\nabla u\cdot\mathrm dB$ (martingale, bounded integrand). Take expectations and let $t\to\infty$: $u(B_\tau)=0$, and $\int_0^{t\wedge\tau}g\to\int_0^\tau g$ dominated by $\|g\|_\infty\tau\in L^1$ by (1).
+\emph{Check}: $u(x)=(R^2-|x|^2)/d$, $g=1$ on the ball gives back (2).
+
+%-------------------------------------------------
+\section{Ornstein--Uhlenbeck process}\label{an2:ou}
+\stmt{Let $\theta>0$, $\sigma>0$ and $X$ the solution of $\mathrm dX_t=-\theta X_t\mathrm dt+\sigma\mathrm dB_t$, $X_0=x$.
+(1) Show $X_t=e^{-\theta t}x+\sigma\int_0^te^{-\theta(t-s)}\mathrm dB_s$.
+(2) Show that $X$ is Gaussian with $\E X_t=e^{-\theta t}x$, $\Var X_t=\frac{\sigma^2}{2\theta}(1-e^{-2\theta t})$ and, for $s\le t$, $\Cov(X_s,X_t)=\frac{\sigma^2}{2\theta}(e^{-\theta(t-s)}-e^{-\theta(t+s)})$.
+(3) Show $X_t\to\mathrm N(0,\frac{\sigma^2}{2\theta})$ in law. If instead $X_0\sim\mathrm N(0,\frac{\sigma^2}{2\theta})$ is independent of $B$, show $X$ is stationary with $\Cov(X_s,X_t)=\frac{\sigma^2}{2\theta}e^{-\theta|t-s|}$.}
+(1) Integration by parts with the finite variation function $e^{\theta t}$: $\mathrm d(e^{\theta t}X_t)=\theta e^{\theta t}X_t\mathrm dt+e^{\theta t}\mathrm dX_t=\sigma e^{\theta t}\mathrm dB_t$. So $e^{\theta t}X_t=x+\sigma\int_0^te^{\theta s}\mathrm dB_s$. (Uniqueness: the coefficients are Lipschitz, Theorem~\ref{thm:sde-lip}.)
+
+(2) $\int_0^te^{\theta s}\mathrm dB_s$ is a Wiener integral (Section~\ref{an2:gauss}): Gaussian, centered, $\Var=\int_0^te^{2\theta s}\mathrm ds=\frac{e^{2\theta t}-1}{2\theta}$. For $s\le t$: $\Cov(X_s,X_t)=\sigma^2e^{-\theta(s+t)}\int_0^se^{2\theta r}\mathrm dr=\frac{\sigma^2}{2\theta}e^{-\theta(s+t)}(e^{2\theta s}-1)$.
+
+(3) Mean $\to0$ and variance $\to\frac{\sigma^2}{2\theta}$, so the characteristic functions converge. With $X_0\sim\mathrm N(0,v)$, $v=\frac{\sigma^2}{2\theta}$, independent of $B$: $\Var X_t=e^{-2\theta t}v+v(1-e^{-2\theta t})=v$ and $\Cov(X_s,X_t)=e^{-\theta(s+t)}v+v(e^{-\theta(t-s)}-e^{-\theta(t+s)})=ve^{-\theta(t-s)}$. A Gaussian process whose mean and covariance are invariant under time shifts is stationary.
+
+%-------------------------------------------------
+\section{Brownian bridge as the solution of an SDE}\label{an2:bridge}
+\stmt{(1) Let $b_t=B_t-tB_1$, $t\in[0,1]$. Show that $b$ is a centered Gaussian process, independent of $B_1$, with $\Cov(b_s,b_t)=s(1-t)$ for $s\le t$.
+(2) Let $W$ be a BM and $X$ the solution on $[0,1)$ of $\mathrm dX_t=-\frac{X_t}{1-t}\mathrm dt+\mathrm dW_t$, $X_0=0$. Show $X_t=(1-t)\int_0^t\frac{\mathrm dW_s}{1-s}$ and that $X$ has the covariance of (1).
+(3) Show $X_t\to0$ a.s.\ as $t\to1$, so that $X$ (extended by $X_1=0$) has the law of the Brownian bridge.}
+(1) $(b_t,B_1)$ are linear functions of the Gaussian process $B$, hence jointly Gaussian. For $s\le t$: $\Cov(b_s,b_t)=s-st-st+st=s(1-t)$ and $\Cov(b_t,B_1)=t-t=0$: independence (Gaussian).
+
+(2) Integration by parts with $\frac1{1-t}$ (finite variation on $[0,t]$, $t<1$): $\mathrm d\big(\frac{X_t}{1-t}\big)=\frac{X_t}{(1-t)^2}\mathrm dt+\frac{\mathrm dX_t}{1-t}=\frac{\mathrm dW_t}{1-t}$. Wiener integral: for $s\le t$, $\Cov(X_s,X_t)=(1-s)(1-t)\int_0^s\frac{\mathrm dr}{(1-r)^2}=(1-s)(1-t)\big(\frac1{1-s}-1\big)=s(1-t)$.
+
+(3) $N_t=\int_0^t\frac{\mathrm dW_s}{1-s}$ has $\br N_t=\frac t{1-t}\to\infty$. By DDS (Theorem~\ref{thm:dds}), $N_t=\beta_{u}$ with $u=\frac t{1-t}$ and $\beta$ a BM. Since $1-t=\frac tu$, $X_t=(1-t)\beta_u=t\frac{\beta_u}u\to0$ as $t\to1$ ($u\to\infty$), because $\beta_u/u\to0$ a.s.\ (TD~3.10). Same covariance, Gaussian, continuous on $[0,1]$: same law as $b$. (Compare TD~2.8, page~\pageref{td:2.8}, which goes in the other direction.)
+
+%-------------------------------------------------
+\section{SDEs: moment bounds and dependence on the initial condition}\label{an2:flow}
+\stmt{Assume (L) (Chapter~8) and let $X^x$ be the solution of $E_x(b,\sigma)$ on $[0,T]$.
+(1) Show $\E\sup_{t\le T}|X^x_t|^2\le C(1+|x|^2)$.
+(2) Show $\E\sup_{t\le T}|X^x_t-X^y_t|^2\le C|x-y|^2$.
+(3) For $p\ge2$, show $\E\sup_{t\le T}|X^x_t-X^y_t|^p\le C_p|x-y|^p$, and deduce that $x\mapsto X^x$ has a version continuous in $(t,x)$.}
+(2) Let $\Delta_t=X^x_t-X^y_t=(x-y)+\int_0^t(b(X^x_s)-b(X^y_s))\mathrm ds+\int_0^t(\sigma(X^x_s)-\sigma(X^y_s))\mathrm dB_s$ and $\varphi(t)=\E\sup_{s\le t}|\Delta_s|^2$. Using $(a+b+c)^2\le3(a^2+b^2+c^2)$, Cauchy--Schwarz for the $\mathrm ds$-integral and Doob's $L^2$ inequality plus the isometry for the stochastic integral:
+$\varphi(t)\le3|x-y|^2+3TL^2\int_0^t\E|\Delta_s|^2\mathrm ds+12L^2\int_0^t\E|\Delta_s|^2\mathrm ds\le3|x-y|^2+3L^2(T+4)\int_0^t\varphi(s)\mathrm ds$.
+$\varphi$ is finite by (1); Gronwall (Chapter~8) gives $\varphi(T)\le3|x-y|^2e^{3L^2(T+4)T}$.
+(1) Same computation with $X^x$ itself and the linear growth $|b(x)|+|\sigma(x)|\le C(1+|x|)$, after localizing with $\tau_R=\inf\{t:|X_t|\ge R\}$ to make $\varphi$ finite, then Fatou as $R\to\infty$.
+(3) Same with $|a+b+c|^p\le3^{p-1}(|a|^p+|b|^p+|c|^p)$, H\"older in time, and BDG (Section~\ref{an2:bdg}(5)) instead of Doob: $\varphi_p(t)\le C|x-y|^p+C\int_0^t\varphi_p(s)\mathrm ds$, then Gronwall. Taking $p>d$, Kolmogorov's continuity criterion (Theorem~\ref{thm:kolmo-cont}), applied in the variable $x\in\R^d$ with values in $C([0,T])$ (sup norm), gives a continuous version.
+
+%-------------------------------------------------
+\section{Comparison theorem for one-dimensional SDEs}\label{an2:comparison}
+\stmt{Let $\sigma,b_1,b_2:\R\to\R$ be Lipschitz (constant $L$), $b_1\le b_2$, $x_1\le x_2$, and $X^i$ the solution of $X^i_t=x_i+\int_0^tb_i(X^i_s)\mathrm ds+\int_0^t\sigma(X^i_s)\mathrm dB_s$ (same $B$). Let $\Delta=X^1-X^2$.
+(1) Case $\sigma$ constant: show $(\Delta^+_t)^2\le2L\int_0^t(\Delta^+_s)^2\mathrm ds$ and conclude $X^1_t\le X^2_t$ for all $t$.
+(2) General $\sigma$: justify It\^o's formula for $F(x)=(x^+)^2$ applied to $\Delta$, and conclude in the same way.}
+(1) $\Delta$ is now of finite variation ($\mathrm dB$ cancels) and $F\in C^1$, so the deterministic chain rule gives $(\Delta^+_t)^2=(\Delta_0^+)^2+2\int_0^t\Delta^+_s(b_1(X^1_s)-b_2(X^2_s))\mathrm ds$, with $\Delta^+_0=(x_1-x_2)^+=0$. Since $b_1(X^2)\le b_2(X^2)$:
+$\Delta^+(b_1(X^1)-b_2(X^2))\le\Delta^+(b_1(X^1)-b_1(X^2))\le L(\Delta^+)^2$ (on $\{\Delta>0\}$, $|b_1(X^1)-b_1(X^2)|\le L\Delta$).
+So $(\Delta^+_t)^2\le2L\int_0^t(\Delta_s^+)^2\mathrm ds$, and Gronwall gives $\Delta^+\equiv0$.
+
+(2) $F\in C^1$, $F''=2\1_{(0,\infty)}$ off $0$. Mollify $F$ as in Exam Ex.~2(2): the only problem is the set $\{s:\Delta_s=0\}$, but there $X^1_s=X^2_s$, so $\mathrm d\br\Delta_s=(\sigma(X^1_s)-\sigma(X^2_s))^2\mathrm ds=0$ on that set. Hence $\int F''_n(\Delta)\mathrm d\br\Delta\to\int F''(\Delta)\mathrm d\br\Delta$ by dominated convergence, and
+$(\Delta^+_t)^2=2\int_0^t\Delta^+_s(b_1(X^1_s)-b_2(X^2_s))\mathrm ds+2\int_0^t\Delta^+_s(\sigma(X^1_s)-\sigma(X^2_s))\mathrm dB_s+\int_0^t\1_{\{\Delta_s>0\}}(\sigma(X^1_s)-\sigma(X^2_s))^2\mathrm ds$.
+The stochastic integral is a true martingale (its integrand is in $L^2$ by Section~\ref{an2:flow}(1)). Taking expectations and using the bounds of (1) and $(\sigma(X^1)-\sigma(X^2))^2\le L^2\Delta^2$:
+$\E(\Delta^+_t)^2\le(2L+L^2)\int_0^t\E(\Delta^+_s)^2\mathrm ds$. Gronwall: $\E(\Delta^+_t)^2=0$ for all $t$; by continuity $X^1_t\le X^2_t$ for all $t$ a.s.
+
+%-------------------------------------------------
+\section{Hitting time of Brownian motion with drift (Girsanov)}\label{an2:drift}
+\stmt{Let $\mu\in\R$, $a>0$, $X_t=B_t+\mu t$, $T_a=\inf\{t:X_t=a\}$, and $\tau_a=\inf\{t:B_t=a\}$.
+(1) Show that for every bounded measurable functional $\Phi$ of paths on $[0,t]$, $\E[\Phi((X_s)_{s\le t})]=\E[\Phi((B_s)_{s\le t})e^{\mu B_t-\mu^2t/2}]$.
+(2) Deduce $\P(T_a\le t)=\E[\1_{\{\tau_a\le t\}}e^{\mu a-\mu^2\tau_a/2}]$.
+(3) Deduce that $T_a$ has density $\frac a{\sqrt{2\pi s^3}}\exp(-\frac{(a-\mu s)^2}{2s})$ on $\{T_a<\infty\}$.
+(4) Show $\P(T_a<\infty)=1$ if $\mu\ge0$ and $=e^{2\mu a}$ if $\mu<0$.}
+(1) Cameron--Martin (Theorem~\ref{thm:cameron-martin}) with $f\equiv\mu$: $L_t=e^{\mu B_t-\mu^2t/2}$.
+
+(2) $\{T_a\le t\}=\{\sup_{s\le t}X_s\ge a\}$ is a functional of the path on $[0,t]$, so by (1) $\P(T_a\le t)=\E[\1_{\{\tau_a\le t\}}L_t]$. $L$ is a martingale and $\{\tau_a\le t\}\in\F_{\tau_a\wedge t}$; by OST with bounded times, $\E[L_t\mid\F_{\tau_a\wedge t}]=L_{\tau_a\wedge t}$, which equals $L_{\tau_a}=e^{\mu a-\mu^2\tau_a/2}$ on $\{\tau_a\le t\}$.
+
+(3) $\tau_a$ has density $\frac a{\sqrt{2\pi s^3}}e^{-a^2/2s}$ (TD~3.2). So $\P(T_a\le t)=\int_0^te^{\mu a-\mu^2s/2}\frac a{\sqrt{2\pi s^3}}e^{-a^2/2s}\mathrm ds$, and $\mu a-\frac{\mu^2s}2-\frac{a^2}{2s}=-\frac{(a-\mu s)^2}{2s}$.
+
+(4) Let $t\to\infty$ in (2): $\P(T_a<\infty)=e^{\mu a}\E[e^{-\mu^2\tau_a/2}]=e^{\mu a}e^{-a|\mu|}$ (Laplace transform of $\tau_a$, Example~\ref{ex:laplace-tau}). This is $1$ if $\mu\ge0$ and $e^{2\mu a}$ if $\mu<0$. (Check: $\mu=-1$ gives $\P(\sup_t(B_t-t)\ge a)=e^{-2a}$, as in TD~4.12.)
+
+%-------------------------------------------------
+\section{Exponential martingale inequality}\label{an2:expineq}
+\stmt{Let $M$ be a continuous local martingale, $M_0=0$, and $a,b>0$.
+(1) Show $\P\big(\sup_{t\ge0}M_t\ge a,\ \br M_\infty\le b\big)\le e^{-a^2/(2b)}$.
+(2) Deduce: if $|H_s|\le K$, then $\P\big(\sup_{t\le T}|\int_0^tH_s\mathrm dB_s|\ge a\big)\le2e^{-a^2/(2K^2T)}$.}
+(1) Fix $\theta>0$. $Z=\mathcal E(\theta M)=\exp(\theta M-\frac{\theta^2}2\br M)$ is a positive continuous local martingale, hence a supermartingale with $Z_0=1$ (Theorem~\ref{thm:locmart-mart}). Let $\tau=\inf\{t:M_t\ge a\}$ and $A=\{\sup_tM_t\ge a,\br M_\infty\le b\}$. On $A$, $\tau<\infty$, $M_\tau=a$ and $\br M_\tau\le b$, so $Z_\tau\ge e^{\theta a-\theta^2b/2}$.
+$Z^\tau$ is a positive supermartingale, so $\E Z_{\tau\wedge t}\le1$; on $\{\tau<\infty\}$, $Z_{\tau\wedge t}\to Z_\tau$. Fatou: $\E[Z_\tau\1_{\{\tau<\infty\}}]\le1$. Hence $e^{\theta a-\theta^2b/2}\P(A)\le1$, i.e.\ $\P(A)\le e^{-\theta a+\theta^2b/2}$. Optimize: $\theta=a/b$ gives $e^{-a^2/(2b)}$.
+
+(2) Apply (1) to $M=(\int_0^\cdot H\mathrm dB)^T$, for which $\br M_\infty=\int_0^TH_s^2\mathrm ds\le K^2T$ always, and to $-M$; add the two bounds.
+
+\noindent\emph{Remark.} Compare with Chebyshev-type bounds (TD~5.15, TD~6.11), which only give polynomial decay in $a$.

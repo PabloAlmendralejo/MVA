@@ -1,0 +1,142 @@
+\chapter{Measurability, filtrations and stopping times}
+Technical conditions needed to manipulate continuous-time processes. All variables live on $(\Omega,\F,\P)$.
+
+\section{Filtrations and usual conditions}
+\begin{definition}
+A \emph{filtration} is an increasing family $(\F_t)_{t\ge0}$ of sub-$\sigma$-fields of $\F$.
+\end{definition}
+
+\begin{definition}
+(a) $\F_{t+}=\bigcap_{s>t}\F_s$. (b) $(\F_t)$ is \emph{right-continuous} if $\F_t=\F_{t+}$ for all $t$.
+\end{definition}
+
+\begin{proposition}
+(a) $(\F_{t+})$ is a filtration. (b) It is right-continuous.
+\end{proposition}
+\begin{cproof}
+(a) If $t<t'$, then $\F_{t+}\subset\F_s$ for every $s>t'$ (as $s>t$), so $\F_{t+}\subset\F_{t'+}$. (b) $\bigcap_{u>t}\F_{u+}=\bigcap_{u>t}\bigcap_{s>u}\F_s=\bigcap_{s>t}\F_s=\F_{t+}$.
+\end{cproof}
+
+\begin{example}
+(1) $X_t=tZ$: $\F^X_0=\{\emptyset,\Omega\}$ but $\F^X_{0+}=\sigma(Z)$ (since $Z=X_s/s$ for every $s>0$).
+(2) For a BM and $a>0$, $\tau_a=\inf\{t:B_t=a\}$ is an $(\F^B_t)$-stopping time and $\sigma_a=\inf\{t:B_t>a\}$ is an $(\F^B_{t+})$-stopping time:
+$\{\sigma_a\le t\}=\bigcap_{\varepsilon\in\Q_+^*}\{\sup_{r\in[0,t+\varepsilon]\cap\Q}B_r>a\}\in\F^B_{t+}$.
+It is not an $(\F^B_t)$-stopping time in general, because deciding whether $B$ exceeds $a$ immediately after touching it at time $t$ needs information from $(t,t+\varepsilon)$. Since a.s.\ $\sigma_a=\tau_a$ (Exercise~\ref{ex:sigma-tau}), $\sigma_a$ is a stopping time for the \emph{completed} filtration. To make first hitting times stopping times in general we need complete, right-continuous filtrations.
+\end{example}
+
+\begin{definition}
+(a) $(\F_t)$ is \emph{complete} if $\F_0$ contains the null sets $\mathcal N$. (b) The completed filtration is $\F^c_t=\sigma(\F_t\cup\mathcal N)$.
+\end{definition}
+
+\begin{proposition}
+$(\F^c_t)$ is complete, and $(\F^c_{t+})_t$ is complete and right-continuous (the \emph{usual augmentation}). A filtration that is complete and right-continuous satisfies the \emph{usual conditions}.
+\end{proposition}
+\begin{cproof}
+$\mathcal N\subset\F^c_0\subset\F^c_t\subset\F^c_{t+}$, so both are complete; right-continuity of $(\F^c_{t+})$ is (b) of the previous proposition.
+\end{cproof}
+
+\begin{exercise}\label{ex:sigma-tau}
+Show $\sigma_a=\tau_a$ a.s.
+\end{exercise}
+\begin{cproof}[Solution (completed)]
+$\sigma_a\ge\tau_a$. On $\{\tau_a<\infty\}$, $\tilde B_s=B_{\tau_a+s}-a$ is a BM (strong Markov), and $\{\sigma_a>\tau_a\}=\{\exists\varepsilon>0:\ \tilde B_s\le0\ \forall s\le\varepsilon\}$. By Exercise~2.10 ($\limsup_{s\to0}\tilde B_s/\sqrt s=+\infty$) this event has probability $0$.
+\end{cproof}
+
+\begin{exercise}\label{ex:strict-st}
+$\tau$ is an $(\F_{t+})$-stopping time iff $\{\tau<t\}\in\F_t$ for all $t$.
+\end{exercise}
+\begin{cproof}[Solution (completed)]
+($\Rightarrow$) $\{\tau<t\}=\bigcup_n\{\tau\le t-\frac1n\}$ and $\{\tau\le t-\frac1n\}\in\F_{(t-1/n)+}\subset\F_t$. ($\Leftarrow$) $\{\tau\le s\}=\bigcap_{n\ge k}\{\tau<s+\frac1n\}\in\F_{s+1/k}$ for every $k$, so $\{\tau\le s\}\in\F_{s+}$.
+\end{cproof}
+
+\begin{exercise}
+$\tau$ is an $(\F_{t+})$-stopping time iff $\tau\wedge t$ is $\F_t$-measurable for every $t$.
+\end{exercise}
+\begin{cproof}[Solution (completed)]
+For $s<t$, $\{\tau\wedge t\le s\}=\{\tau\le s\}$, and for $s\ge t$ it is $\Omega$. So $\tau\wedge t$ is $\F_t$-measurable for all $t$ iff $\{\tau\le s\}\in\F_t$ for all $t>s$, i.e.\ iff $\{\tau\le s\}\in\bigcap_{t>s}\F_t=\F_{s+}$ for all $s$.
+\end{cproof}
+
+From now on, filtered spaces satisfy the usual conditions unless stated otherwise.
+
+\section{Measurability of processes}
+\begin{definition}
+$(X_t)$ valued in $(E,\mathcal E)$ is (a) \emph{measurable} if $(t,\omega)\mapsto X_t(\omega)$ is $\mathcal B(\R_+)\otimes\F$-measurable; (b) \emph{adapted} if $X_t$ is $\F_t$-measurable for all $t$; (c) \emph{progressively measurable} if for every $t$, $(s,\omega)\in[0,t]\times\Omega\mapsto X_s(\omega)$ is $\mathcal B([0,t])\otimes\F_t$-measurable.
+\end{definition}
+Progressive $\Rightarrow$ measurable and adapted.
+
+\begin{proposition}
+A right-continuous process is measurable.
+\end{proposition}
+\begin{proof}
+$X_t=\lim_nX^{(n)}_t$ with $X^{(n)}_t=X_{\lceil2^nt\rceil/2^n}$, each measurable (piecewise constant in $t$, countably many pieces).
+\end{proof}
+
+\begin{proposition}\label{prop:rc-progressive}
+A right-continuous adapted process is progressively measurable.
+\end{proposition}
+\begin{proof}
+Fix $t$. On $[0,t]$, $X_s=\lim_nX^{(n)}_s$ with $X^{(n)}_s=X_{(\lceil2^ns\rceil/2^n)\wedge t}$. For $A\in\mathcal E$,
+$\{(s,\omega):X^{(n)}_s\in A\}=\bigcup_k\big((\tfrac{k}{2^n}\wedge t,\tfrac{k+1}{2^n}\wedge t]\times\{X_{\frac{k+1}{2^n}\wedge t}\in A\}\big)\cup(\{0\}\times\{X_0\in A\})\in\mathcal B([0,t])\otimes\F_t$.
+A pointwise limit of measurable maps is measurable.
+\end{proof}
+
+\begin{definition}
+$A\in\mathcal B(\R_+)\otimes\F$ is \emph{progressive} if $\1_A$ is a progressively measurable process.
+\end{definition}
+
+\begin{proposition}
+(1) Progressive sets form a $\sigma$-field $\mathcal P$. (2) $(X_t)$ is progressively measurable iff $(t,\omega)\mapsto X_t(\omega)$ is $\mathcal P$-measurable.
+\end{proposition}
+\begin{cproof}
+(1) $A$ is progressive iff $A\cap([0,t]\times\Omega)\in\mathcal B([0,t])\otimes\F_t$ for all $t$; this is stable under complement (relative to $[0,t]\times\Omega$) and countable unions. (2) $X$ progressive $\iff$ for every $A\in\mathcal E$ and $t$, $\{(s,\omega)\in[0,t]\times\Omega:X_s\in A\}\in\mathcal B([0,t])\otimes\F_t$ $\iff$ $\{X\in A\}\in\mathcal P$ for all $A$.
+\end{cproof}
+
+\begin{remark}
+A deterministic measurable $X_t=\varphi(t)$ is progressive for any filtration; progressive measurability does not require any continuity.
+\end{remark}
+
+\section{Stopping times and measurability}
+\begin{definition}
+For a stopping time $\tau$: $\F_\tau=\{A\in\F_\infty:A\cap\{\tau\le t\}\in\F_t\ \forall t\}$ and $\F_{\tau+}=\{A\in\F_\infty:A\cap\{\tau<t\}\in\F_t\ \forall t\}$.
+\end{definition}
+\noindent\textbf{Facts} (direct verifications): $\F_\tau\subset\F_{\tau+}$; if $(\F_t)$ is right-continuous, $\F_\tau=\F_{\tau+}$; if $\tau\equiv t$, $\F_\tau=\F_t$, $\F_{\tau+}=\F_{t+}$; with $\tilde\F_t=\F_{t+}$, $\tilde\F_\tau=\F_{\tau+}$; $\tau$ is $\F_\tau$-measurable ($\{\tau\le s\}\cap\{\tau\le t\}=\{\tau\le s\wedge t\}\in\F_t$); for $A\in\F_\infty$, $\tau^A=\tau\1_A+\infty\1_{A^c}$ is a stopping time iff $A\in\F_\tau$ (since $\{\tau^A\le t\}=A\cap\{\tau\le t\}$).
+
+\begin{proposition}
+Let $\sigma,\tau$ be stopping times. (a) If $\sigma\le\tau$: $\F_\sigma\subset\F_\tau$ and $\F_{\sigma+}\subset\F_{\tau+}$. (b) $\sigma\wedge\tau$, $\sigma\vee\tau$ are stopping times, $\F_{\sigma\wedge\tau}=\F_\sigma\cap\F_\tau$, and $\{\sigma<\tau\},\{\sigma=\tau\},\{\sigma\le\tau\}\in\F_{\sigma\wedge\tau}$. (c) $\sigma+\tau$ is a stopping time.
+\end{proposition}
+\begin{cproof}
+(a) $A\cap\{\tau\le t\}=(A\cap\{\sigma\le t\})\cap\{\tau\le t\}$ (same with $<$).
+(b) $\{\sigma\wedge\tau\le t\}=\{\sigma\le t\}\cup\{\tau\le t\}$, $\{\sigma\vee\tau\le t\}=\{\sigma\le t\}\cap\{\tau\le t\}$. By (a), $\F_{\sigma\wedge\tau}\subset\F_\sigma\cap\F_\tau$; conversely $A\cap\{\sigma\wedge\tau\le t\}=(A\cap\{\sigma\le t\})\cup(A\cap\{\tau\le t\})$. Next,
+$\{\sigma<\tau\}\cap\{\tau\le t\}=\bigcup_{q\in\Q\cap[0,t)}\{\sigma\le q\}\cap\{q<\tau\le t\}\in\F_t$ and
+$\{\sigma<\tau\}\cap\{\sigma\le t\}=\big(\{\sigma<\tau\}\cap\{\tau\le t\}\big)\cup\big(\{\sigma\le t\}\cap\{\tau>t\}\big)\in\F_t$, so $\{\sigma<\tau\}\in\F_\sigma\cap\F_\tau$. Then $\{\sigma\le\tau\}=\{\tau<\sigma\}^c$ and $\{\sigma=\tau\}=\{\sigma\le\tau\}\setminus\{\sigma<\tau\}$.
+(c) $\{\sigma+\tau>t\}=\{\sigma>t\}\cup\{\tau>t\}\cup\{\sigma\ge t,\tau>0\}\cup\{\tau\ge t,\sigma>0\}\cup\bigcup_{q\in\Q\cap(0,t)}\{q<\sigma<t,\ \tau>t-q\}$ (if $0<\sigma<t$ and $\sigma+\tau>t$ pick rational $q\in(t-\tau,\sigma)$), and each event is in $\F_t$.
+\end{cproof}
+
+\begin{theorem}\label{thm:decreasing-st}
+If $(\tau_n)$ are stopping times decreasing to $\tau$, then $\tau$ is an $(\F_{t+})$-stopping time and $\F_{\tau+}=\bigcap_n\F_{\tau_n+}$. If $(\F_t)$ is right-continuous, $\F_\tau=\bigcap_n\F_{\tau_n}$.
+\end{theorem}
+\begin{proof}
+$\{\tau<t\}=\bigcup_n\{\tau_n<t\}\in\F_t$,\footnote{The handwritten notes write $\bigcap$; since $\tau_n\downarrow\tau$ it is a union.} so $\tau$ is an $(\F_{t+})$-stopping time (Exercise~\ref{ex:strict-st}). Since $\tau\le\tau_n$, $\F_{\tau+}\subset\bigcap\F_{\tau_n+}$. If $A\in\bigcap_n\F_{\tau_n+}$, $A\cap\{\tau<t\}=\bigcup_n(A\cap\{\tau_n<t\})\in\F_t$.
+\end{proof}
+
+\begin{theorem}\label{thm:Xtau}
+If $(X_t)$ is progressively measurable in $\R^d$ and $\tau$ a stopping time, $X_\tau\1_{\tau<\infty}$ is $\F_\tau$-measurable.
+\end{theorem}
+\begin{proof}
+For $A$ Borel, $\{X_\tau\1_{\tau<\infty}\in A\}\cap\{\tau\le t\}=\{X_{\tau\wedge t}\in A\}\cap\{\tau\le t\}$. The map $\omega\mapsto(\tau(\omega)\wedge t,\omega)$ is $\F_t/\mathcal B([0,t])\otimes\F_t$-measurable, and $(s,\omega)\mapsto X_s(\omega)$ on $[0,t]\times\Omega$ is $\mathcal B([0,t])\otimes\F_t$-measurable; by composition $X_{\tau\wedge t}$ is $\F_t$-measurable.
+\end{proof}
+
+\begin{theorem}[D\'ebut theorem]
+If $(X_t)$ is progressive and $(\F_t)$ satisfies the usual conditions, $\tau_A=\inf\{t:X_t\in A\}$ is a stopping time for every Borel $A$.
+\end{theorem}
+\begin{proof}
+Admitted (requires capacity theory). In practice use the next theorem.
+\end{proof}
+
+\begin{theorem}\label{thm:hitting}
+Let $(X_t)$ be adapted, $\R^d$-valued, $\tau_A=\inf\{t\ge0:X_t\in A\}$. (a) If $X$ is right-continuous and $A$ open, $\tau_A$ is an $(\F_{t+})$-stopping time. (b) If $X$ is continuous and $A$ closed, $\tau_A$ is an $(\F_t)$-stopping time.
+\end{theorem}
+\begin{cproof}
+(a) If $X_s\in A$ with $A$ open, by right-continuity $X_r\in A$ for rational $r$ slightly larger than $s$. So $\{\tau_A<t\}=\bigcup_{r\in\Q\cap[0,t)}\{X_r\in A\}\in\F_t$; conclude with Exercise~\ref{ex:strict-st}.
+(b) With $d(x,A)$ the distance to $A$ (continuous): by continuity of $X$ and closedness of $A$, $\{\tau_A\le t\}=\{\inf_{r\in(\Q\cap[0,t])\cup\{t\}}d(X_r,A)=0\}\in\F_t$ (if the infimum is $0$, a subsequence $r_n\to r\le t$ gives $d(X_r,A)=0$, i.e.\ $X_r\in A$).
+\end{cproof}

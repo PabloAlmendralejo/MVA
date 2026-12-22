@@ -1,0 +1,89 @@
+\documentclass[10pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{booktabs,longtable,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\usepackage{multicol}
+\titleformat{\chapter}[hang]{\normalfont\LARGE\bfseries}{\thechapter}{1em}{}
+\titlespacing*{\chapter}{0pt}{-10pt}{14pt}
+\setlist{itemsep=1pt,topsep=3pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{exercise}[theorem]{Exercise}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Completed proofs (not in the original handwritten notes) are marked in blue
+\newenvironment{cproof}[1][Proof (completed)]{\begin{proof}[\textcolor{blue!60!black}{#1}]}{\end{proof}}
+\newcommand{\stmt}[1]{\par\smallskip{\small\noindent\textbf{Statement.} #1\par}\smallskip\noindent\textbf{Solution.} }
+\newcommand{\added}[1]{\textcolor{blue!60!black}{#1}}
+
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathcal F}
+\newcommand{\G}{\mathcal G}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\newcommand{\br}[1]{\langle #1\rangle}
+
+\title{\textbf{Stochastic Calculus for Machine Learning}\\[4pt]\large MVA 2026--2027 --- Exam companion\\[2pt]\normalsize Course notes with completed proofs, solved TD sheets, solved exam and annexes}
+\date{}
+\author{}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\vspace{-1cm}
+\noindent\textbf{How to read this document.} Text in black follows the handwritten course notes (chapters~1--8). Everything that the notes leave as an exercise, admit, or only state is completed \added{in blue} (proofs titled ``Proof (completed)''). Numbering of results is the same as in the handwritten notes. Part~II contains all TD sheets (statement and solution), sorted by chapter; Part~III the 2025--2026 exam (statements, with full solutions of what is not immediate from Parts~I--II); Part~IV useful extra material. The \emph{Search index} on the next pages gives the page of each result by keyword.
+
+\input{00-search-index}
+\tableofcontents
+
+\part{Course notes (with completed proofs)}
+\input{01-brownian-motion}
+\input{02-markov-property-quadratic-variation}
+\input{03-filtrations-stopping-times}
+\input{04-martingales}
+\input{05-semimartingales}
+\input{06-stochastic-integral}
+\input{07-ito-formula-girsanov}
+\input{08-sde}
+
+\part{TD sheets, solved}
+\input{11-td1-td2-brownian-motion}
+\input{13-td3-reflection-markov}
+\input{14-td4-martingales}
+\input{15-td5-semimartingales}
+\input{16-td6-stochastic-integral}
+\input{17-td7-ito-girsanov}
+\input{19-td9-sde}
+
+\part{Exam 2025--2026}
+\input{20-exam-2025-2026}
+
+\part{Annex: useful material}
+\input{30-annex-useful-material}
+\input{31-annex-likely-exam-candidates}
+
+\end{document}

@@ -1,0 +1,292 @@
+\chapter{Continuous-time martingales and submartingales}
+We consider a filtered probability space $(\Omega,\F,(\F_t)_{t\ge0},\P)$.
+
+\section{Definitions}
+\begin{definition}
+A real process $(M_t)_{t\ge0}$ is an $(\F_t)$-\emph{martingale} (resp.\ \emph{submartingale}) if $M_t\in L^1$ for every $t$ and $\E[M_t\mid\F_s]=M_s$ (resp.\ $\ge M_s$) for all $s\le t$. (Supermartingale: $\le$.)
+\end{definition}
+
+\begin{remark}
+We only consider one-dimensional martingales, but most results have obvious multi-dimensional analogues. If $(\F_t)$ is not implicit, one also requires $(M_t)$ to be $(\F_t)$-adapted.
+\end{remark}
+
+\begin{example}[Brownian martingales]\label{ex:bm-mart}
+$(B_t)$ is a \emph{Brownian motion with filtration $(\F_t)$} if $B_0=0$, for every $s$ $(B_{t+s}-B_s)_{t\ge0}$ is a BM independent of $\F_s$, and $B$ is $(\F_t)$-adapted. A usual BM is a BM with its natural filtration $\F^B_t=\sigma(B_r:r\le t)$. Then the following are $(\F_t)$-martingales:
+(a) $(B_t)$; (b) $(B_t^2-t)$; (c) $(e^{uB_t-u^2t/2})$ for every $u\in\R$. Indeed:
+(a) $\E[B_t\mid\F_s]=\E[(B_t-B_s)+B_s\mid\F_s]=B_s$, since $B_t-B_s\indep\F_s$ and $B_s$ is $\F_s$-measurable;
+(b) $\E[B_t^2-t\mid\F_s]=\E[(B_t-B_s)^2\mid\F_s]+2\E[(B_t-B_s)B_s\mid\F_s]+B_s^2-t=(t-s)+B_s^2-t=B_s^2-s$;
+(c) $\E[e^{uB_t-u^2t/2}\mid\F_s]=e^{uB_s-u^2t/2}\E[e^{u(B_t-B_s)}]=e^{uB_s-u^2t/2}e^{u^2(t-s)/2}=e^{uB_s-u^2s/2}$.
+\end{example}
+
+\begin{proposition}\label{prop:mart-L1}
+If $(M_t)$ is an $(\F_t)$-martingale, then for every $t$, $\sup_{s\in[0,t]}\E|M_s|\le\E|M_t|<\infty$.
+\end{proposition}
+\begin{proof}
+By Jensen, $\E[|M_t|\mid\F_s]\ge|\E[M_t\mid\F_s]|=|M_s|$. So $(|M_s|)_{s\le t}$ is a submartingale and $\E|M_s|\le\E|M_t|$.
+\end{proof}
+
+\begin{exercise}
+Show that the same proposition holds for non-negative submartingales.
+\end{exercise}
+\begin{cproof}[Solution (completed)]
+If $M\ge0$ is a submartingale, $|M_s|=M_s$ and taking expectations in $\E[M_t\mid\F_s]\ge M_s$ gives $\E|M_s|=\E M_s\le\E M_t=\E|M_t|$. \added{More generally: if $\varphi$ is convex and $\varphi(M_t)\in L^1$, $\varphi(M)$ is a submartingale for a martingale $M$; if $M$ is a submartingale and $\varphi$ convex non-decreasing, $\varphi(M)$ is a submartingale (e.g.\ $M^+$). Same proof (conditional Jensen).}
+\end{cproof}
+
+\section{Martingales and continuity}
+In the sequel we extend results from discrete martingale theory to continuous time, relying on continuity assumptions.
+
+\begin{theorem}[Doob $L^p$ inequality]\label{thm:doob-lp-cont}
+Let $(M_t)$ be a \added{right-continuous} $(\F_t)$-martingale \added{(or non-negative submartingale)}. For every $t$ and $p>1$,
+\[\E\Big[\sup_{s\in[0,t]}|M_s|^p\Big]\le\Big(\frac p{p-1}\Big)^p\E|M_t|^p.\]
+\end{theorem}
+\begin{proof}
+For $n\in\N$, $M^{(n)}_q=M_{tq/2^n}$, $q=0,\dots,2^n$, is an $(\F_{tq/2^n})_q$-martingale. The discrete Doob inequality (Theorem~\ref{thm:doob-lp-discrete}) gives $\E[\sup_{q\le2^n}|M_{tq/2^n}|^p]\le(\frac p{p-1})^p\E|M_t|^p$. Since $(M_t)$ is right-continuous, a.s.\ $\sup_{q\le2^n}|M_{tq/2^n}|\uparrow\sup_{s\in[0,t]}|M_s|$ as $n\to\infty$; monotone convergence completes the proof.
+\end{proof}
+
+\begin{theorem}[Discrete Doob inequality]\label{thm:doob-lp-discrete}
+Let $(\tilde M_n)_{n\in\N}$ be a $(\G_n)$-martingale ($\G_n$-adapted, $\E[\tilde M_{n+1}\mid\G_n]=\tilde M_n$, $\E|\tilde M_n|<\infty$) \added{or a non-negative submartingale}. For every $n$ and $p>1$:
+$\E[\sup_{0\le q\le n}|\tilde M_q|^p]\le(\frac p{p-1})^p\E|\tilde M_n|^p$.
+\end{theorem}
+\begin{cproof}
+$X=|\tilde M|$ is a non-negative submartingale. Let $Y=\max_{q\le n}X_q$ and \emph{truncate}: $Y_N=Y\wedge N$. By the layer-cake formula $\E[Y_N^p]=\int_0^Np\lambda^{p-1}\P(Y\ge\lambda)\mathrm d\lambda$, the maximal inequality (Theorem~\ref{thm:doob-max-discrete}, strong form) and Tonelli:
+\[\E[Y_N^p]\le\int_0^Np\lambda^{p-2}\E[X_n\1_{Y\ge\lambda}]\mathrm d\lambda=\tfrac p{p-1}\E[X_nY_N^{p-1}]\le\tfrac p{p-1}\|X_n\|_p\|Y_N\|_p^{p-1}\]
+(H\"older with exponents $p$, $p/(p-1)$). $\E Y_N^p\le N^p<\infty$, so divide by $\|Y_N\|_p^{p-1}$ and let $N\to\infty$ (monotone convergence).
+\end{cproof}
+
+\begin{theorem}\label{thm:stopped-discrete}
+Let $(\tilde M_n)$ be a $(\G_n)$-submartingale and $T$ a $(\G_n)$-stopping time. Then $(\tilde M_{n\wedge T})_n$ is a $(\G_n)$-submartingale. In particular, for every $n$, $(\tilde M_{q\wedge T})_{0\le q\le n}$ is a discrete submartingale.
+\end{theorem}
+\begin{cproof}
+$\tilde M_{n\wedge T}=\tilde M_0+\sum_{k=1}^n\1_{T\ge k}(\tilde M_k-\tilde M_{k-1})$ and $\{T\ge k\}=\{T\le k-1\}^c\in\G_{k-1}$. So $\E[\tilde M_{(n+1)\wedge T}-\tilde M_{n\wedge T}\mid\G_n]=\1_{T\ge n+1}\E[\tilde M_{n+1}-\tilde M_n\mid\G_n]\ge0$. Integrability: $|\tilde M_{n\wedge T}|\le\sum_{k\le n}|\tilde M_k|$.
+\end{cproof}
+
+\begin{theorem}[Doob maximal inequality]\label{thm:doob-cont}
+Let $(M_t)$ be a right-continuous $(\F_t)$-submartingale. For every $\lambda>0$ and $T$,
+\[\lambda\,\P\Big(\sup_{t\in[0,T]}M_t>\lambda\Big)\le3\,\E|M_T|.\footnote{The notes state this weak form. The proof below gives the sharper and standard forms, which are the ones used in practice (Exam Ex.~3): $\lambda\P(\sup_{t\le T}M_t\ge\lambda)\le\E[M_T\1_{\{\sup_{t\le T}M_t\ge\lambda\}}]\le\E[M_T^+]$, and $\lambda\P(\sup_{t\le T}|M_t|\ge\lambda)\le2\E[M_T^+]-\E[M_0]\le3\sup_{t\le T}\E|M_t|$.}\]
+\added{Strong form: $\lambda\P(\sup_{t\le T}M_t\ge\lambda)\le\E[M_T\1_{\{\sup_{t\le T}M_t\ge\lambda\}}]\le\E[M_T^+]$.}
+\end{theorem}
+\begin{proof}
+The proof is the extension of the discrete case (next theorem): apply it on $D_n=\{kT2^{-n}\}_{k\le2^n}$. By right-continuity $\max_{D_n}M\uparrow\sup_{[0,T]}M$. \added{The events $\{\max_{D_n}M>\lambda'\}$ increase to $\{\sup_{[0,T]}M>\lambda'\}$; pass to the limit, then let $\lambda'\uparrow\lambda$ (dominated convergence by $|M_T|$).}
+\end{proof}
+
+\begin{theorem}[Discrete maximal inequality]\label{thm:doob-max-discrete}
+Let $(\tilde M_n)$ be a $(\G_n)$-submartingale. For every $\lambda>0$ and $N$, $\lambda\P(\sup_{q\le N}\tilde M_q>\lambda)\le3\E|\tilde M_N|$. \added{Strong form: $\lambda\P(\max_{q\le N}\tilde M_q\ge\lambda)\le\E[\tilde M_N\1_{\{\max_{q\le N}\tilde M_q\ge\lambda\}}]\le\E[\tilde M_N^+]$, and $\lambda\P(\max_{q\le N}|\tilde M_q|\ge\lambda)\le2\E\tilde M_N^+-\E\tilde M_0$.}
+\end{theorem}
+\begin{proof}
+\emph{(Notes: limit from the discrete case.)} Consider $M^{(n)}_q=M_{(q+1)/2^n\wedge t}$; the discrete case gives $\lambda\P(\sup_{q\le\lfloor2^nt\rfloor}|M_{q/2^n}|>\lambda)\le3\E|M_t|$; since $\sup_q|M_{q/2^n}|\to\sup_{s\le t}|M_s|$ for right-continuous $M$, dominated convergence completes the proof.
+
+\added{\emph{Proof of the discrete strong form.} Let $A_k=\{\tilde M_0<\lambda,\dots,\tilde M_{k-1}<\lambda,\tilde M_k\ge\lambda\}\in\G_k$. They are disjoint with union $\{\max_{k\le N}\tilde M_k\ge\lambda\}$. On $A_k$, $\lambda\le\tilde M_k\le\E[\tilde M_N\mid\G_k]$, so $\lambda\P(A_k)\le\E[\tilde M_k\1_{A_k}]\le\E[\tilde M_N\1_{A_k}]$; sum over $k$. Signed version: let $\sigma$ be the first $k$ with $\tilde M_k\le-\lambda$ ($\sigma=N$ if none). Bounded OST (Theorem~\ref{thm:ost-discrete}): $\E\tilde M_0\le\E\tilde M_\sigma\le-\lambda\P(\min_k\tilde M_k\le-\lambda)+\E[\tilde M_N^+]$; add the previous bound. Since $2\E\tilde M_N^+-\E\tilde M_0\le3\max_k\E|\tilde M_k|$, this gives the $3\E|\cdot|$ form (for a submartingale, $\E|\tilde M_k|\le2\E\tilde M_N^+-\E\tilde M_0$ too).}
+\end{proof}
+
+\begin{theorem}[Regularization]\label{thm:regularization}
+Let $(\F_t)$ be right-continuous \added{(and complete)}. If $(M_t)$ is an $(\F_t)$-submartingale and $t\mapsto\E[M_t]$ is right-continuous, then $M$ has a c\`adl\`ag modification which is again a submartingale.
+\end{theorem}
+\begin{cproof}[Proof (completed, sketch)]
+By the upcrossing inequality (Theorem~\ref{thm:upcrossing}) on finite subsets of $D=\Q_+$, a.s.\ for all rationals $a<b$ and $n$, $M|_{D\cap[0,n]}$ has finitely many upcrossings of $[a,b]$, and $\sup_{D\cap[0,n]}|M|<\infty$ (maximal inequality). Hence the limits $M_{t+}=\lim_{s\downarrow t,s\in D}M_s$ and $M_{t-}$ exist; set $\tilde M_t=M_{t+}$ (and $0$ on the null set). $\tilde M$ is c\`adl\`ag and adapted (usual conditions). For $s_n\downarrow t$, $(M_{s_n})$ is a backward submartingale with $\E M_{s_n}\ge\E M_t$, hence UI, and $M_{s_n}\to\tilde M_t$ in $L^1$. Letting $n\to\infty$ in $\E[M_{s_n}\mid\F_t]\ge M_t$ gives $\tilde M_t\ge M_t$ ($\tilde M_t$ is $\F_{t+}=\F_t$-measurable), and $\E\tilde M_t=\lim\E M_{s_n}=\E M_t$ by right-continuity of $t\mapsto\E M_t$; a non-negative variable with zero mean vanishes, so $\tilde M_t=M_t$ a.s. Passing to the limit in $L^1$ in the submartingale inequality shows $\tilde M$ is a submartingale.
+\end{cproof}
+
+\section{Convergence of martingales and optional stopping}
+\begin{theorem}[Upcrossing inequality]\label{thm:upcrossing}
+Let $a<b$ and $(\tilde M_q)_{q\in\N}$ a discrete submartingale. Let $N_{a,b}$ be the number of upcrossings of $[a,b]$ (passages from $\le a$ to $\ge b$). Then
+$\E[N_{a,b}]\le\sup_q\frac{\E[(\tilde M_q-a)^+]}{b-a}$. \added{More precisely, up to time $N$: $(b-a)\E[N_{a,b}(N)]\le\E[(\tilde M_N-a)^+]-\E[(\tilde M_0-a)^+]$.}
+\end{theorem}
+\begin{cproof}
+$Y=(\tilde M-a)^+$ is a submartingale, and upcrossings of $[a,b]$ by $\tilde M$ are upcrossings of $[0,b-a]$ by $Y$. Let $H_k\in\{0,1\}$ be $1$ iff at time $k-1$ we are ``inside an upcrossing'' (after a visit to $0$, before reaching $b-a$); $H_k$ is $\G_{k-1}$-measurable. Each completed upcrossing contributes at least $b-a$ to $(H\cdot Y)_N=\sum_kH_k(Y_k-Y_{k-1})$, and an incomplete last one contributes $\ge0$, so $(b-a)N_{a,b}(N)\le(H\cdot Y)_N$. Since $1-H_k\ge0$ is predictable, $\E[((1-H)\cdot Y)_N]\ge0$, hence $\E[(H\cdot Y)_N]\le\E[Y_N-Y_0]$. Let $N\to\infty$ (monotone convergence) for the first form.
+\end{cproof}
+
+\begin{theorem}\label{thm:ui-l1}
+Let $I=\R_+$ or $\N$ and $(X_i)_{i\in I}$ real random variables with $X_i\to X$ in probability and $(X_i)$ \emph{uniformly integrable}: $\lim_{A\to\infty}\sup_i\E[\1_{\{|X_i|\ge A\}}|X_i|]=0$. Then $X_i\to X$ in $L^1$.
+\end{theorem}
+\begin{proof}
+See Exercise~\ref{ex:ui-l1-again} (solution of the notes) or the following. \added{UI implies $L^1$-bounded, so by Fatou along an a.s.\ subsequence $X\in L^1$. With $\varphi_M(x)=(x\wedge M)\vee(-M)$: $\E|X_i-X|\le\E[|X_i|\1_{|X_i|\ge M}]+\E|\varphi_M(X_i)-\varphi_M(X)|+\E[|X|\1_{|X|\ge M}]$. The first and last are $\le\varepsilon$ for $M$ large (uniformly in $i$); the middle is $\le\delta+2M\P(|X_i-X|>\delta)\to\delta$.}
+\end{proof}
+
+\begin{remark}
+This condition is automatically satisfied when $(M_t)$ is a martingale with uniform $L^p$ bounds for some $p>1$: \added{$\E[|X|\1_{|X|\ge A}]\le A^{1-p}\E|X|^p$.}
+\end{remark}
+
+\begin{theorem}[A.s.\ convergence]\label{thm:as-conv}
+Let $(M_t)$ be a right-continuous $(\F_t)$-submartingale with $\sup_{t\ge0}\E[M_t^+]<\infty$. Then there is $M_\infty\in L^1$ with $M_t\to M_\infty$ a.s.\ as $t\to\infty$.
+\end{theorem}
+\begin{proof}
+Consider the dyadic grid submartingales $M^{(n)}_q=M_{q/2^n}$, $\G^{(n)}_q=\F_{q/2^n}$. Fix $a<b$ and let $N^{(n)}_{a,b}$ be the number of upcrossings of $[a,b]$ by $(M^{(n)}_q)_q$. Then
+$\E[N^{(n)}_{a,b}]\le\sup_q\frac{\E[(M^{(n)}_q-a)^+]}{b-a}\le\sup_t\frac{\E[(M_t-a)^+]}{b-a}<\infty$, uniformly in $n$.
+Let $D$ be the set of dyadic rationals. By monotone convergence in $n$, $M|_D$ has a.s.\ finitely many upcrossings of $[a,b]$; taking all rational $a<b$ (countable), and since $D$ is dense and $M$ right-continuous, $M$ has a.s.\ finitely many upcrossings of every $[a,b]$. Hence $\lim_{t\to\infty}M_t=M_\infty$ exists a.s.\ in $\R\cup\{\pm\infty\}$. By Fatou, $\E[M_\infty^+]\le\liminf_t\E[M_t^+]<\infty$. Also, since $M$ is a submartingale, $t\mapsto\E M_t$ is non-decreasing and $\E[M_t^-]=\E[M_t^+]-\E[M_t]\le\E[M_t^+]-\E[M_0]$ is bounded, so by Fatou $\E[M_\infty^-]<\infty$. Therefore $M_\infty\in L^1$.
+\end{proof}
+
+\begin{corollary}
+Let $(M_t)$ be a right-continuous \added{non-negative} supermartingale. Then $M_t\to M_\infty$ a.s.\ and $\E[M_\infty]\le\E[M_0]$.
+\end{corollary}
+\begin{proof}
+Apply the previous result to $(-M_t)$ \added{($\sup_t\E[(-M_t)^+]=0$); then $\E M_\infty\le\liminf\E M_t\le\E M_0$ by Fatou}.
+\end{proof}
+
+\begin{definition}
+A (sub)martingale $(M_t)$ is \emph{closed} if there is $M_\infty\in L^1$ with $M_t=\E[M_\infty\mid\F_t]$ (resp.\ $\le$) for all $t$.
+\end{definition}
+
+\begin{corollary}
+Suppose $(M_t)$ is a \added{right-continuous} (sub)martingale with $\sup_t\E|M_t|^p<\infty$ for some $p>1$ \added{(martingale or non-negative submartingale for the $L^p$ part)}. Then $M_t$ converges a.s.\ and in $L^p$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:as-conv} there is $M_\infty\in L^1$ with $M_t\to M_\infty$ a.s. Fatou gives $M_\infty\in L^p$. Doob's inequality gives $\sup_t|M_t|\in L^p$, so $|M_t-M_\infty|^p\le2^p\sup|M|^p$ and dominated convergence completes the proof.
+\end{proof}
+
+\begin{definition}[Uniform integrability]
+$\{X_i:i\in I\}$ is \emph{uniformly integrable} (UI) if $\lim_{A\to\infty}\sup_{i\in I}\E[\1_{\{|X_i|\ge A\}}|X_i|]=0$. \added{Intuition: no variable carries a non-negligible part of its expectation on rare, very large values, uniformly in $i$.}
+\end{definition}
+
+\begin{theorem}\label{thm:ui-l1-b}
+If $\{X_i:i\in\N\}$ is UI and $X_i\to X$ in probability, then $X_i\to X$ in $L^1$.
+\end{theorem}
+\begin{proof}
+Exercise: this is Theorem~\ref{thm:ui-l1}; solution in Exercise~\ref{ex:ui-l1-again}.
+\end{proof}
+
+\begin{exercise}\label{ex:ui-equicont}
+Let $(X_i)_{i\in I}$ be UI. Show that it is \emph{equi-continuous}: for every $\varepsilon>0$ there is $\delta>0$ such that $\P(A)\le\delta\Rightarrow\sup_i\E[\1_A|X_i|]\le\varepsilon$. \added{(Conversely, an $L^1$-bounded equi-continuous family is UI.)}
+\end{exercise}
+\begin{proof}[Solution (notes)]
+Fix $\varepsilon>0$. By UI there is $M$ with $\sup_i\E[\1_{\{|X_i|\ge M\}}|X_i|]\le\varepsilon/2$. If $\P(A)\le\delta$, $\E[\1_A|X_i|]\le\varepsilon/2+\E[\1_A\1_{\{|X_i|<M\}}|X_i|]\le\varepsilon/2+M\delta$. Choose $\delta=\varepsilon/(2M)$. \added{($A=\Omega$ shows UI families are $L^1$-bounded. Converse: $\P(|X_i|\ge M)\le\sup_j\E|X_j|/M\le\delta$ for $M$ large.)}
+\end{proof}
+
+\begin{exercise}\label{ex:ui-condexp}
+Let $(X_i)_{i\in I}$ be UI and $(\G_j)_{j\in J}$ sub-$\sigma$-fields of $\F$. Show that $\{\E[X_i\mid\G_j]:i\in I,j\in J\}$ is UI.
+\end{exercise}
+\begin{proof}[Solution (notes, completed)]
+By the previous exercise there is $\delta>0$ with $\P(A)\le\delta\Rightarrow\sup_i\E[\1_A|X_i|]\le\varepsilon$. Set $Y_{i,j}=\E[X_i\mid\G_j]$. By Jensen, $|Y_{i,j}|\le\E[|X_i|\mid\G_j]$, hence $\E[\1_{\{|Y_{i,j}|\ge R\}}|Y_{i,j}|]\le\E[\1_{\{|Y_{i,j}|\ge R\}}\E[|X_i|\mid\G_j]]=\E[\1_{\{|Y_{i,j}|\ge R\}}|X_i|]$ \added{(as $\{|Y_{i,j}|\ge R\}\in\G_j$)}. By Markov, $\P(|Y_{i,j}|\ge R)\le R^{-1}\E|Y_{i,j}|\le R^{-1}\sup_i\E|X_i|$. Choose $R=\delta^{-1}\sup_i\E|X_i|$ (UI families are $L^1$-bounded): then $\E[\1_{\{|Y_{i,j}|\ge R\}}|Y_{i,j}|]\le\varepsilon$ for all $i,j$.
+\end{proof}
+
+\begin{definition}
+$(M_t)$ is a \emph{closed $(\F_t)$-martingale} if there is $M_\infty\in L^1$ with $M_t=\E[M_\infty\mid\F_t]$ for every $t$.
+\end{definition}
+
+\begin{theorem}\label{thm:ui-closed}
+Suppose $(M_t)$ is a \added{right-continuous} $(\F_t)$-(sub)martingale which is UI. Then (a) $M_t\to M_\infty$ a.s.\ and in $L^1$; (b) $(M_t)$ is closed.
+\end{theorem}
+\begin{proof}
+(a) Since $(M_t)$ is UI, $\{M_t\}$ is bounded in $L^1$; by Theorem~\ref{thm:as-conv} it converges a.s., and by Theorem~\ref{thm:ui-l1} also in $L^1$.
+(b) For $t\le T$, $M_t=\E[M_T\mid\F_t]$ (resp.\ $\le$), so for $A\in\F_t$, $\E[\1_AM_t]=\E[\1_AM_T]$. Since $(\1_AM_T)_{T\ge t}$ converges to $\1_AM_\infty$ and is UI, it converges in $L^1$: $\E[\1_AM_t]=\E[\1_AM_\infty]$. Thus $M_t=\E[M_\infty\mid\F_t]$.
+\end{proof}
+
+\begin{theorem}\label{thm:closed-ui}
+If $(M_t)$ is closed, it is UI.
+\end{theorem}
+\begin{proof}
+Immediate from Exercise~\ref{ex:ui-condexp} with the single variable $M_\infty$ and the family $(\F_t)$.
+\end{proof}
+
+\begin{theorem}[Backward convergence]\label{thm:backward}
+Let $(\F_{-n})_{n\ge0}$ be a filtration indexed by $\Z_-$: $\F_{-(n+1)}\subset\F_{-n}$. Let $(M_{-n})_{n\ge0}$ be a backward submartingale: $\E[M_{-n}\mid\F_{-(n+1)}]\ge M_{-(n+1)}$, with $\sup_n\E|M_{-n}|<\infty$. Then $M_{-n}$ converges a.s.\ and in $L^1$ as $n\to\infty$, to $M_{-\infty}$; in the martingale case $M_{-\infty}=\E[M_0\mid\F_{-\infty}]$, $\F_{-\infty}=\bigcap_n\F_{-n}$.\footnote{The notes write the submartingale inequality as $\E[M_{-(n+1)}\mid\F_{-n}]\ge M_{-n}$, which does not make sense since $M_{-(n+1)}$ is already $\F_{-n}$-measurable; the correct direction is the one above.}
+\end{theorem}
+\begin{cproof}
+Hint of the notes: consider $(\F_{-(N-k)})_{k\le N}$, $(M_{-(N-k)})_{k\le N}$, a forward (sub)martingale ending at $M_0$, and apply the forward results. The upcrossing inequality gives $\E[U]\le\E[(M_0-a)^+]/(b-a)$, independent of $N$; letting $N\to\infty$, $(M_{-n})$ has a.s.\ finitely many upcrossings of each rational interval, so it converges a.s.; the limit is finite by Fatou. Martingale case: $\{\E[M_0\mid\F_{-n}]\}$ is UI (Exercise~\ref{ex:ui-condexp}), so convergence holds in $L^1$; the limit is $\F_{-m}$-measurable for all $m$, hence $\F_{-\infty}$-measurable, and for $A\in\F_{-\infty}$, $\E[M_0\1_A]=\E[M_{-n}\1_A]\to\E[M_{-\infty}\1_A]$. Submartingale case: $n\mapsto\E M_{-n}$ is non-increasing and bounded below, so it converges; fix $\varepsilon>0$ and $k$ with $\E M_{-k}-\E M_{-n}\le\varepsilon$ for $n\ge k$. For $n\ge k$, $\E[M_{-k}\mid\F_{-n}]\ge M_{-n}$, and the events $\{M_{-n}\ge R\},\{M_{-n}>-R\}$ are $\F_{-n}$-measurable, so
+$\E[|M_{-n}|\1_{\{|M_{-n}|\ge R\}}]=\E[M_{-n}\1_{\{M_{-n}\ge R\}}]+\E[M_{-n}\1_{\{M_{-n}>-R\}}]-\E M_{-n}\le\E[M_{-k}\1_{\{M_{-n}\ge R\}}]+\E[M_{-k}\1_{\{M_{-n}>-R\}}]-\E M_{-n}\le\E[|M_{-k}|\1_{\{|M_{-n}|\ge R\}}]+\varepsilon$.
+As $\P(|M_{-n}|\ge R)\le\sup_m\E|M_{-m}|/R$, equi-continuity of the single variable $M_{-k}$ makes this $\le2\varepsilon$ for $R$ large: the family is UI, hence $L^1$ convergence.
+
+\emph{Deduce} (as in the notes) that the number of upcrossings of $[a,b]$ is finite for every $a<b$.
+\end{cproof}
+
+We now extend optional stopping to continuous time. First the discrete statements.
+
+\begin{theorem}[OST, discrete, UI case]\label{thm:ost-discrete-ui}
+Let $(\tilde M_n)$ be a discrete (sub)martingale which is UI. Then for any stopping times $\sigma\le\tau$, $\E[\tilde M_\tau\mid\G_\sigma]\ge\tilde M_\sigma$ a.s., with equality in the martingale case.
+\end{theorem}
+\begin{cproof}[Proof (completed, martingale case)]
+$\tilde M$ is closed by $\tilde M_\infty$ (Theorem~\ref{thm:disc-equiv}). For $A\in\G_\tau$: $\E[\tilde M_\infty\1_A]=\sum_{n\le\infty}\E[\tilde M_\infty\1_{A\cap\{\tau=n\}}]=\sum_n\E[\tilde M_n\1_{A\cap\{\tau=n\}}]=\E[\tilde M_\tau\1_A]$, since $A\cap\{\tau=n\}\in\G_n$ (sum justified by $|\tilde M_n|\le\E[|\tilde M_\infty|\mid\G_n]$). So $\tilde M_\tau=\E[\tilde M_\infty\mid\G_\tau]$; tower property with $\G_\sigma\subset\G_\tau$ (Proposition~\ref{prop:Fsigma-Ftau}).
+\end{cproof}
+
+\begin{theorem}[OST, discrete, bounded case]\label{thm:ost-discrete}
+Let $(\tilde M_n)$ be a discrete (sub)martingale and $\sigma\le\tau$ two bounded stopping times. Then $\E[\tilde M_\tau\mid\G_\sigma]\ge\tilde M_\sigma$ a.s., with equality in the martingale case.
+\end{theorem}
+\begin{cproof}
+Let $\tau\le N$. $\tilde M_\sigma$ is $\G_\sigma$-measurable and integrable ($|\tilde M_\sigma|\le\sum_{k\le N}|\tilde M_k|$). For $A\in\G_\sigma$:
+$\1_A(\tilde M_\tau-\tilde M_\sigma)=\sum_{k=1}^N\1_A\1_{\{\sigma<k\le\tau\}}(\tilde M_k-\tilde M_{k-1})$ and $\1_A\1_{\{\sigma\le k-1\}}\1_{\{\tau\le k-1\}^c}$ is $\G_{k-1}$-measurable and non-negative, so each term has non-negative expectation (zero for martingales).
+\end{cproof}
+
+\begin{theorem}[OST, continuous, UI case]\label{thm:ost-ui}
+Let $(M_t)$ be a c\`adl\`ag $(\F_t)$-(sub)martingale which is UI. Then for any stopping times $\sigma\le\tau$, $\E[M_\tau\mid\F_\sigma]\ge M_\sigma$ a.s., with equality in the martingale case \added{(and then $M_\tau=\E[M_\infty\mid\F_\tau]$)}.
+\end{theorem}
+\begin{proof}
+\emph{Step 1.} $M_\sigma\in L^1$ and, for $\sigma_n=\lceil2^n\sigma\rceil/2^n$, $M_{\sigma_n}\to M_\sigma$ a.s.\ and in $L^1$. Consider the discrete martingales $M^{(n)}_q=M_{q/2^n}$, $q\in\N$; since $M$ is UI, so is each $(M^{(n)}_q)_q$. Moreover $\sigma_n$ is a stopping time for $\F^{(n)}_q=\F_{q/2^n}$ since $\{\sigma_n\le q2^{-n}\}=\{\sigma\le q2^{-n}\}\in\F^{(n)}_q$. As $\sigma_{n+1}\le\sigma_n$, the discrete OST gives $\E[M_{\sigma_n}\mid\F_{\sigma_{n+1}}]\ge M_{\sigma_{n+1}}$ (equality for martingales). Setting $N_{-n}=M_{\sigma_n}$, $\G_{-n}=\F_{\sigma_n}$, $(N_{-n})$ is a backward (sub)martingale \added{with $\E N_{-n}\ge\E M_0$}, hence converges a.s.\ and in $L^1$ (Theorem~\ref{thm:backward}); since $M$ is c\`adl\`ag and $\sigma_n\downarrow\sigma$, the limit is $M_\sigma$.
+
+\emph{Step 2.} With $\sigma_n$, $\tau_n=\lceil2^n\tau\rceil/2^n$ ($\sigma_n\le\tau_n$), the discrete OST gives $\E[M_{\tau_n}\mid\F_{\sigma_n}]\ge M_{\sigma_n}$. For $A\in\F_\sigma\subset\F_{\sigma_n}$, $\E[\1_AM_{\tau_n}]\ge\E[\1_AM_{\sigma_n}]$. Passing to the limit in $L^1$ (step 1) completes the proof.
+\end{proof}
+
+\begin{theorem}[OST, continuous, bounded case]\label{thm:ost}
+Let $(M_t)$ be a c\`adl\`ag $(\F_t)$-(sub)martingale and $\sigma\le\tau$ two \emph{bounded} stopping times. Then $\E[M_\tau\mid\F_\sigma]\ge M_\sigma$ a.s., with equality in the martingale case.
+\end{theorem}
+\begin{cproof}
+Let $\tau\le K$. The same proof as Theorem~\ref{thm:ost-ui} works: on the grid $2^{-n}\N\cap[0,K']$ ($K'=\lceil K\rceil+1$) the dyadic approximations $\sigma_n\le\tau_n\le K'$ are bounded, so the \emph{bounded} discrete OST (Theorem~\ref{thm:ost-discrete}) applies. The UI used in step 1 now comes from the backward (sub)martingale $(M_{\sigma_n})_n$: it has $\E M_{\sigma_n}\ge\E M_0$, hence is UI and converges in $L^1$ by Theorem~\ref{thm:backward}. (Alternatively: $(M_{t\wedge K'})_t$ is UI, being closed by $M_{K'}$ — dominated by $\E[|M_{K'}|\mid\F_t]$ in the martingale case — so Theorem~\ref{thm:ost-ui} applies directly.)
+\end{cproof}
+
+\begin{corollary}
+Let $(M_t)$ be a c\`adl\`ag (sub)martingale and $\tau,\sigma$ two bounded stopping times (no order assumed). Then $\E[M_\tau\mid\F_\sigma]\ge M_{\tau\wedge\sigma}$, with equality in the martingale case.
+\end{corollary}
+\begin{proof}
+$\E[M_\tau\mid\F_\sigma]=\1_{\{\tau<\sigma\}}\E[M_\tau\mid\F_\sigma]+\1_{\{\sigma\le\tau\}}\E[M_\tau\mid\F_\sigma]\ge\1_{\{\tau<\sigma\}}M_{\tau\wedge\sigma}+\1_{\{\sigma\le\tau\}}M_\sigma=M_{\tau\wedge\sigma}$.
+\added{Details: $\{\tau<\sigma\},\{\sigma\le\tau\}\in\F_{\sigma\wedge\tau}\subset\F_\sigma$. On $\{\sigma\le\tau\}$: $\1_{\{\sigma\le\tau\}}\E[M_\tau\mid\F_\sigma]=\1_{\{\sigma\le\tau\}}\E[M_{\tau\vee\sigma}\mid\F_\sigma]\ge\1_{\{\sigma\le\tau\}}M_\sigma$ by the theorem with $\sigma\le\tau\vee\sigma$. On $\{\tau<\sigma\}$, $M_\tau=M_{\tau\wedge\sigma}$ is $\F_{\tau\wedge\sigma}\subset\F_\sigma$-measurable.}
+\end{proof}
+
+\begin{corollary}\label{cor:stopped-mart}
+Stopped c\`adl\`ag (sub)martingales are c\`adl\`ag (sub)martingales: if $\tau$ is a stopping time, $(M_{t\wedge\tau})_t$ is an $(\F_t)$-(sub)martingale.
+\end{corollary}
+\begin{proof}
+Apply the previous corollary with $\tau\wedge t$ and $\sigma=s$, $s\le t$: $\E[M_{\tau\wedge t}\mid\F_s]\ge M_{\tau\wedge t\wedge s}=M_{\tau\wedge s}$. \added{Integrability: $M_{\tau\wedge t}\in L^1$ by Theorem~\ref{thm:ost}.}
+\end{proof}
+
+\begin{example}[Laplace transform of $\tau_a$]\label{ex:laplace-tau}
+Let $\tau_a=\inf\{t\ge0:B_t=a\}$, $a>0$. The exponential martingale $M_t=\exp(\theta B_{t\wedge\tau_a}-\frac{\theta^2}2(t\wedge\tau_a))$ ($\theta>0$) is a martingale (Corollary~\ref{cor:stopped-mart}) bounded by $e^{\theta a}$, hence converges a.s.\ and in $L^p$ to $M_\infty=\exp(\theta a-\frac{\theta^2}2\tau_a)$ \added{(on $\{\tau_a=\infty\}$ the limit is $0$, as $B_t\le a$ and $\theta^2t/2\to\infty$)}. Since $\E M_\infty=\E M_0=1$, $\E[e^{-\theta^2\tau_a/2}]=e^{-\theta a}$ for all $\theta>0$ \added{(and letting $\theta\downarrow0$: $\tau_a<\infty$ a.s.)}. By symmetry $\E[e^{-\theta^2\tau_a/2}]=e^{-|\theta|a}$ for $\theta\in\R$, i.e.\ $\E[e^{-\lambda\tau_a}]=e^{-a\sqrt{2\lambda}}$.
+\end{example}
+
+\begin{example}[Cauchy law]
+Let $(X_t,Y_t)$ be a 2D BM from $(0,0)$ and $T=\inf\{t\ge0:Y_t=1\}$. Then $\E[e^{i\theta X_T}]=e^{-|\theta|}$. Indeed $T$ is independent of $(X_t)$, so $X_T\overset d=T^{1/2}G$ with $G\sim\mathrm N(0,1)$, $G\indep T$, and $\E[e^{i\theta X_T}]=\E[e^{-\theta^2T/2}]=e^{-|\theta|}$ (previous example). Therefore $X_T$ has the Cauchy density $\frac1{\pi(1+x^2)}$.
+\end{example}
+
+\begin{theorem}[OST, closed case]\label{thm:ost-closed}
+Let $(M_t)$ be a closed right-continuous $(\F_t)$-martingale. Then for all stopping times $\sigma\le\tau$, $\E[M_\tau\mid\F_\sigma]=M_\sigma$ a.s.
+\end{theorem}
+\begin{proof}
+We use the proposition below and the fact that for any stopping time $s$, $\E[M_\infty\mid\F_s]=M_s$ (proved below, after Theorem~\ref{thm:disc-equiv}). Then $\E[M_\tau\mid\F_\sigma]=\E[\E[M_\infty\mid\F_\tau]\mid\F_\sigma]=\E[M_\infty\mid\F_\sigma]=M_\sigma$.
+\end{proof}
+
+\begin{proposition}\label{prop:Fsigma-Ftau}
+If $\sigma\le\tau$ a.s.\ are stopping times, then $\F_\sigma\subset\F_\tau$.
+\end{proposition}
+\begin{cproof}
+Let $A\in\F_\sigma$. Then $A\cap\{\tau\le t\}=(A\cap\{\sigma\le t\})\cap\{\tau\le t\}\in\F_t$ (since $\{\tau\le t\}\subset\{\sigma\le t\}$, up to a null set handled by completeness).
+\end{cproof}
+
+\begin{theorem}
+Let $(\tilde M_n)$ be a closed discrete martingale. Then for all stopping times $\sigma\le\tau$, $\E[\tilde M_\tau\mid\G_\sigma]=\tilde M_\sigma$.
+\end{theorem}
+\begin{proof}
+This is Theorem~\ref{thm:ost-discrete-ui} (closed $\iff$ UI, next theorem).
+\end{proof}
+
+\begin{theorem}[Equivalences, discrete martingales]\label{thm:disc-equiv}
+For a discrete martingale $(\tilde M_n)$, the following are equivalent: (a) $(\tilde M_n)$ is UI; (b) $\tilde M_n\to\tilde M_\infty$ in $L^1$; (c) $(\tilde M_n)$ is closed, more precisely $\tilde M_n=\E[\tilde M_\infty\mid\G_n]$.
+\end{theorem}
+\begin{proof}
+\added{(a)$\Rightarrow$(b): $L^1$-bounded $\Rightarrow$ a.s.\ convergence, plus UI. (b)$\Rightarrow$(c): $\tilde M_n=\E[\tilde M_m\mid\G_n]\to\E[\tilde M_\infty\mid\G_n]$ in $L^1$ as $m\to\infty$. (c)$\Rightarrow$(a): Exercise~\ref{ex:ui-condexp}.}
+
+\emph{Proof in the notes of $\E[M_\infty\mid\F_\sigma]=M_\sigma$ (continuous closed case, used in Theorem~\ref{thm:ost-closed}).} Discretize: $\sigma_n=\lceil2^n\sigma\rceil/2^n$ and $M^{(n)}_q=M_{q/2^n}$. Then $(M^{(n)}_q)_q$ is a closed martingale for the dyadic filtration and $\sigma_n$ a stopping time for it; by the discrete OST, $\E[M_\infty\mid\F_{\sigma_n}]=M_{\sigma_n}$. Since $\F_{\sigma_n}\supset\F_\sigma$ and $\sigma_n\downarrow\sigma$, $M_{\sigma_n}\to M_\sigma$ a.s.\ by right-continuity. The family $(M_{\sigma_n})_n$ is UI because $\E[\1_{\{|M_{\sigma_n}|\ge A\}}|M_{\sigma_n}|]\le\E[\1_{\{|M_{\sigma_n}|\ge A\}}|M_\infty|]$ \added{and $\P(|M_{\sigma_n}|\ge A)\le\E|M_\infty|/A$}. Hence $M_{\sigma_n}\to M_\sigma$ in $L^1$; conditioning on $\F_\sigma\subset\F_{\sigma_n}$: $\E[M_\infty\mid\F_\sigma]=\E[M_{\sigma_n}\mid\F_\sigma]\to\E[M_\sigma\mid\F_\sigma]=M_\sigma$.
+\end{proof}
+
+\paragraph{Exercises at the end of the chapter (solutions of the notes).}
+\begin{exercise}\label{ex:ui-l1-again}
+Let $\{X_i:i\in\N\}$ be UI with $X_i\to X$ in probability. Then $X_i\to X$ in $L^1$.
+\end{exercise}
+\begin{proof}
+There is a subsequence converging to $X$ a.s.; Fatou gives $X\in L^1$. Let $\varepsilon>0$. There are $N$ and $M\ge1$ such that for $i\ge N$, $\E[\1_{\{|X_i|\ge M\}}|X_i|]\le\varepsilon/6$ and $\E[\1_{\{|X|\ge M\}}|X|]\le\varepsilon/6$. Then
+$\E|X_i-X|\le\E[|X_i-X|\1_{\{|X_i|\ge M\}\cup\{|X|\ge M\}}]+\E[|X_i-X|\1_{\{|X_i|\vee|X|<M\}}]\le\frac{2\varepsilon}3+\frac\varepsilon3+2M\P(|X_i-X|\ge\varepsilon/3)$
+\added{(on the first event bound $|X_i-X|\le|X_i|+|X|$ and use UI plus equi-continuity for the cross terms)}, so $\limsup_i\E|X_i-X|\le\varepsilon$ for every $\varepsilon$.
+\end{proof}
+
+\begin{exercise}
+(= Exercise~\ref{ex:ui-equicont}.) A UI family is equi-continuous. \emph{Solution:} as there.
+\end{exercise}
+
+\begin{exercise}
+(= Exercise~\ref{ex:ui-condexp}.) $\{\E[X_i\mid\G_j]\}$ is UI. \emph{Solution:} as there (the notes repeat the same argument with $M=\sup_i\E|X_i|$ and $R=\delta^{-1}M$).
+\end{exercise}

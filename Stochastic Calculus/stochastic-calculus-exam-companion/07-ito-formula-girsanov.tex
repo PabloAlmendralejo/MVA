@@ -1,0 +1,169 @@
+\chapter{It\^o formula and consequences}
+Throughout, $(\Omega,\F,(\F_t),\P)$ satisfies the usual conditions.
+
+\section{It\^o formula}
+\begin{theorem}[It\^o]\label{thm:ito}
+(1) (One-dimensional case.) Let $X$ be a real continuous semimartingale and $f\in C^2(\R)$. Then $f(X)$ is a semimartingale and, a.s.\ for every $t$,
+\[f(X_t)=f(X_0)+\int_0^tf'(X_s)\,\mathrm dX_s+\frac12\int_0^tf''(X_s)\,\mathrm d\br X_s.\]
+(2) (Multidimensional case.) Let $X$ be $\R^d$-valued with continuous semimartingale components $X^i$, and $F\in C^2(\R^d)$. Then a.s.\ for every $t$,
+\[F(X_t)=F(X_0)+\sum_i\int_0^t\frac{\partial F}{\partial x_i}(X_s)\,\mathrm dX^i_s+\frac12\sum_{i,j}\int_0^t\frac{\partial^2F}{\partial x_i\partial x_j}(X_s)\,\mathrm d\br{X^i,X^j}_s.\]
+\end{theorem}
+
+\begin{remark}
+We write $\sum_i\int_0^t\frac{\partial F}{\partial x_i}(X_s)\,\mathrm dX^i_s=\int_0^t\nabla F(X_s)^\top\mathrm dX_s$.
+\end{remark}
+
+\begin{remark}[Diffusions]
+In particular, if $X$ is a diffusion, $X_t=x+\int_0^tb_s\,\mathrm ds+\int_0^t\sigma_s\,\mathrm dB_s$, where $B$ is a $d$-dimensional BM and $\int_0^t\sigma_s\mathrm dB_s$ is the vector with $i$-th component $\sum_j\int_0^t\sigma^{i,j}_s\mathrm dB^j_s$ ($b,\sigma$ \added{progressive, locally bounded}), then
+$F(X_t)=F(X_0)+\int_0^t\nabla F(X_s)^\top b_s\,\mathrm ds+\int_0^t\nabla F(X_s)^\top\sigma_s\,\mathrm dB_s+\frac12\sum_{i,j}\int_0^t\frac{\partial^2F}{\partial x_i\partial x_j}(X_s)\,\mathrm d\br{X^i,X^j}_s$,
+and the last term is $\frac12\int_0^t\mathrm{Tr}(\sigma_s\sigma_s^\top\nabla^2F(X_s))\,\mathrm ds$, using $\br{X^i,X^j}_t=\sum_k\int_0^t\sigma^{i,k}_s\sigma^{j,k}_s\,\mathrm ds$. Hence, with $a_s=\sigma_s\sigma_s^\top$,
+$F(X_t)=F(X_0)+\int_0^t\nabla F(X_s)^\top b_s\,\mathrm ds+\int_0^t\nabla F(X_s)^\top\sigma_s\,\mathrm dB_s+\frac12\int_0^t\mathrm{Tr}(a_s\nabla^2F(X_s))\,\mathrm ds$.\footnote{The transcription drops the factor $\frac12$ in the last display.}
+\end{remark}
+\begin{proof}[Proof of Theorem~\ref{thm:ito}]
+(1) Let $(t^n_i)$ be meshes of $[0,t]$. By Taylor's formula,
+$f(X_{t_{i+1}})=f(X_{t_i})+f'(X_{t_i})(X_{t_{i+1}}-X_{t_i})+I_i(X_{t_{i+1}}-X_{t_i})^2$, with $I_i=\int_0^1f''(X_{t_i}+u(X_{t_{i+1}}-X_{t_i}))(1-u)\,\mathrm du$.
+Summing: $f(X_t)-f(X_0)=\sum_if'(X_{t_i})\Delta_iX+\sum_iI_i(\Delta_iX)^2$. The first sum converges in probability to $\int_0^tf'(X_s)\mathrm dX_s$ (Proposition~\ref{prop:riemann-ito}). For the second,
+$\big|\sum_iI_i(\Delta_iX)^2-\sum_i\frac12f''(X_{t_i})(\Delta_iX)^2\big|\le\sup_i|I_i-\frac12f''(X_{t_i})|\sum_i(\Delta_iX)^2$;
+since $\sum_i(\Delta_iX)^2\to\br X_t$ in probability and $\sup_i|I_i-\frac12f''(X_{t_i})|\to0$ a.s.\ \added{(uniform continuity of $f''$ on the compact range of $X$ on $[0,t]$)}, and $\sum_i\frac12f''(X_{t_i})(\Delta_iX)^2\to\frac12\int_0^tf''(X_s)\mathrm d\br X_s$ (Proposition~\ref{prop:H-qv}), we get $\sum_iI_i(\Delta_iX)^2\to\frac12\int_0^tf''(X_s)\,\mathrm d\br X_s$ in probability. \added{Both sides being continuous in $t$, the equality holds for all $t$ a.s.}
+(2) Same proof with the $d$-dimensional Taylor formula $F(X_{t_{i+1}})=F(X_{t_i})+\nabla F(X_{t_i})^\top\Delta_iX+\int_0^1(\Delta_iX)^\top\nabla^2F(X_{t_i}+u\Delta_iX)\Delta_iX\,(1-u)\,\mathrm du$.
+\end{proof}
+
+\begin{remark}
+If $X$ takes values in an open set $O\subset\R$, the one-dimensional It\^o formula still holds with only $f\in C^2(O)$.
+\end{remark}
+
+\begin{proposition}[Mixed / time-dependent It\^o]\label{prop:ito-time}
+If $V=(V^1,\dots,V^{d'})$ has finite variation components and $X=(X^1,\dots,X^d)$ is a $d$-dimensional semimartingale, then for $F:\R^{d'}\times\R^d\to\R$ of class $C^2$ \added{($C^1$ in $v$ suffices)}, with $Z=(V,X)$, a.s.\ for all $t$,
+$F(Z_t)=F(Z_0)+\int_0^t\nabla F(Z_s)^\top\mathrm dZ_s+\frac12\sum_{i,j}\int_0^t\frac{\partial^2F}{\partial x_i\partial x_j}(Z_s)\,\mathrm d\br{X^i,X^j}_s$.
+\end{proposition}
+\begin{cproof}
+As in Theorem~\ref{thm:ito}: in the Taylor expansion, all second-order terms involving $V$ ($(\Delta V)^2$, $\Delta V\Delta X$) vanish in the limit because $V$ has finite variation ($\br{V,\cdot}=0$, Proposition~\ref{prop:semimart-qv}).
+\end{cproof}
+
+\begin{remark}
+In particular, for $V_t=t$ and $X_t=x+\int_0^tb_s\mathrm ds+\int_0^t\sigma_s\mathrm dB_s$:
+$F(t,X_t)=F(0,X_0)+\int_0^t\partial_sF(s,X_s)\mathrm ds+\int_0^t\nabla_xF(s,X_s)^\top b_s\mathrm ds+\frac12\int_0^t\mathrm{Tr}(a_s\nabla_x^2F(s,X_s))\mathrm ds+\int_0^t\nabla_xF(s,X_s)^\top\sigma_s\mathrm dB_s$.
+\end{remark}
+
+\begin{example}[Exponential martingale]\label{ex:exp-mart}
+Let $X$ be a continuous semimartingale and $\lambda\in\R$.
+(1) $\mathcal E(X)_t=\exp(X_t-\frac12\br X_t)$ satisfies $\mathcal E(X)_t=\mathcal E(X)_0+\int_0^t\mathcal E(X)_s\,\mathrm dX_s$. \added{So if $X$ is a local martingale, $\mathcal E(X)$ is a positive local martingale, hence a supermartingale.}
+(2) More generally, if $X=X_0+M+A$ (canonical decomposition) with $A=-\frac\lambda2\br M$, then $(e^{\lambda X_t})_t$ is a continuous local martingale.\footnote{The transcription of the hypothesis (``$X_t=X_0+\lambda t+\int_0^t\frac{\lambda^2}2\mathrm d\br X_s$'') is garbled; the statement above is the one the proof gives.}
+\end{example}
+\begin{proof}
+(1) It\^o's formula with $(x,y)\mapsto e^{x-y/2}$ applied to $(X,\br X)$ ($\br X$ of finite variation):
+$e^{X_t-\frac12\br X_t}=e^{X_0}+\int_0^te^{X_s-\frac12\br X_s}\mathrm dX_s-\frac12\int_0^te^{X_s-\frac12\br X_s}\mathrm d\br X_s+\frac12\int_0^te^{X_s-\frac12\br X_s}\mathrm d\br X_s$; the last two cancel.
+(2) Apply (1) to $\lambda X$, noting $\mathcal E(\lambda X)_t=e^{\lambda X_t-\frac{\lambda^2}2\br X_t}$. \added{Here $\lambda(X_t-X_0)=\lambda M_t-\frac{\lambda^2}2\br M_t$, so $e^{\lambda X_t}=e^{\lambda X_0}\mathcal E(\lambda M)_t=e^{\lambda X_0}(1+\int_0^t\mathcal E(\lambda M)_s\lambda\,\mathrm dM_s)$, a continuous local martingale.}
+\end{proof}
+
+\section{Consequences of It\^o's formula}
+\paragraph{L\'evy's characterization.} For a $d$-dimensional standard BM, $\br{B^i,B^j}_t=\delta_{ij}t$. This characterizes BM.
+
+\begin{theorem}[L\'evy]\label{thm:levy}
+Let $M=(M^1,\dots,M^d)$ be a $d$-dimensional continuous local martingale, null at $0$, with $\br{M^i,M^j}_t=\delta_{ij}t$. Then $M$ is a $d$-dimensional standard $(\F_t)$-BM.
+\end{theorem}
+\begin{proof}
+We show that for $s\le t$, $M_t-M_s\sim\mathrm N(0,(t-s)I_d)$ conditionally on $\F_s$. Fix $a\in\R^d$ and $N_t=a^\top M_t$: a continuous local martingale with $\br N_t=\sum_{i,j}a_ia_j\br{M^i,M^j}_t=|a|^2t$. The notes then use $\mathcal E(N)$ \added{(correctly: $\exp(a^\top M_t-\frac12|a|^2t)$)}, a local martingale; to get boundedness, use instead the complex exponential:
+\added{by It\^o applied to $F(t,x)=e^{ia^\top x+|a|^2t/2}$ (real and imaginary parts), $Z_t=e^{ia^\top M_t+|a|^2t/2}$ satisfies $\mathrm dZ=Z\,ia^\top\mathrm dM$ (the drift $\frac{|a|^2}2Z\,\mathrm dt$ cancels with $\frac12\sum_{j,k}(ia_j)(ia_k)Z\,\mathrm d\br{M^j,M^k}=-\frac{|a|^2}2Z\,\mathrm dt$). So $Z$ is a local martingale bounded on $[0,T]$ by $e^{|a|^2T/2}$, hence a true martingale.} Therefore $\E[e^{ia^\top(M_t-M_s)}\mid\F_s]=e^{-|a|^2(t-s)/2}$. This identifies the conditional law of $M_t-M_s$ as $\mathrm N(0,(t-s)I_d)$, hence $M_t-M_s\indep\F_s$: independent Gaussian increments, and paths are continuous by assumption.\footnote{The notes write $\exp(a^\top M_t+\frac12|a|^2t)$ and claim it is bounded on finite intervals; the sign must be $-$, and the real exponential is not bounded, hence the complex version. (The real version also works: $\mathcal E(N)$ is a martingale by Novikov.)}
+\end{proof}
+
+\begin{example}
+If $B$ is a 1D BM, $\beta_t=\int_0^t\sgn(B_s)\,\mathrm dB_s$ is again a BM: it is a continuous local martingale with $\br\beta_t=\int_0^t\sgn(B_s)^2\,\mathrm ds=t$ \added{($\sgn^2=1$ except on $\{B_s=0\}$, which has zero Lebesgue measure a.s.\ by Fubini)}.
+\end{example}
+
+\paragraph{Dambis--Dubins--Schwarz and Knight theorems.}
+\begin{theorem}[Dambis--Dubins--Schwarz]\label{thm:dds}
+Let $M$ be a 1D continuous local martingale with $M_0=0$ and $\br M_t\to+\infty$ as $t\to\infty$. Then there is a 1D BM $B$ with $M_t=B_{\br M_t}$. \added{Explicitly: with $\tau_s=\inf\{t:\br M_t>s\}$, $B_s=M_{\tau_s}$ is a BM w.r.t.\ $(\F_{\tau_s})_s$.}
+\end{theorem}
+\begin{cproof}[Proof (not in the notes; completed)]
+\emph{Step 1 ($M$ is constant where $\br M$ is).} For rational $u$, let $\sigma_u=\inf\{t>u:\br M_t>\br M_u\}$ and $N_t=M_{(u+t)\wedge\sigma_u}-M_u$. Then $\br N\equiv0$, so $N\equiv0$. Taking all rational $u$: a.s., $M$ is constant on every interval where $\br M$ is constant.
+\emph{Step 2 (continuity).} $s\mapsto\tau_s$ is non-decreasing and right-continuous, with jumps exactly on the flat stretches $[\tau_{s-},\tau_s]$ of $\br M$; by Step 1, $M_{\tau_{s-}}=M_{\tau_s}$, so $B$ is continuous.
+\emph{Step 3 (martingale and bracket).} Each $\tau_s$ is a stopping time ($\{\tau_s<t\}=\{\br M_t>s\}$, usual conditions). $M^{\tau_s}$ is a local martingale with $\br{M^{\tau_s}}_\infty=\br M_{\tau_s}=s$, so by Theorem~\ref{thm:L2-bracket} and Proposition~\ref{prop:L2-bounded} it is an $L^2$-bounded martingale and $(M^{\tau_s})^2-\br M^{\tau_s}$ is UI. Optional stopping (UI case) between $\tau_r\le\tau_s$: $\E[B_s\mid\F_{\tau_r}]=B_r$ and $\E[B_s^2-s\mid\F_{\tau_r}]=B_r^2-r$. So $B$ is a continuous martingale with $\br B_s=s$: a BM by L\'evy.
+\emph{Step 4.} $\tau_{\br M_t}\ge t$ and $\br M$ is constant on $[t,\tau_{\br M_t}]$, so by Step 1 $M_t=M_{\tau_{\br M_t}}=B_{\br M_t}$.
+\end{cproof}
+
+\begin{theorem}[Knight]
+Let $M$ be a $d$-dimensional continuous local martingale, $M_0=0$, with $\br{M^i,M^j}_t=0$ for $i\ne j$ \added{and $\br{M^i}_\infty=\infty$}. Then there is a $d$-dimensional BM $B$ with $M^i_t=B^i_{\br{M^i}_t}$.
+\end{theorem}
+\begin{proof}
+Stated without proof in the course (the time changes differ per coordinate, so L\'evy cannot be applied directly).
+\end{proof}
+
+\section{Girsanov's theorem(s)}
+In full generality one can construct a filtered space satisfying the usual conditions, but for computations it is often convenient to work on the canonical Wiener space of Chapter~1: $\Omega=C(\R_+,\R^d)$, $\F=\mathcal B(\Omega)$, $(\F_t)$ the augmented filtration of the canonical process $W_t:(w_s)_s\mapsto w_t$. Roughly, Girsanov's theorems allow one (1) to compare local martingale or semimartingale laws under a change of measure on $\Omega$; (2) to relate laws of solutions of SDEs (useful for sampling and generative models). We present a ``standard'' Girsanov theorem; many extensions exist.
+
+For a continuous local martingale $L$, the \emph{exponential local martingale} is $\mathcal E(L)_t=\exp(L_t-\frac12\br L_t)$. Non-negative local martingales are supermartingales (Theorem~\ref{thm:locmart-mart}), so $\mathcal E(L)$ is a supermartingale. The following criterion ensures that it is a UI martingale.
+
+\begin{theorem}\label{thm:supermart-ui}
+Let $D$ be a non-negative continuous supermartingale, $D_\infty=\lim_tD_t$ a.s., and suppose $\E D_\infty=\E D_0=1$. Then $D$ is UI \added{(and a martingale closed by $D_\infty$)}.
+\end{theorem}
+\begin{proof}
+For $s\ge t$, $\E[D_s\mid\F_t]\le D_t$; letting $s\to\infty$, Fatou gives $\E[D_\infty\mid\F_t]\le D_t$ a.s. This is an equality: \added{taking expectations, $1=\E D_\infty\le\E D_t\le\E D_0=1$, so the non-negative variable $D_t-\E[D_\infty\mid\F_t]$ has zero mean} (the notes: $0=\E[(\E[D_\infty\mid\F_t]-D_t)\1_{\{\E[D_\infty\mid\F_t]-D_t\le0\}}]$). Hence $D_t=\E[D_\infty\mid\F_t]$ for all $t$: $D$ is a martingale, UI as a conditional expectation of $D_\infty$.
+\end{proof}
+
+If $\E\mathcal E(L)_\infty=1$, we can define $Q$ on $(\Omega,\F)$ by $\frac{\mathrm dQ}{\mathrm dP}=\mathcal E(L)_\infty$. Girsanov's theorem relates local martingales under $P$ and $Q$.
+
+\begin{theorem}[Girsanov]\label{thm:girsanov}
+Let $L$ be a continuous local martingale with $\E\mathcal E(L)_\infty=1$. Then $Q$, $\mathrm dQ/\mathrm dP=\mathcal E(L)_\infty$, is a probability measure, and if $M$ is any continuous $P$-local martingale, $(M_t-\br{M,L}_t)_{t\ge0}$ is a continuous $Q$-local martingale.
+\end{theorem}
+\begin{cproof}[Proof (not in the notes; completed)]
+$D=\mathcal E(L)$ is a UI martingale (Theorem~\ref{thm:supermart-ui}) with $D_t=\E[D_\infty\mid\F_t]$, and $Q|_{\F_t}=D_t\cdot P$.
+\emph{Bayes}: for $s\le t$ and $X_t\in L^1(Q)$, $\E_Q[X_t\mid\F_s]=\E[X_tD_t\mid\F_s]/D_s$. Hence if $XD$ is a $P$-local martingale, $X$ is a $Q$-local martingale (localize with times reducing $XD$).
+\emph{Computation}: with $X=M-\br{M,L}$ and $\mathrm dD=D\,\mathrm dL$, integration by parts gives $X_tD_t=X_0D_0+\int X\,\mathrm dD+\int D\,\mathrm dM-\int D\,\mathrm d\br{M,L}+\br{X,D}_t$ and $\br{X,D}=\br{M,D}=\int D\,\mathrm d\br{M,L}$. So $XD=X_0D_0+\int X\,\mathrm dD+\int D\,\mathrm dM$ is a $P$-local martingale.
+\end{cproof}
+
+\begin{theorem}[Girsanov, finite horizon]
+Let $L$ be a continuous local martingale with $\E\mathcal E(L)_T=1$, $T\ge0$. Then $Q_L$, $\mathrm dQ_L/\mathrm dP=\mathcal E(L)_T$, is a probability measure equivalent to $P$ on $(\Omega,\F_T)$, and for every continuous $P$-local martingale $M$, $(M_t-\br{M,L}_t)_{t\le T}$ is a continuous $Q_L$-local martingale.
+\end{theorem}
+\begin{cproof}[Proof (completed)]
+Apply the previous theorem to $L^T$: $\mathcal E(L^T)_\infty=\mathcal E(L)_T$, and $\br{M,L^T}_t=\br{M,L}_{t\wedge T}$. Equivalence: $\mathcal E(L)_T>0$.
+\end{cproof}
+
+\begin{remark}
+These assumptions are quite restrictive, and this is the first time a Brownian motion is used in the argument: without noise such results fail in general. Consider the equation\footnote{The transcription reads $x_t=t+\int_0^t\1_{\{x_s>0\}}\mathrm ds$, for which the argument below does not work; the argument fits $x_t=\int_0^t\1_{\{x_s\le0\}}\mathrm ds$.} $x_t=\int_0^t\1_{\{x_s\le0\}}\,\mathrm ds$. It has no solution on any interval $[0,T]$: let $\tau=\inf\{t\in[0,T]:x_t>0\}$ ($\inf\emptyset=\infty$). If $\tau=\infty$, $x\equiv0$, so $x_t=t$: absurd. If $\tau<\infty$, by continuity $x_\tau=0$, and after $\tau$ the integrand vanishes as soon as $x>0$, which forces $x_t=x_\tau=0$ for $t\ge\tau$ near $\tau$: absurd. \added{With noise, $X_t=B_t+\int_0^t\1_{\{X_s\le0\}}\mathrm ds$ has a (weak) solution by Proposition~\ref{prop:girsanov-existence} below.}
+\end{remark}
+
+\begin{theorem}[Cameron--Martin]\label{thm:cameron-martin}
+Let $B$ be a BM, $f\in L^2([0,T],\mathrm dt)$, $T>0$. For every bounded measurable $\Phi:C([0,T],\R)\to\R$,
+$\E\big[\Phi\big((B_t+\int_0^tf(s)\mathrm ds)_{t\in[0,T]}\big)\big]=\E\big[L_T\,\Phi((B_t)_{t\in[0,T]})\big]$, where $L_t=\exp(\int_0^tf(s)\mathrm dB_s-\frac12\int_0^tf(s)^2\mathrm ds)$.
+\end{theorem}
+\begin{proof}
+$L=\mathcal E(\int_0^\cdot f\,\mathrm dB)$, and $\br{\int_0^\cdot f\,\mathrm dB}_T=\int_0^Tf(s)^2\mathrm ds<\infty$ is deterministic, so $\E L_T=1$ (Novikov, or directly: $\int_0^Tf\,\mathrm dB$ is Gaussian). By Girsanov, $\tilde B_t=B_t-\int_0^tf(s)\mathrm ds$ is a BM under $\mathrm dQ_L=L_T\,\mathrm dP$ \added{(Remark below)}. Therefore, for any bounded measurable $\Psi$, $\E_P[\Psi((B_t)_{t\le T})]=\E_{Q_L}[\Psi((\tilde B_t)_{t\le T})]$ ($\tilde B$ is a $Q_L$-BM). Take $\Psi(w)=\Phi((w_t+\int_0^tf)_t)$: $\E_P[\Phi(B+\int f)]=\E_{Q_L}[\Phi(\tilde B+\int f)]=\E_{Q_L}[\Phi(B)]=\E_P[L_T\Phi(B)]$.
+\end{proof}
+
+\begin{remark}
+For $T>0$, $t\le T$ and $A\in\F_t$, $Q_L(A)=\E[\1_A\mathcal E(L)_T]$ \added{$=\E[\1_A\mathcal E(L)_t]$}. Girsanov's theorem implies that $P$-semimartingales are $Q_L$-semimartingales, and a property true $P$-a.s.\ is true $Q_L$-a.s., since $Q_L\ll P$.
+\end{remark}
+
+\begin{remark}
+If $B$ is a $(P,(\F_t))$-BM, then $B-\br{L,B}$ is a continuous $Q_L$-local martingale with the same bracket as $B$ \added{(brackets are limits in probability of quadratic sums, unchanged under $Q_L\ll P$)}. By L\'evy's characterization it is a $(Q_L,(\F_t))$-BM.
+\end{remark}
+
+\begin{proposition}[Novikov and Kazamaki criteria]
+Let $L$ be a continuous \added{local} martingale with $L_0=0$, $T\in\R_+\cup\{\infty\}$. Then (i)$\Rightarrow$(ii)$\Rightarrow$(iii):
+(i) (Novikov) $\E[e^{\frac12\br L_T}]<\infty$;
+(ii) (Kazamaki) $(e^{L_t/2})_{t\in[0,T]}$ is UI \added{(a submartingale)} and $\E[e^{L_T/2}]<\infty$;
+(iii) $\E\mathcal E(L)_T=1$.
+\end{proposition}
+\begin{cproof}[Proof (``can be skipped'' in the notes; completed, sketch, $T=\infty$)]
+(i)$\Rightarrow$(ii): $e^{L_\tau/2}=\mathcal E(L)_\tau^{1/2}e^{\br L_\tau/4}$, so by Cauchy--Schwarz and $\E\mathcal E(L)_\tau\le1$ (supermartingale), $\E e^{L_\tau/2}\le(\E e^{\br L_\infty/2})^{1/2}$ for every stopping time $\tau$; \added{similarly $\E[e^{L_\tau/2}\1_A]\le(\E[e^{\br L_\infty/2}\1_A])^{1/2}$, which gives uniform integrability over stopping times}. (ii)$\Rightarrow$(iii): for $a\in(0,1)$, $\mathcal E(aL)=\mathcal E(L)^{a^2}e^{a(1-a)L}$; H\"older with exponents $1/a^2$ and $1/(1-a^2)$ gives $\E[\mathcal E(aL)_\tau\1_A]\le\E[\mathcal E(L)_\tau]^{a^2}\E[e^{\frac a{1+a}L_\tau}\1_A]^{1-a^2}$, and $\frac a{1+a}<\frac12$, so $\mathcal E(aL)$ is UI (by (ii)) and $\E\mathcal E(aL)_\infty=1$. Then $1\le\E[\mathcal E(L)_\infty]^{a^2}\E[e^{\frac a{1+a}L_\infty}]^{1-a^2}$; let $a\uparrow1$: $\E\mathcal E(L)_\infty\ge1$; the supermartingale property gives $\le1$.
+\end{cproof}
+
+\begin{theorem}[UI criterion]
+A family $\{X_i:i\in I\}$ is UI iff $\sup_i\E|X_i|<\infty$ and for every $\varepsilon>0$ there is $\delta>0$ with $\P(A)\le\delta\Rightarrow\sup_i\E[|X_i|\1_A]\le\varepsilon$.
+\end{theorem}
+\begin{cproof}
+$\Rightarrow$: Exercise~\ref{ex:ui-equicont}. $\Leftarrow$: $\P(|X_i|\ge M)\le\sup_j\E|X_j|/M\le\delta$ for $M$ large, then $\E[|X_i|\1_{\{|X_i|\ge M\}}]\le\varepsilon$.
+\end{cproof}
+
+\paragraph{Application of Girsanov's theorem.}
+\begin{proposition}[Weak existence with bounded drift]\label{prop:girsanov-existence}
+Let $b:\R_+\times\R^d\to\R^d$ be measurable and bounded. There is a filtered probability space $(\Omega,\F,(\F_t),Q)$ supporting a BM $B$ and a continuous adapted $X$ with $X_t=x_0+B_t+\int_0^tb(s,X_s)\,\mathrm ds$ for all $t\ge0$.
+\end{proposition}
+\begin{proof}
+We restrict to a finite horizon $T$. Let $X$ be a BM started at $x_0$ under $P$, and $L_t=\int_0^tb(s,X_s)\cdot\mathrm dX_s$ ($t\le T$).\footnote{The notes write $L=-\int b\,\mathrm dX$; the sign must be $+$ to produce the drift $+b$.} Then $\br L_t=\int_0^t|b(s,X_s)|^2\mathrm ds\le t\sup_{s,x}|b(s,x)|^2$, so by boundedness of $b$ (Novikov) $\E\mathcal E(L)_T=1$. Under $\mathrm dQ_L=\mathcal E(L)_T\,\mathrm dP$, $B_t=X_t-x_0-\int_0^tb(s,X_s)\mathrm ds=(X_t-x_0)-\br{X,L}_t$ is a continuous local martingale with $\br{B^i,B^j}_t=\br{X^i,X^j}_t=\delta_{ij}t$; by L\'evy, $(B_t)_{t\le T}$ is a $Q_L$-BM.
+\end{proof}
+
+\begin{remark}
+To extend this proof to $\R_+$, one needs a result ensuring that for a consistent family $(P_t)_{t\ge0}$ of probability measures on the canonical space there is $Q$ with $Q|_{\F_t}=P_t$ for all $t$, and an extension of Girsanov's theorem to this setting (Revuz--Yor, Chapter VIII).
+\end{remark}
