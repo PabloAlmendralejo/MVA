@@ -1,0 +1,297 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{mathtools}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\DeclareMathOperator{\dist}{dist}
+\newcommand{\ans}[1]{\underline{#1}}
+
+\title{Convex Optimization --- Homework 1}
+\author{Pablo Borrego}
+\date{}
+
+\begin{document}
+\maketitle
+
+Throughout, $\|\cdot\|_2$ is the Euclidean norm, $x^Ty$ the standard inner product and $\one=(1,\dots,1)^T$.
+
+%======================================================================
+\section*{1 -- Convex Sets}
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{Slab.}
+\[
+\{x\in\R^n \mid \alpha\le a^Tx\le\beta\}
+=\{x\in\R^n \mid \alpha\le a^Tx\}\cap\{x\in\R^n \mid a^Tx\le\beta\}.
+\]
+Halfspaces are convex: let $x,y\in\{x\in\R^n \mid a^Tx\le\beta\}$. Then for all $\lambda\in[0,1]$,
+$z=\lambda x+(1-\lambda)y$ satisfies
+\[
+a^Tz=\lambda a^Tx+(1-\lambda)a^Ty\le\lambda\beta+(1-\lambda)\beta=\beta
+\ \Rightarrow\ z\in\{x\in\R^n \mid a^Tx\le\beta\}
+\]
+(and the same for $\{\alpha\le a^Tx\}$). The intersection of convex sets is convex.
+\ans{The slab is convex.}
+
+\item \textbf{Rectangle.} Same idea as above: halfspaces are convex and intersection preserves
+convexity, and
+\[
+\{x\in\R^n \mid \alpha_i\le x_i\le\beta_i,\ i=1,\dots,n\}
+=\bigcap_{i=1}^n\{x\in\R^n \mid \alpha_i\le x_i\le\beta_i\},
+\]
+an intersection of slabs, which we proved in 1 are convex. \ans{The rectangle is convex.}
+
+\item \textbf{Wedge.} Same idea:
+$\{x\in\R^n \mid a_1^Tx\le b_1,\ a_2^Tx\le b_2\}=\{x\in\R^n\mid a_1^Tx\le b_1\}\cap\{x\in\R^n\mid a_2^Tx\le b_2\}$,
+which is the intersection of two halfspaces, therefore convex. \ans{The wedge is convex.}
+
+\item \textbf{Points closer to $x_0$ than to $S$.}
+$t\mapsto t^2$ is an increasing function on $[0,\infty)$, therefore it preserves monotonicity there,
+so for each fixed $y\in S$
+\[
+\|x-x_0\|_2\le\|x-y\|_2\iff\|x-x_0\|_2^2\le\|x-y\|_2^2 .
+\]
+Expanding the inequality:
+\begin{gather*}
+\|x\|_2^2+\|x_0\|_2^2-2x_0^Tx-\|x\|_2^2-\|y\|_2^2+2y^Tx\le0\\
+\iff 2(y-x_0)^Tx\le\|y\|_2^2-\|x_0\|_2^2 ,
+\end{gather*}
+which is a halfspace (all of $\R^n$ if $y=x_0$). Hence
+\[
+\{x \mid \|x-x_0\|_2\le\|x-y\|_2\ \forall y\in S\}
+=\bigcap_{y\in S}\bigl\{x \mid 2(y-x_0)^Tx\le\|y\|_2^2-\|x_0\|_2^2\bigr\}
+\]
+is an intersection of halfspaces. \ans{The set is convex.}
+
+\item \textbf{Points closer to $S$ than to $T$.} \ans{Not convex in general.}
+Counterexample in $\R$: $S=\{-2,2\}$, $T=\{0\}$. Then $\dist(x,T)=|x|$ and
+$\dist(x,S)=\min(|x-2|,|x+2|)$. For $x\ge0$, the condition reads $|x-2|\le x\iff x\ge1$;
+by symmetry, for $x\le0$ it reads $x\le-1$. So
+\[
+\{x \mid \dist(x,S)\le\dist(x,T)\}=(-\infty,-1]\cup[1,\infty).
+\]
+It contains $-1$ and $1$ but not $0=\tfrac12(-1)+\tfrac12(1)$
+(indeed $\dist(0,S)=2>0=\dist(0,T)$), so it is not convex.
+
+\item \textbf{The set $\{x \mid x+S_2\subseteq S_1\}$.}
+\[
+x+S_2\subseteq S_1 \iff x+y\in S_1\ \ \forall y\in S_2 \iff x\in S_1-y\ \ \forall y\in S_2,
+\]
+so $\{x \mid x+S_2\subseteq S_1\}=\bigcap_{y\in S_2}(S_1-y)$. Each $S_1-y$ is a translate of
+the convex set $S_1$, hence convex, and the intersection of convex sets is convex.
+\ans{The set is convex.}
+
+\item \textbf{The set $\{x \mid \|x-a\|_2\le\theta\|x-b\|_2\}$, $a\ne b$, $0\le\theta\le1$.}
+
+\emph{Case $\theta=1$.} This is $\{x\mid\|x-a\|_2\le\|x-b\|_2\}$, i.e.\ item 4 with $x_0=a$,
+$S=\{b\}$: a halfspace.
+
+\emph{Case $0\le\theta<1$.} Both sides are nonnegative, so we may square:
+\begin{align*}
+\|x-a\|_2^2\le\theta^2\|x-b\|_2^2
+&\iff \|x\|_2^2-2a^Tx+\|a\|_2^2\le\theta^2\bigl(\|x\|_2^2-2b^Tx+\|b\|_2^2\bigr)\\
+&\iff (1-\theta^2)\|x\|_2^2-2(a-\theta^2b)^Tx\le\theta^2\|b\|_2^2-\|a\|_2^2 .
+\end{align*}
+Dividing by $1-\theta^2>0$ and setting $c=\dfrac{a-\theta^2b}{1-\theta^2}$,
+\[
+\|x\|_2^2-2c^Tx\le\frac{\theta^2\|b\|_2^2-\|a\|_2^2}{1-\theta^2}.
+\]
+Adding $\|c\|_2^2$ to both sides gives $\|x-c\|_2^2\le R^2$ with
+\[
+R^2=\frac{(\theta^2\|b\|_2^2-\|a\|_2^2)(1-\theta^2)+\|a-\theta^2b\|_2^2}{(1-\theta^2)^2}
+=\frac{\theta^2\|a-b\|_2^2}{(1-\theta^2)^2}\ \ge 0 .
+\]
+So the set is the closed Euclidean ball with center
+$c=\frac{a-\theta^2 b}{1-\theta^2}$ and radius $R=\frac{\theta\|a-b\|_2}{1-\theta^2}$
+(it reduces to $\{a\}$ when $\theta=0$).
+
+A ball is convex: if $\|x-c\|_2\le R$, $\|y-c\|_2\le R$ and $\lambda\in[0,1]$, then by the triangle
+inequality and homogeneity of the norm
+\[
+\|\lambda x+(1-\lambda)y-c\|_2=\|\lambda(x-c)+(1-\lambda)(y-c)\|_2
+\le\lambda\|x-c\|_2+(1-\lambda)\|y-c\|_2\le R .
+\]
+\ans{In both cases the set is convex} (a halfspace if $\theta=1$, a ball if $\theta<1$).
+\end{enumerate}
+
+%======================================================================
+\section*{2 -- Pointwise Maximum and Supremum}
+
+We use the composition rule: if $h:\R^k\to\R$ is convex and nondecreasing in each argument and
+$g_1,\dots,g_k$ are convex, then $x\mapsto h(g_1(x),\dots,g_k(x))$ is convex.
+
+\begin{enumerate}[leftmargin=*]
+
+\item $f(x)=\max_{i=1,\dots,k}\|A^{(i)}x-b^{(i)}\|$.
+Given that the norm of an affine function is convex,
+$g_i(x)=\|A^{(i)}x-b^{(i)}\|$ is convex for all $i$: for $\lambda\in[0,1]$,
+\[
+g_i(\lambda x+(1-\lambda)y)=\|\lambda(A^{(i)}x-b^{(i)})+(1-\lambda)(A^{(i)}y-b^{(i)})\|
+\le\lambda g_i(x)+(1-\lambda)g_i(y).
+\]
+$h(z_1,\dots,z_k)=\max(z_1,\dots,z_k)$ is a convex nondecreasing function. Indeed, for
+$z,w\in\R^k$ and $\lambda\in[0,1]$, $\lambda z_i+(1-\lambda)w_i\le\lambda h(z)+(1-\lambda)h(w)$ for
+every $i$, and taking the max over $i$ gives $h(\lambda z+(1-\lambda)w)\le\lambda h(z)+(1-\lambda)h(w)$;
+and if $z\le w$ componentwise, then $z_i\le w_i\le h(w)$ for every $i$, so $h(z)\le h(w)$. Therefore
+\[
+f(x)=h\bigl(g_1(x),\dots,g_k(x)\bigr)=\max_{i=1,\dots,k}\|A^{(i)}x-b^{(i)}\|
+\]
+is convex thanks to the composition properties of convex functions. \ans{$f$ is convex.}
+
+\item $f(x)=\sum_{i=1}^r|x|_{[i]}$.
+We use the same theorem. Now $g_i(x)=|x_i|$, $g(x)=(|x_1|,\dots,|x_n|)$ and
+$h(z_1,\dots,z_n)=\sum_{i=1}^r z_{[i]}$, so that $f=h\circ g$.
+Each $g_i$ is convex, as it is a norm on $\R$ composed with the linear map $x\mapsto x_i$.
+
+\emph{$h$ is convex and nondecreasing.} For every $z\in\R^n$,
+\[
+h(z)=\sum_{i=1}^r z_{[i]}=\max_{\substack{I\subseteq\{1,\dots,n\}\\|I|=r}}\ \sum_{i\in I}z_i .
+\]
+Indeed, for any $I$ with $|I|=r$, the $j$-th largest element of $\{z_i\}_{i\in I}$ is at most
+$z_{[j]}$, so $\sum_{i\in I}z_i\le\sum_{j=1}^r z_{[j]}$; and equality holds when $I$ is the set of
+indices of the $r$ largest entries. Then $h$ is convex: for $\lambda\in[0,1]$,
+\[
+\sum_{i\in I}\bigl(\lambda z_i+(1-\lambda)w_i\bigr)=\lambda\sum_{i\in I}z_i+(1-\lambda)\sum_{i\in I}w_i
+\le\lambda h(z)+(1-\lambda)h(w)\quad\forall I,
+\]
+and taking the max over $I$, $h(\lambda z+(1-\lambda)w)\le\lambda h(z)+(1-\lambda)h(w)$.
+And $h$ is nondecreasing: if $z\le w$ componentwise, then $\sum_{i\in I}z_i\le\sum_{i\in I}w_i\le h(w)$
+for all $I$, so $h(z)\le h(w)$.
+
+So $h(g(x))$ is convex. \ans{$f$ is convex.}
+
+\end{enumerate}
+
+%======================================================================
+\section*{3 -- Products of Convex Functions}
+
+Let $f,g$ be convex, positive, and both nondecreasing (or both nonincreasing) on an interval $D$.
+Let $x,y\in D$, $t\in[0,1]$, $z=tx+(1-t)y$.
+
+By convexity, $0<f(z)\le tf(x)+(1-t)f(y)$ and $0<g(z)\le tg(x)+(1-t)g(y)$. Since all these
+quantities are positive, the inequalities can be multiplied:
+\begin{align*}
+f(z)g(z)
+&\le\bigl(tf(x)+(1-t)f(y)\bigr)\bigl(tg(x)+(1-t)g(y)\bigr)\\
+&=t^2f(x)g(x)+(1-t)^2f(y)g(y)+t(1-t)\bigl(f(x)g(y)+f(y)g(x)\bigr).
+\end{align*}
+Because $f$ and $g$ have the same monotonicity, $f(x)-f(y)$ and $g(x)-g(y)$ have the same sign, so
+\[
+\bigl(f(x)-f(y)\bigr)\bigl(g(x)-g(y)\bigr)\ge0
+\iff f(x)g(y)+f(y)g(x)\le f(x)g(x)+f(y)g(y).
+\]
+Therefore
+\begin{align*}
+f(z)g(z)
+&\le t^2f(x)g(x)+(1-t)^2f(y)g(y)+t(1-t)\bigl(f(x)g(x)+f(y)g(y)\bigr)\\
+&=f(x)g(x)\bigl(t^2+t(1-t)\bigr)+f(y)g(y)\bigl((1-t)^2+t(1-t)\bigr)\\
+&=t\,f(x)g(x)+(1-t)\,f(y)g(y).
+\end{align*}
+\ans{Hence $fg$ is convex.}
+
+%======================================================================
+\section*{4 -- Conjugates of Functions}
+
+Recall $f^*(y)=\sup_x\bigl(y^Tx-f(x)\bigr)$.
+
+\begin{enumerate}[leftmargin=*]
+
+\item \textbf{Max function} $f(x)=\max_i x_i$ on $\R^n$.
+
+\emph{If some $y_i<0$:} take $x=-Me_i$ with $M>0$. For $n\ge2$, $f(x)=0$, and
+$y^Tx-f(x)=-My_i\to+\infty$ as $M\to\infty$. (For $n=1$ see the remark below.)
+
+\emph{If $\one^Ty\ne1$:} take $x=M\one$, $M\in\R$. Then $f(x)=M$ and
+$y^Tx-f(x)=M(\one^Ty-1)$, which tends to $+\infty$ as $M\to+\infty$ if $\one^Ty>1$,
+and as $M\to-\infty$ if $\one^Ty<1$.
+
+\emph{If $y\ge0$ and $\one^Ty=1$:} we have $f^*(y)=\sup_x\bigl(y^Tx-\max(x_1,\dots,x_n)\bigr)$.
+But as $\one^Ty=1$,
+\[
+y^Tx-\max(x_1,\dots,x_n)=\sum_iy_i\bigl(x_i-\max(x_1,\dots,x_n)\bigr)\le0,
+\]
+since $y_i\ge0$, and the supremum is achieved when $x_i=0$ for all $i$.
+
+Hence
+\[
+\underline{f^*(y)=\begin{cases}0 & \text{if } y\ge0,\ \one^Ty=1,\\ +\infty & \text{otherwise},\end{cases}}
+\]
+i.e.\ $f^*$ is the indicator of the probability simplex.
+(For $n=1$, $f(x)=x$ and $f^*$ is the indicator of $\{1\}$, which agrees with the formula.)
+
+\item \textbf{Sum of $r$ largest elements} $f(x)=\sum_{i=1}^rx_{[i]}$ on $\R^n$, $1\le r\le n$.
+
+Same logic.
+
+\emph{If some $y_i<0$ (and $r<n$):} take $x_i=-M$ (the other entries $0$), so it is not one of the
+$r$ largest values; then $f(x)=0$ and $y^Tx-f(x)=-My_i\to+\infty$ when $M\to+\infty$. So we need
+$y_i\ge0$ for all $i$.
+
+\emph{If $\one^Ty\ne r$:} taking $x=(M,\dots,M)$, $M\in\R$, we have $y^Tx=M\,\one^Ty$ and
+$\sum_{i=1}^rx_{[i]}=rM$, so $y^Tx-f(x)=\bigl(\one^Ty-r\bigr)M\to+\infty$ when $M\to+\infty$
+(if $\one^Ty>r$) or $M\to-\infty$ (if $\one^Ty<r$), unless $\one^Ty=r$.
+
+\emph{If some $y_i>1$:} then $x_iy_i-x_i=x_i(y_i-1)>0$ for $x_i>0$; taking $x=(0,\dots,M,\dots,0)$
+with $M>0$ in position $i$, $M$ is among the $r$ largest entries and the others are $0$, so $f(x)=M$
+and $y^Tx-f(x)=M(y_i-1)\to+\infty$ when $M\to+\infty$.
+
+(When $r=n$, $f(x)=\one^Tx$ is linear and $f^*$ is the indicator of $\{\one\}$; the second case already
+forces $\one^Ty=n$, which together with $y\le\one$ gives $y=\one$.)
+
+So we know that we need $\one^Ty=r$ and $0\le y\le\one$. In this case note that
+$x_{[1]}\ge x_{[2]}\ge\dots\ge x_{[n]}$; then
+$1\cdot x_{[1]}+\dots+1\cdot x_{[r]}\ge y^Tx$, since $\one^Ty=r$, $0\le y\le\one$ and
+$x_{[1]},\dots,x_{[r]}$ are the largest values of $x$. Formally: fix $x$, let $I$ be the indices of the
+$r$ largest entries of $x$ and $\tau=x_{[r]}$. Then $x_i\le\tau$ for $i\notin I$ and $x_i\ge\tau$ for
+$i\in I$, so
+\begin{align*}
+y^Tx-f(x)
+&=\sum_{i\notin I}y_ix_i-\sum_{i\in I}(1-y_i)x_i\\
+&\le\tau\sum_{i\notin I}y_i-\tau\sum_{i\in I}(1-y_i)
+=\tau\bigl(\one^Ty-r\bigr)=0,
+\end{align*}
+using $y_i\ge0$ and $1-y_i\ge0$. Equality holds at $x=0$.
+
+Hence
+\[
+\underline{f^*(y)=\begin{cases}0 & \text{if } 0\le y\le\one,\ \one^Ty=r,\\ +\infty & \text{otherwise}.\end{cases}}
+\]
+
+\item \textbf{Piecewise-linear function} $f(x)=\max_{i=1,\dots,m}(a_ix+b_i)$ on $\R$,
+$a_1\le\dots\le a_m$, no redundant function.
+
+No redundancy forces $a_1<\dots<a_m$ (two equal slopes would make one line redundant) and each piece
+is active on a nonempty interval. Consecutive lines $i$, $i+1$ meet at
+\[
+x_i=\frac{b_i-b_{i+1}}{a_{i+1}-a_i},\qquad i=1,\dots,m-1,
+\]
+with $x_1<\dots<x_{m-1}$, and $f(x)=a_ix+b_i$ on $[x_{i-1},x_i]$ (with $x_0=-\infty$, $x_m=+\infty$).
+
+\emph{If $y<a_1$:} for $x\le x_1$, $yx-f(x)=(y-a_1)x-b_1\to+\infty$ as $x\to-\infty$.
+\emph{If $y>a_m$:} for $x\ge x_{m-1}$, $yx-f(x)=(y-a_m)x-b_m\to+\infty$ as $x\to+\infty$.
+
+\emph{If $a_i\le y\le a_{i+1}$:} the function $h(x)=yx-f(x)$ is concave and piecewise linear with slope
+$y-a_j$ on $[x_{j-1},x_j]$. This slope is $\ge0$ for $j\le i$ and $\le0$ for $j\ge i+1$, so $h$ is
+maximized at $x=x_i$:
+\[
+f^*(y)=(y-a_i)x_i-b_i .
+\]
+At $y=a_i$ this gives $-b_i$, and at $y=a_{i+1}$ it gives $b_i-b_{i+1}-b_i=-b_{i+1}$. So on each
+$[a_i,a_{i+1}]$, $f^*$ linearly interpolates the points $(a_i,-b_i)$ and $(a_{i+1},-b_{i+1})$.
+
+Hence $\operatorname{dom}f^*=[a_1,a_m]$ and
+\[
+\underline{f^*(y)=\begin{cases}
+-\,\dfrac{b_i\,(a_{i+1}-y)+b_{i+1}\,(y-a_i)}{a_{i+1}-a_i} & \text{if } a_i\le y\le a_{i+1},\ i=1,\dots,m-1,\\[2mm]
++\infty & \text{if } y\notin[a_1,a_m].
+\end{cases}}
+\]
+(For $m=1$: $f^*(a_1)=-b_1$ and $f^*=+\infty$ elsewhere.)
+
+\end{enumerate}
+
+\end{document}

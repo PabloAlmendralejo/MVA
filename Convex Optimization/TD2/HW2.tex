@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{mathtools}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ans}[1]{\underline{#1}}
+
+\title{Convex Optimization --- Homework 2}
+\author{Pablo Borrego}
+\date{}
+
+\begin{document}
+\maketitle
+
+%======================================================================
+\section*{Exercise 1 -- LP Duality}
+
+\begin{enumerate}[leftmargin=*]
+
+\item Given
+\[
+\begin{aligned}
+\min_x\ & c^Tx\\
+\text{s.t. } & Ax=b\\
+& x\ge0
+\end{aligned}
+\]
+we calculate the lagrangian
+\[
+L(x,\lambda)=c^Tx+\lambda^T(Ax-b)=(c^T+\lambda^TA)x-\lambda^Tb ,
+\]
+defining
+\[
+g(\lambda)=\inf_{x\ge0}L(x,\lambda)=\inf_{x\ge0}\,(c^T+\lambda^TA)x-\lambda^Tb ,
+\]
+this will be $-\infty$ unless $c^T+\lambda^TA\ge0$, therefore
+\[
+g(\lambda)=\begin{cases}-\lambda^Tb & \text{if } c^T+\lambda^TA\ge0,\\ -\infty & \text{else.}\end{cases}
+\]
+So the dual problem can be expressed as:
+\[
+\begin{aligned}
+\max_\lambda\ & -\lambda^Tb\\
+\text{s.t. } & \lambda^TA\ge-c^T
+\end{aligned}
+\]
+doing the change of variable $y=-\lambda$ then
+\[
+\ans{\begin{aligned}
+\max_y\ & y^Tb\\
+\text{s.t. } & A^Ty\le c
+\end{aligned}}
+\]
+which is (D).
+
+\item We now have
+\[
+\begin{aligned}
+\max_y\ & b^Ty\\
+\text{s.t. } & A^Ty\le c
+\end{aligned}
+\]
+so we just need to calculate the lagrangian (as it is a maximization problem, the constraint enters
+with a minus sign)
+\[
+L(y,\lambda)=b^Ty-\lambda^T(A^Ty-c)=(b^T-\lambda^TA^T)y+\lambda^Tc,\qquad \lambda\ge0 .
+\]
+$g(\lambda)=\sup_y\,(b^T-\lambda^TA^T)y+\lambda^Tc$, so if $b^T-\lambda^TA^T\ne0$, $g(\lambda)=+\infty$,
+therefore:
+\[
+g(\lambda)=\begin{cases}+\infty & \text{if } b-A\lambda\ne0,\\ \lambda^Tc & \text{if } A\lambda=b.\end{cases}
+\]
+The dual problem is
+\[
+\ans{\begin{aligned}
+\min_\lambda\ & \lambda^Tc\\
+\text{s.t. } & A\lambda=b\\
+& \lambda\ge0
+\end{aligned}}
+\]
+which is (P).
+
+\item The lagrangian is
+\begin{align*}
+L((x,y),\lambda,\nu)&=c^Tx-b^Ty+\lambda^T(Ax-b)+\nu^T(A^Ty-c)\\
+&=(c^T+\lambda^TA)x+(-b^T+\nu^TA^T)y-\lambda^Tb-\nu^Tc ,
+\end{align*}
+so $g(\lambda,\nu)=\inf_{x\ge0,\,y}L((x,y),\lambda,\nu)$, with $\nu\ge0$.
+
+So $c^T+\lambda^TA\ge0$ and $-b^T+\nu^TA^T=0$ in order for $g(\lambda,\nu)$ not to go to $-\infty$,
+therefore the dual problem is
+\[
+\begin{aligned}
+\max_{\lambda,\nu}\ & -b^T\lambda-c^T\nu\\
+\text{s.t. } & c^T+\lambda^TA\ge0\\
+& \nu\ge0\\
+& -b^T+\nu^TA^T=0
+\end{aligned}
+\]
+Doing the change of variable $x=\nu$, $y=-\lambda$ we get
+\[
+\begin{aligned}
+\max_{x,y}\ & b^Ty-c^Tx\\
+\text{s.t. } & A^Ty\le c\\
+& x\ge0\\
+& Ax=b
+\end{aligned}
+\]
+i.e.\ $-\min\,(c^Tx-b^Ty)$ over the same constraints: \ans{we get the same problem as the original
+one}, so (Self-Dual) is self-dual.
+
+\item So first we want to prove that given a solution $(x^*,y^*)$ of the self dual, then $x^*$ is a
+solution of (P). If $x^*$ is not an optimum of (P) then $\exists\,\bar x$ feasible for (P) s.t.
+$c^T\bar x<c^Tx^*$; then $(\bar x,y^*)$ is feasible for the self dual and
+\[
+c^T\bar x-b^Ty^*<c^Tx^*-b^Ty^*,
+\]
+but $(x^*,y^*)$ is the optimal solution of the self dual, a contradiction. Then $x^*$ is optimal for
+(P), same reasoning for (D).
+
+Now if $x^*$ and $y^*$ are solutions of (P) and (D), then they satisfy the feasibility conditions of
+the self dual; if $\exists\,(\bar x,\bar y)$ feasible s.t.
+$c^T\bar x-b^T\bar y<c^Tx^*-b^Ty^*$, then either $c^T\bar x<c^Tx^*$ or $b^T\bar y>b^Ty^*$, which is a
+contradiction. So \ans{$[x^*,y^*]$ can be obtained by solving (P) and (D).}
+
+As (P) is the dual of (D) and vice versa, we have that $c^Tx^*=b^Ty^*$ for two optimal solutions,
+thanks to the strong duality (by the first part (P) and (D) have optimal solutions, so strong
+duality for LPs applies), therefore by the first part we have that
+\[
+\ans{\min\ c^Tx-b^Ty=c^Tx^*-b^Ty^*=0.}
+\]
+
+\end{enumerate}
+
+%======================================================================
+\section*{Exercise 2 -- Regularized Least-Square}
+
+\begin{enumerate}[leftmargin=*]
+
+\item
+\[
+f^*(y)=\sup_x\,\bigl(y^Tx-\|x\|_1\bigr)
+\]
+which is going to be $+\infty$ the moment $\exists\, i$ s.t.\ $|y_i|>1$, so we need
+$\|y\|_\infty\le1$; in that case $y^Tx\le\|x\|_1$, therefore $f^*(y)=0$, so:
+\[
+\ans{f^*(y)=\begin{cases}0 & \text{if } \|y\|_\infty\le1,\\ +\infty & \text{else.}\end{cases}}
+\]
+
+\item Taking $z=Ax-b$, the problem is equivalent to
+\[
+\begin{aligned}
+\min_{x,z}\ & \|z\|_2^2+\|x\|_1\\
+\text{s.t. } & z=Ax-b
+\end{aligned}
+\]
+The lagrangian is
+\[
+L(x,z,\lambda)=\|z\|_2^2+\|x\|_1+\lambda^T(Ax-b-z)
+=\bigl(\lambda^TAx+\|x\|_1\bigr)+\|z\|_2^2-\lambda^Tz-\lambda^Tb ,
+\]
+\[
+g(\lambda)=\inf_x\bigl(\lambda^TAx+\|x\|_1\bigr)+\inf_z\bigl(\|z\|_2^2-\lambda^Tz\bigr)-\lambda^Tb .
+\]
+For the $x$ term,
+$\inf_x\bigl(\lambda^TAx+\|x\|_1\bigr)=-\sup_x\bigl((-A^T\lambda)^Tx-\|x\|_1\bigr)=-f^*(-A^T\lambda)$,
+so by 1) we need $\|A^T\lambda\|_\infty\le1$ (and then it is $0$). To find
+$\inf_z\|z\|_2^2-\lambda^Tz$ we derive
+$d(z)=\|z\|_2^2-\lambda^Tz\ \Rightarrow\ \nabla d(z)=2z-\lambda\ \Rightarrow\ z=\frac{\lambda}{2}$
+is the critical point, and is a minimum ($\nabla^2d(z)=2I\succ0$), so
+\[
+\inf_z\|z\|_2^2-\lambda^Tz=\frac{\|\lambda\|_2^2}{4}-\frac{\|\lambda\|_2^2}{2}=-\frac{\|\lambda\|_2^2}{4},
+\]
+then
+\[
+g(\lambda)=\begin{cases}-\dfrac{\|\lambda\|_2^2}{4}-\lambda^Tb & \text{if } \|A^T\lambda\|_\infty\le1,\\[2mm] -\infty & \text{else,}\end{cases}
+\]
+and the dual of (RLS) is
+\[
+\ans{\begin{aligned}
+\max_\lambda\ & -\tfrac14\|\lambda\|_2^2-b^T\lambda\\
+\text{s.t. } & \|A^T\lambda\|_\infty\le1 .
+\end{aligned}}
+\]
+
+\end{enumerate}
+
+%======================================================================
+\section*{Exercise 3 -- Data Separation}
+
+\begin{enumerate}[leftmargin=*]
+
+\item The idea stems from the fact that
+\[
+\max(x,y)=\min_t\{t \ \text{s.t.}\ t\ge x \text{ and } t\ge y\},
+\]
+therefore substituting in (Sep.~1):
+\begin{align*}
+&\min_\omega\ \frac1n\sum_{i=1}^n\min_{z_i}\bigl\{z_i \ \text{s.t.}\ z_i\ge0 \text{ and } z_i\ge1-y_i(\omega^Tx_i)\bigr\}+\frac\tau2\|\omega\|_2^2\\
+={}&\min_{\omega,z}\ \frac1n\sum_{i=1}^nz_i+\frac\tau2\|\omega\|_2^2
+\quad\text{s.t. } z_i\ge0,\ z_i\ge1-y_i(\omega^Tx_i)\ \ \forall i .
+\end{align*}
+Dividing the objective by $\tau>0$, which does not change the minimizers, we get exactly (Sep.~2).
+\ans{So (Sep.~2) solves (Sep.~1).}
+
+\item
+\begin{align*}
+L(\omega,z,\lambda,\pi)&=\frac1{n\tau}\one^Tz+\frac12\|\omega\|_2^2+\sum_i\lambda_i\bigl(1-y_i\omega^Tx_i-z_i\bigr)-\pi^Tz\\
+&=\Bigl(\frac12\|\omega\|_2^2-\omega^T\Bigl(\sum_i\lambda_iy_ix_i\Bigr)\Bigr)+\Bigl(\frac1{n\tau}\one-\lambda-\pi\Bigr)^Tz+\one^T\lambda ,
+\end{align*}
+\[
+g(\lambda,\pi)=\inf_{\omega,z}L(\omega,z,\lambda,\pi).
+\]
+For the $\omega$ term we derive and get $\omega-\sum_i\lambda_iy_ix_i=0$, then
+$\omega=\sum_i\lambda_ix_iy_i$, so $\inf_\omega=-\frac12\bigl\|\sum_i\lambda_ix_iy_i\bigr\|_2^2$.
+For $z$ it will be $-\infty$ unless $\frac1{n\tau}\one-\lambda-\pi=0$, then:
+\[
+g(\lambda,\pi)=\begin{cases}\one^T\lambda-\frac12\bigl\|\sum_i\lambda_ix_iy_i\bigr\|_2^2 & \text{if } \frac1{n\tau}\one-\lambda-\pi=0,\\ -\infty & \text{else,}\end{cases}
+\]
+so the dual is
+\[
+\begin{aligned}
+\max_{\lambda,\pi}\ & \one^T\lambda-\frac12\Bigl\|\sum_i\lambda_ix_iy_i\Bigr\|_2^2\\
+\text{s.t. } & \lambda+\pi=\frac1{n\tau}\one,\quad \lambda,\pi\ge0 .
+\end{aligned}
+\]
+As $\pi$ does not appear in the objective, $\pi=\frac1{n\tau}\one-\lambda$, and $\pi\ge0$ becomes
+$\lambda\le\frac1{n\tau}\one$, so we can remove $\pi$:
+\[
+\ans{\begin{aligned}
+\max_{\lambda}\ & \one^T\lambda-\frac12\Bigl\|\sum_i\lambda_ix_iy_i\Bigr\|_2^2\\
+\text{s.t. } & 0\le\lambda_i\le\frac1{n\tau},\quad i=1,\dots,n .
+\end{aligned}}
+\]
+
+\end{enumerate}
+
+%======================================================================
+\section*{Optional Exercise 4 -- Robust linear programming}
+
+Here $x\in\R^n$, $C\in\R^{n\times m}$, $d\in\R^m$. Fix $x$ and consider the LP (in the variable $a$)
+\[
+\begin{aligned}
+\max_a\ & a^Tx\\
+\text{s.t. } & C^Ta\le d .
+\end{aligned}
+\]
+Its lagrangian, with $z\ge0$ the multiplier of $C^Ta\le d$ (minus sign since we maximize), is
+\[
+L(a,z)=a^Tx-z^T(C^Ta-d)=(x-Cz)^Ta+d^Tz ,
+\]
+and
+\[
+g(z)=\sup_aL(a,z)=\begin{cases}d^Tz & \text{if } Cz=x,\\ +\infty & \text{else.}\end{cases}
+\]
+So the dual problem is
+\[
+\begin{aligned}
+\min_z\ & d^Tz\\
+\text{s.t. } & Cz=x,\quad z\ge0 .
+\end{aligned}
+\]
+Since $\mathcal P$ is nonempty, the primal is feasible, so by strong duality for LPs
+\[
+\sup_{a\in\mathcal P}a^Tx=\min\{d^Tz \mid Cz=x,\ z\ge0\},
+\]
+where the minimum is attained whenever it is finite (and both sides are $+\infty$ when the dual is
+infeasible). Now:
+
+\begin{itemize}
+\item If $x$ is feasible for the robust LP, $\sup_{a\in\mathcal P}a^Tx\le b<+\infty$, so there exists
+$z\ge0$ with $Cz=x$ and $d^Tz=\sup_{a\in\mathcal P}a^Tx\le b$. Hence $(x,z)$ is feasible for the
+reformulated LP (the one with constraints $d^Tz\le b$, $Cz=x$, $z\ge0$).
+\item Conversely, if $d^Tz\le b$, $Cz=x$, $z\ge0$, then for every $a\in\mathcal P$ (weak duality)
+\[
+a^Tx=a^TCz=(C^Ta)^Tz\le d^Tz\le b ,
+\]
+using $z\ge0$ and $C^Ta\le d$. So $\sup_{a\in\mathcal P}a^Tx\le b$.
+\end{itemize}
+Both problems have the same objective $c^Tx$ and the same set of feasible $x$, so
+\ans{the robust LP is equivalent to}
+\[
+\ans{\begin{aligned}
+\min\ & c^Tx\\
+\text{s.t. } & d^Tz\le b\\
+& Cz=x\\
+& z\ge0 .
+\end{aligned}}
+\]
+
+%======================================================================
+\section*{Optional Exercise 5 -- Boolean LP}
+
+Write $a_i\in\R^m$ for the $i$-th column of $A$, so that $(A^T\mu)_i=a_i^T\mu$.
+
+\begin{enumerate}[leftmargin=*]
+
+\item We write the constraints as $x_i^2-x_i=0$, with multipliers $\nu_i\in\R$, and $\mu\ge0$ for
+$Ax\le b$:
+\begin{align*}
+L(x,\mu,\nu)&=c^Tx+\mu^T(Ax-b)+\sum_{i=1}^n\nu_i(x_i^2-x_i)\\
+&=\sum_{i=1}^n\Bigl(\nu_ix_i^2+(c_i+a_i^T\mu-\nu_i)x_i\Bigr)-b^T\mu .
+\end{align*}
+The infimum over $x$ separates in the $x_i$. Each term is a one-dimensional quadratic:
+\begin{itemize}
+\item if $\nu_i<0$ it goes to $-\infty$;
+\item if $\nu_i=0$ it is $0$ when $c_i+a_i^T\mu=0$ and $-\infty$ otherwise;
+\item if $\nu_i>0$ the minimum is at $x_i=-\frac{c_i+a_i^T\mu-\nu_i}{2\nu_i}$ and equals
+$-\frac{(c_i+a_i^T\mu-\nu_i)^2}{4\nu_i}$.
+\end{itemize}
+So, for $\nu>0$,
+\[
+g(\mu,\nu)=-b^T\mu-\frac14\sum_{i=1}^n\frac{(c_i+a_i^T\mu-\nu_i)^2}{\nu_i},
+\]
+and the dual is $\max_{\mu\ge0,\,\nu\ge0}g(\mu,\nu)$ (the case $\nu_i=0$ only gives a finite value
+when $c_i+a_i^T\mu=0$, where it is the limit of the formula as $\nu_i\to0$).
+
+To keep only $\mu$, for fixed $\mu$ we maximize over each $\nu_i$ separately. By the hint with
+$y=\nu_i$ and $c_i+a_i^T\mu$ in place of $b+a^Tx$,
+\[
+\sup_{\nu_i\ge0}\Bigl(-\frac{(c_i+a_i^T\mu-\nu_i)^2}{4\nu_i}\Bigr)=\frac14\cdot4\min\{0,\,c_i+a_i^T\mu\}=\min\{0,\,c_i+a_i^T\mu\}.
+\]
+Hence the Lagrangian relaxation is
+\[
+\ans{\begin{aligned}
+\max_{\mu}\ & -b^T\mu+\sum_{i=1}^n\min\{0,\,c_i+a_i^T\mu\}\\
+\text{s.t. } & \mu\ge0 .
+\end{aligned}}
+\]
+
+\item We derive the dual of the LP relaxation (2). With multipliers $\mu\ge0$ for $Ax\le b$,
+$u\ge0$ for $x\le\one$ and $v\ge0$ for $-x\le0$:
+\[
+L(x,\mu,u,v)=c^Tx+\mu^T(Ax-b)+u^T(x-\one)-v^Tx=(c+A^T\mu+u-v)^Tx-b^T\mu-\one^Tu .
+\]
+It is linear in $x$, so $g$ is $-\infty$ unless $c+A^T\mu+u-v=0$, and the dual is
+\[
+\begin{aligned}
+\max_{\mu,u,v}\ & -b^T\mu-\one^Tu\\
+\text{s.t. } & c+A^T\mu+u-v=0,\quad \mu,u,v\ge0 .
+\end{aligned}
+\]
+$v$ does not appear in the objective, so we eliminate it: $v=c+A^T\mu+u\ge0$, i.e.\
+$u_i\ge-(c_i+a_i^T\mu)$. For fixed $\mu$, maximizing $-\one^Tu$ means taking each $u_i$ as small as
+possible: $u_i=\max\{0,\,-(c_i+a_i^T\mu)\}$, so
+\[
+-\one^Tu=-\sum_{i=1}^n\max\{0,\,-(c_i+a_i^T\mu)\}=\sum_{i=1}^n\min\{0,\,c_i+a_i^T\mu\}.
+\]
+So the dual of the LP relaxation is
+\[
+\max_{\mu\ge0}\ -b^T\mu+\sum_{i=1}^n\min\{0,\,c_i+a_i^T\mu\},
+\]
+which is exactly the Lagrangian relaxation of 1. This dual is always feasible ($\mu=0$,
+$u=\max\{0,-c\}$), so by strong duality for LPs its optimal value equals the optimal value of the
+LP relaxation (2) (both are $+\infty$ if (2) is infeasible). Therefore \ans{the lower bounds given by
+the Lagrangian relaxation and by the LP relaxation are the same.}
+
+\end{enumerate}
+
+\end{document}
