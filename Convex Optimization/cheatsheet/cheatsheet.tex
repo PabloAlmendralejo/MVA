@@ -1,0 +1,345 @@
+% ============================================================
+%  Cheat sheet  -  Convex Optimization (MVA, d'Aspremont)
+%  Cara 1: TODOS los ejemplos de las diapositivas (L1 Sets, L2 Functions/Problems, L3 Duality)
+%  Cara 2: receta de duales + ejercicios de examen que vienen del libro + referencia
+%  [16,19,..] = años de examen en los que ha caído algo casi igual
+% ============================================================
+\documentclass[a4paper]{article}
+\usepackage[margin=3mm]{geometry}
+\pagestyle{empty}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{multicol}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumitem}
+\usepackage{mathptmx}
+
+\setlength{\columnsep}{1.2mm}
+\setlength{\columnseprule}{0.15pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist{nosep,leftmargin=2.6mm,labelsep=0.6mm,label=\textbullet,topsep=0pt}
+\linespread{0.88}
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{0.5pt}\setlength{\belowdisplayskip}{0.5pt}%
+  \setlength{\abovedisplayshortskip}{0pt}\setlength{\belowdisplayshortskip}{0pt}%
+  \thinmuskip=2mu \medmuskip=2.5mu \thickmuskip=3mu}
+
+\newcommand{\sect}[1]{\par\vspace{0.6pt}%
+  {\setlength{\fboxsep}{0.5pt}\colorbox{NavyBlue!85}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \color{white}\bfseries\fontsize{6.6}{7.1}\selectfont\strut #1}}}\par}
+\newcommand{\ex}[1]{\par\vspace{0.3pt}%
+  {\setlength{\fboxsep}{0.4pt}\colorbox{gray!22}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \bfseries\strut$\triangleright$\,#1}}}\par}
+\newcommand{\tb}[1]{\par\vspace{0.3pt}%
+  {\setlength{\fboxsep}{0.4pt}\colorbox{Cyan!28}{\parbox{\dimexpr\linewidth-2\fboxsep}{%
+    \bfseries\strut$\blacksquare$\,#1}}}\par}
+\newcommand{\sub}[1]{\textbf{\color{BrickRed}#1}\ }
+\newcommand{\fq}[1]{}
+\newcommand{\pg}[1]{}
+\newcommand{\herr}[1]{{\color{NavyBlue}\itshape(#1)}}
+\newcommand{\ad}[1]{{\color{Plum}\textbf{Variante:} #1}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Spp}{\mathbf{S}^n_{++}}
+\newcommand{\Sp}{\mathbf{S}^n_{+}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\bmat}[1]{\begin{psmallmatrix}#1\end{psmallmatrix}}
+
+\begin{document}
+\fontsize{6}{6.6}\selectfont
+\begin{multicols*}{4}
+\raggedright
+
+% ############################################################
+\sect{L1. CONJUNTOS (diapos Lecture 1)}
+{\setlength{\fboxsep}{0.4pt}\colorbox{Cyan!28}{\bfseries$\blacksquare$ TEORÍA}} \ {\setlength{\fboxsep}{0.4pt}\colorbox{gray!22}{\bfseries$\triangleright$ EJEMPLO / EJERCICIO}}
+\tb{Bola y elipsoide \pg{34}}
+$B=\{x_c+ru:\nrm{u}_2\le1\}$; elipsoide $\{(x-x_c)^TP^{-1}(x-x_c)\le1\}=\{x_c+Au:\nrm{u}_2\le1\}$, $A=P^{1/2}$, $P\succ0$. Convexos: imagen afín de la bola unidad.
+$\sup_{x\in E}c^Tx=c^Tx_c+\nrm{A^Tc}_2$ \herr{$c^TAu\le\nrm{A^Tc}\nrm{u}$, CS; igualdad en $u=A^Tc/\nrm{A^Tc}$}. Equivalencia: $x=x_c+Au\Rightarrow(x-x_c)^TP^{-1}(x-x_c)=u^TA^TP^{-1}Au=\nrm{u}^2$ con $P=AA^T$. Semiejes: $\sqrt{\lambda_i(P)}$ en las direcciones de los autovectores. \sub{Cono de norma} $\{(x,t):\nrm{x}\le t\}$ conv.; con $\nrm{\cdot}_2$ es el cono de 2º orden (SOC).
+\tb{Poliedro \pg{36} / Cono PSD \pg{37}}
+$\{Ax\preceq b,Cx=d\}$ = $\cap$ semiespacios e hiperplanos. Semiespacio conv.: $a^T(\theta x+(1-\theta)y)=\theta a^Tx+(1-\theta)a^Ty\le b$.
+$\Sp=\bigcap_z\{X:z^TXz\ge0\}$: $\cap$ de semiespacios (lineales en $X$) $\Rightarrow$ cono conv. \herr{$X,Y\succeq0$, $\theta_i\ge0$: $z^T(\theta_1X+\theta_2Y)z\ge0$.} $\bmat{x&y\\y&z}\succeq0\Leftrightarrow x,z\ge0$, $xz\ge y^2$ (frontera = cono, no poliedro). $n=3$: \emph{todos} los menores principales $\ge0$.
+\ex{Intersección infinita \pg{39}}
+$S=\{x\in\R^m:|p(t)|\le1\ \forall|t|\le\pi/3\}$, $p(t)=\sum_kx_k\cos kt$. Para cada $t$ fijo, $-1\le\sum_kx_k\cos kt\le1$ es una losa (lineal en $x$) $\Rightarrow S=\cap_t$ losas, conv. \sub{Patrón:} ``para todo $t$'' + restricción lineal en $x$ $\Rightarrow$ intersección de semiespacios $\Rightarrow$ conv.\ (igual: $\Sp$, polinomios $\ge0$, LP robusto).
+\ex{LMI y cono hiperbólico \pg{40} \fq{19,20,21,22}}
+\textbf{LMI} $\{x:x_1A_1+..+x_mA_m\preceq B\}$: preimagen de $\Sp$ por $x\mapsto B-\sum x_iA_i$ (afín) $\Rightarrow$ conv. \herr{Directo: $z^T(B-\sum x_iA_i)z\ge0$ es lineal en $x$ para cada $z$: $\cap$ de semiespacios.}\\
+\textbf{Hiperbólico} $\{x:x^TPx\le(c^Tx)^2,\ c^Tx\ge0\}$, $P\succeq0$: $P=V^TV$, $\nrm{Vx}_2^2\le(c^Tx)^2$ con $c^Tx\ge0\Leftrightarrow\nrm{Vx}_2\le c^Tx$ = preimagen del SOC por $x\mapsto(Vx,c^Tx)$. \herr{$\Rightarrow$: raíz creciente en $\R_+$. $\Leftarrow$: $\nrm{Vx}\le c^Tx$ fuerza $c^Tx\ge0$; elevar al cuadrado.} ¡Sin $c^Tx\ge0$ son dos conos opuestos (no conv.)!
+\sub{Afín:} imagen y preimagen de conv.\ son conv.\ (escalado, traslación, proyección, suma $S_1+S_2$).
+\tb{Perspectiva y lineal-fraccional \pg{41-42}}
+\textbf{Perspectiva} $P(x,t)=x/t$, $t>0$ (divide por la última coordenada). \textbf{Lineal-fraccional} $f(x)=\frac{Ax+b}{c^Tx+d}$ en $\{c^Tx+d>0\}$: es $P$ aplicada a la afín $x\mapsto(Ax+b,\,c^Tx+d)$. \textbf{Resultado:} $C$ conv.\ $\Rightarrow$ $P(C)$, $P^{-1}(C)$, $f(C)$, $f^{-1}(C)$ conv. Es decir, además de las afines, estas dos aplicaciones (no lineales) también conservan conjuntos convexos. \herr{Por qué: $P$ manda segmentos a segmentos: $P(\theta(x,t)+(1-\theta)(y,s))=\mu\frac xt+(1-\mu)\frac ys$ con $\mu=\frac{\theta t}{\theta t+(1-\theta)s}\in[0,1]$; si $\theta$ recorre $[0,1]$, $\mu$ también.} Ojo: es para \emph{conjuntos}; para funciones lo análogo es $tf(x/t)$. Se usa para pasar cocientes a LP ($y=\frac x{e^Tx+f}$, $z=\frac1{e^Tx+f}$).
+\tb{Conos propios y desig.\ generalizadas \pg{43-45}}
+Propio: cerrado, interior $\ne\emptyset$, sin rectas ($\R^n_+$, $\Sp$, polinomios $\ge0$ en $[0,1]$). $x\preceq_Ky\Leftrightarrow y-x\in K$; se suma y escala como $\le$, pero no es orden total. Mínimo: $x\preceq_Ky$ $\forall y\in S$; minimal: $y\preceq_Kx\Rightarrow y=x$.
+\tb{Hiperplanos y conos duales \pg{46-49}}
+\textbf{Separación:} $C,D$ conv.\ disjuntos $\Rightarrow\exists a\ne0,b$: $a^Tx\le b$ en $C$, $\ge b$ en $D$. \textbf{Soporte:} $C$ conv.\ $\Rightarrow$ hiperplano soporte en todo punto frontera.\\
+$K^*=\{y:y^Tx\ge0\ \forall x\in K\}$. $(\R^n_+)^*=\R^n_+$; $(\Sp)^*=\Sp$ \herr{$\Leftarrow$: $\tr XY=\sum\lambda_iq_i^TYq_i\ge0$; $\Rightarrow$: si $z^TYz<0$, $X=zz^T$ da $<0$}; SOC autodual \herr{CS: $x^Ty\ge-\nrm{x}\nrm{y}\ge-ts$}; $\{\nrm{x}_1\le t\}^*=\{\nrm{y}_\infty\le s\}$; \herr{$x^Ty+ts\ge-\nrm{x}_1\nrm{y}_\infty+ts\ge-ts+ts=0$ (Hölder); recíproco: $x=\mp te_i$ en la coordenada máxima.} en general $\{\nrm{x}\le t\}^*=\{\nrm{y}_*\le s\}$.
+
+% ############################################################
+\sect{L2a. FUNCIONES CONVEXAS (diapos Lecture 2)}
+\tb{En $\R$ \pg{5} y normas \pg{6}}
+Conv.: $e^{ax}$ ($f''=a^2e^{ax}$); $x^\alpha$ en $\R_{++}$, $\alpha\ge1$ ó $\le0$ ($f''=\alpha(\alpha-1)x^{\alpha-2}$); $|x|^p$, $p\ge1$; $x\log x$ ($f''=1/x$). Cónc.: $x^\alpha$, $0\le\alpha\le1$; $\log x$. Afín: ambas. \herr{Truco 1D: signo de $f''$ en todo el dominio; si cambia de signo, ni conv.\ ni cónc.\ (ej.\ $x^3$).}\\
+Normas conv. $\nrm{X}_2=\sigma_{\max}=\sup_{\nrm{u}=\nrm{v}=1}u^TXv$ (sup de lineales). Igual $\nrm{x}=\sup_{\nrm{y}_*\le1}y^Tx$ (norma = sup de lineales). \herr{$\nrm{\theta x+(1-\theta)y}\le\theta\nrm{x}+(1-\theta)\nrm{y}$}. $\tr(A^TX)+b$ afín.
+\ex{Restricción a una recta: $\log\det$ cóncava \pg{7} \fq{16,21,25}}
+$f$ conv.\ $\Leftrightarrow g(t)=f(X+tV)$ conv.\ $\forall X\in\dom,V$.\\
+$X+tV=X^{1/2}(I+tM)X^{1/2}$, $M=X^{-1/2}VX^{-1/2}$, autovalores $\lambda_i$:\\
+$g(t)=\log\det X+\log\det(I+tM)=\log\det X+\sum_i\log(1+t\lambda_i)$ \herr{$\det$ multiplicativo, $\det(I+tM)=\prod(1+t\lambda_i)$}; $g'=\sum\frac{\lambda_i}{1+t\lambda_i}$, $g''=-\sum\frac{\lambda_i^2}{(1+t\lambda_i)^2}\le0$. ¿Por qué basta? $V$ arbitraria $\Rightarrow$ todas las rectas por $X$; $X$ arbitrario $\Rightarrow$ todas las rectas.\\
+\sub{Plantilla:} (1) sacar $X^{1/2}$ a ambos lados; (2) diagonalizar $M$ (simétrica, $\lambda_i$ reales, $1+t\lambda_i>0$); (3) $f$ se vuelve suma/producto de funciones escalares de $1+t\lambda_i$; (4) derivar 2 veces.\\
+\ad{$\tr X^{-1}$ y $(\det X)^{1/n}$: misma descomposición (abajo, ejercicios de convexidad).}
+\tb{1er y 2º orden \pg{9-10}}
+$f(y)\ge f(x)+\nabla f(x)^T(y-x)$ $\Leftrightarrow$ conv. (la tangente es un minorante global: información local $\Rightarrow$ global; si $\nabla f(x)=0$, $x$ es mín.\ global). $\nabla^2f\succeq0\Leftrightarrow$ conv.; \herr{1D: $f''\ge0$; $n$-D: $v^T\nabla^2fv=\frac{d^2}{dt^2}f(x+tv)\ge0$, o sea restringir a rectas.} $\nabla^2f\succ0\Rightarrow$ estrict.\ conv.\ (no recíproco: $x^4$).
+\ex{Cuadráticas \pg{11}}
+$\frac12x^TPx+q^Tx+r$: $\nabla=Px+q$, $\nabla^2=P$: conv.\ $\Leftrightarrow P\succeq0$. \herr{Si $v^TPv<0$, $f(x+tv)$ es una parábola cóncava en $t$.} $P\succ0$: estrict.\ conv., mín.\ $x=-P^{-1}q$. $\nrm{Ax-b}_2^2$: $\nabla=2A^T(Ax-b)$, $\nabla^2=2A^TA\succeq0$ siempre.
+\ex{Cuadrático sobre lineal $x^2/y$ \pg{11} \fq{21}}
+$\nabla^2f=\frac2{y^3}\bmat{y^2&-xy\\-xy&x^2}=\frac2{y^3}\bmat{y\\-x}\bmat{y\\-x}^T\succeq0$ si $y>0$ (rango 1). \herr{$f_{xx}=2/y$, $f_{xy}=-2x/y^2$, $f_{yy}=2x^2/y^3$.} \ad{$x^Tx/y$: $\nabla^2=\frac2y\bmat{I\\-x^T/y}\bmat{I\\-x^T/y}^T\succeq0$ \herr{$\nabla_{xx}=\frac2yI$, $\nabla_{xy}=-\frac{2x}{y^2}$, $\partial_{yy}=\frac{2x^Tx}{y^3}$}; o perspectiva de $x^Tx$. $x^TY^{-1}x=\sup_z(2z^Tx-z^TYz)$: sup de afines en $(x,Y)$ $\Rightarrow$ conv.}
+\ex{Log-sum-exp \pg{12}}
+$f=\log\sum e^{x_k}$, $z_k=e^{x_k}$: $\nabla f=\frac z{1^Tz}$, $\nabla^2f=\frac{\mathrm{diag}(z)}{1^Tz}-\frac{zz^T}{(1^Tz)^2}$.\\
+$v^T\nabla^2fv=\frac{(\sum z_kv_k^2)(\sum z_k)-(\sum v_kz_k)^2}{(\sum z_k)^2}\ge0$ por CS: $(\sum\sqrt{z_k}\cdot\sqrt{z_k}v_k)^2\le\sum z_k\sum z_kv_k^2$. \herr{$\partial_i f=\frac{z_i}{1^Tz}$, $\partial_{ij}f=\frac{\delta_{ij}z_i}{1^Tz}-\frac{z_iz_j}{(1^Tz)^2}$.} Aprox.\ suave de $\max_kx_k$: $\max x_k\le f\le\max x_k+\log n$. \ad{conjugada: $\sup y^Tx-f$; $y_k<0$: $x=-se_k$ $\to\infty$; $1^Ty\ne1$: $x=s1$ $\to\infty$; si $y\succ0$, $1^Ty=1$: $y=\nabla f$, $x_k=\log y_k$: $f^*=\sum y_k\log y_k$ (entropía en el símplex).}
+\ex{Media geométrica cóncava \pg{12}}
+$f=(\prod x_k)^{1/n}$ en $\R^n_{++}$: $\partial_if=\frac f{nx_i}$, $\partial_{ij}f=\frac f{n^2x_ix_j}$ ($i\ne j$), $\partial_{ii}f=\frac f{n^2x_i^2}-\frac f{nx_i^2}$:\\
+$\nabla^2f=-\frac f{n^2}\big(n\,\mathrm{diag}(1/x_i^2)-qq^T\big)$, $q_i=1/x_i$.\\
+$v^T\nabla^2fv=-\frac f{n^2}\big(n\sum a_i^2-(\sum a_i)^2\big)\le0$, $a_i=v_i/x_i$ (misma estructura que LSE: diagonal menos rango 1; CS la controla) \herr{CS: $(\sum a_i\cdot1)^2\le n\sum a_i^2$}.
+\tb{Epígrafe, sublevel, Jensen \pg{13-14}}
+$f$ conv.\ $\Leftrightarrow\mathrm{epi}f=\{(x,t):f(x)\le t\}$ conv. Sublevel $\{f\le\alpha\}$ conv.\ si $f$ conv.\ (recíproco falso). Jensen $f(\mathbf Ez)\le\mathbf Ef(z)$. \herr{$(x,t),(y,s)\in\mathrm{epi}$: $f(\theta x+(1-\theta)y)\le\theta f(x)+(1-\theta)f(y)\le\theta t+(1-\theta)s$.}
+\tb{Suma, afín, máximo \pg{16-17} \fq{19,22}}
+$\alpha f$ ($\alpha\ge0$), $f_1+f_2$, $f(Ax+b)$ conv. \herr{$f(A(\theta x+(1-\theta)y)+b)=f(\theta(Ax+b)+(1-\theta)(Ay+b))$.} Barrera $-\sum\log(b_i-a_i^Tx)$: $-\log$ conv.\ $\circ$ afín. ($\dom=\{a_i^Tx<b_i\}$, interior del poliedro.) $\nrm{Ax+b}$.\\
+$\max_if_i$ conv.: $\max_i(a_i^Tx+b_i)$ (lineal a trozos). \herr{$\mathrm{epi}\max_if_i=\cap_i\mathrm{epi}f_i$.} ¡El $\min$ de convexas no es conv.!\\
+\textbf{Suma de las $r$ mayores:} $x_{[1]}+..+x_{[r]}=\max\{x_{i_1}+..+x_{i_r}:i_1<..<i_r\}$: máx.\ de $\binom nr$ lineales. \ad{con pesos $\alpha_1\ge..\ge\alpha_r\ge0$: Abel (ver ejercicios de convexidad).}
+\tb{Supremo \pg{18}}
+$f(x,y)$ conv.\ en $x$ $\forall y\in A$ $\Rightarrow\sup_{y\in A}f(x,y)$ conv.\ ($A$ cualquiera). Soporte $S_C(x)=\sup_{y\in C}y^Tx$; punto más lejano $\sup_{y\in C}\nrm{x-y}$; $\lambda_{\max}(X)=\sup_{\nrm{y}_2=1}y^TXy$ (lineal en $X$). \herr{Prueba: $\mathrm{epi}(\sup_yf_y)=\cap_y\mathrm{epi}f_y$, intersección de convexos.} \sub{Patrón:} si $f$ se escribe como $\sup$ de algo lineal/convexo en $x$, ya está.
+\tb{Composición \pg{19-20} (clave en convexidad)}
+\textbf{Escalar} $f=h(g(x))$: mirar (a) curvatura de $h$, (b) monotonía de $h$, (c) curvatura de $g$:
+\begin{itemize}
+\item $h$ conv.\ \textbf{no decr.}, $g$ \textbf{conv.}\ $\Rightarrow f$ conv.\ (ej.\ $e^{g}$; $g^p$ con $g\ge0$, $p\ge1$).
+\item $h$ conv.\ \textbf{no crec.}, $g$ \textbf{cónc.}\ $\Rightarrow f$ conv.\ (ej.\ $1/g$, $-\log g$, con $g>0$).
+\item $h$ cónc.\ no decr., $g$ cónc.\ $\Rightarrow f$ cónc.\ (ej.\ $\log g$, $\sqrt g$). $h$ cónc.\ no crec., $g$ conv.\ $\Rightarrow f$ cónc.
+\item $g$ \textbf{afín} $\Rightarrow f$ hereda la curvatura de $h$, sin pedir monotonía.
+\end{itemize}
+\textbf{Por qué:} $f''=h''(g)\,g'^2+h'(g)\,g''$: el 1er término tiene el signo de $h''$; el 2º el de $h'\cdot g''$ (no decr.\ $\times$ conv.\ $\ge0$; no crec.\ $\times$ cónc.\ $\ge0$). \herr{Sin derivadas: $h(g(\theta x+(1-\theta)y))\le h(\theta g(x)+(1-\theta)g(y))\le\theta h(g(x))+(1-\theta)h(g(y))$: 1ª por $g$ conv.\ y $h$ no decr., 2ª por $h$ conv.}\\
+\textbf{Vectorial} $f=h(g_1(x),..,g_k(x))$, $h$ conv.: \emph{para cada argumento $i$} hace falta: $h$ no decr.\ en $u_i$ y $g_i$ conv.; ó $h$ no crec.\ en $u_i$ y $g_i$ cónc.; ó $g_i$ afín. ($f''=g'^T\nabla^2h\,g'+\nabla h^Tg''$.) Ej.: $\log\sum e^{g_i}$ conv.\ ($g_i$ conv.; LSE conv.\ y creciente en cada $u_i$); $\sum\log g_i$ cónc.\ ($g_i$ cónc.\ $>0$); $\max_ig_i$.\\
+\textbf{Monotonía extendida:} se mira en $\tilde h$ ($+\infty$ fuera de $\dom h$ si $h$ conv.). $1/u$ en $\R_{++}$: $\tilde h$ no crec.\ \checkmark. $u^2$ en $\R$ no es monótona: para $g^2$ usar $h(u)=(u_+)^2$ (no decr.) y $g\ge0$.\\
+\textbf{Plantilla:} (1) separar $h$ exterior y $g_i$ interiores; (2) curvatura + monotonía de $h$ en su dominio; (3) curvatura de cada $g_i$ (y signo, si $\dom h$ lo exige); (4) citar la regla. Si ningún caso encaja, \emph{no concluye}: Hessiana o recta.\\
+\textbf{Ej.\ resuelto:} $-\log(t^2-\nrm{x}^2)=-\log t-\log(t-\nrm{x}^2/t)$: $t-\nrm{x}^2/t$ cónc.\ y $>0$, $-\log$ conv.\ no crec.\ $\Rightarrow$ conv. \textbf{No concluye:} $(x^2-1)^2$ ($u^2$ no monót.), $e^{-x^2}$ ($e^u$ crec.\ pero $-x^2$ cónc.).
+\tb{Minimización: Schur \pg{21} \fq{19,22}}
+$f(x,y)$ conjuntamente conv., $C$ conv.\ $\Rightarrow\inf_{y\in C}f(x,y)$ conv.\\
+$f=x^TAx+2x^TBy+y^TCy$, $\bmat{A&B\\B^T&C}\succeq0$, $C\succ0$: $\nabla_y=2B^Tx+2Cy=0\Rightarrow y=-C^{-1}B^Tx$,\\
+$g(x)=x^T(A-BC^{-1}B^T)x$ conv.\ $\Rightarrow$ Schur $A-BC^{-1}B^T\succeq0$. \herr{Una forma cuadrática $x^TSx$ es conv.\ $\Leftrightarrow S\succeq0$.} \ad{$\inf_v$ con $A\succ0$ da $u^T(C-BA^{-1}B^T)u$.} \sub{Schur $\leftrightarrow$ LMI:} $Y\succ0$: $\bmat{Y&x\\x^T&t}\succeq0\Leftrightarrow t-x^TY^{-1}x\ge0$ $\Rightarrow$ $\{x^TY^{-1}x\le t\}$ es LMI.\\
+$\mathrm{dist}(x,S)=\inf_{y\in S}\nrm{x-y}$ conv.\ si $S$ conv.\ ($\nrm{x-y}$ conj.\ conv.). \herr{Prueba: $y_1,y_2$ $\epsilon$-óptimos; $g(\theta x_1+(1-\theta)x_2)\le f(\theta x_1+..,\theta y_1+..)\le\theta f(x_1,y_1)+(1-\theta)f(x_2,y_2)\le\theta g(x_1)+(1-\theta)g(x_2)+\epsilon$.} ¡$f$ tiene que ser \emph{conjuntamente} conv.\ en $(x,y)$!
+\tb{Perspectiva \pg{22}}
+$g(x,t)=tf(x/t)$, $t>0$: conv.\ si $f$ conv. \herr{$(x,t,s)\in\mathrm{epi}\,g\Leftrightarrow f(x/t)\le s/t\Leftrightarrow(x/t,s/t)\in\mathrm{epi}f$: preimagen de conv.\ por perspectiva.} Ej.: $x^Tx/t$; $-\log$ $\to$ entropía relativa $t\log t-t\log x$ (y KL); $(c^Tx+d)f\big(\frac{Ax+b}{c^Tx+d}\big)$ conv.\ (perspectiva $\circ$ afín).
+\tb{Conjugada \pg{23-24} \fq{20,21}}
+$f^*(y)=\sup_x(y^Tx-f(x))$: conv.\ siempre (sup de afines en $y$). Fenchel: $f(x)+f^*(y)\ge x^Ty$. $f^{**}=f$ si $f$ conv.\ cerrada. Geometría: $-f^*(y)$ = ordenada en el origen de la tangente de pendiente $y$.\\
+\textbf{$-\log x$:} $\sup_{x>0}(xy+\log x)$. $y\ge0$: $x\to\infty$, $+\infty$. $y<0$: $y+1/x=0$, $x=-1/y$: $\boxed{-1-\log(-y)}$.\\
+\textbf{$\frac12x^TQx$}, $Q\succ0$: $y-Qx=0$, $x=Q^{-1}y$: $\boxed{\frac12y^TQ^{-1}y}$.\\
+\sub{Receta:} (1) $\nabla_x(y^Tx-f)=0\Rightarrow x(y)$; (2) ¿$x(y)\in\dom f$? da $\dom f^*$; (3) fuera: dirección con $y^Tx-f\to\infty$.\\
+\tb{Quasiconvexas \pg{25-27} \fq{16,25}}
+Def.\ en Teoría 1. 1er orden: $f(y)\le f(x)\Rightarrow\nabla f(x)^T(y-x)\le0$. Sumas: no.\\
+Ej.: $\sqrt{|x|}$; $\lceil x\rceil$, $\log x$ quasilineales; \textbf{$x_1x_2$ en $\R^2_{++}$ quasicónc.}: $\{x_1x_2\ge\alpha\}=\{x_2\ge\alpha/x_1\}$ = epígrafe de conv.\ ($\alpha>0$) ó todo ($\alpha\le0$); Hessiana $\bmat{0&1\\1&0}$ indef.\ (ni conv.\ ni cónc.).\\
+\textbf{Lineal-fracc.} $\frac{a^Tx+b}{c^Tx+d}$: $\{\le\alpha\}=\{a^Tx+b\le\alpha(c^Tx+d)\}\cap\dom$ semiesp.; igual $\ge$ $\Rightarrow$ quasilineal.\\
+\textbf{Razón de distancias} $\frac{\nrm{x-a}}{\nrm{x-b}}$ en $\{\nrm{x-a}\le\nrm{x-b}\}$: $\{\le\alpha\}$, $\alpha\le1$: $\nrm{x-a}^2\le\alpha^2\nrm{x-b}^2$ es bola ($\alpha<1$) ó semiesp.\ ($\alpha=1$).\\
+\ad{$p(x)/q(x)$ con $p\ge0$ conv., $q>0$ cónc.: $\{p\le\alpha q\}$ = $\{p-\alpha q\le0\}$, conv.\ $\Rightarrow$ quasiconv.\ (ej.\ $\nrm{Ax-b}_1/(c^Tx+d)$).}
+\tb{Log-cóncavas \pg{28-31}}
+$f>0$, $\log f$ cónc.: $f(\theta x+(1-\theta)y)\ge f(x)^\theta f(y)^{1-\theta}$. Ej.: $x^a$ ($a\ge0$), densidad normal ($\log$ = cte $-$ cuadrática conv.), $\Phi$. Test $f\nabla^2f\preceq\nabla f\nabla f^T$. Producto sí ($\log$ suma), suma no. Log-cónc.\ $\Rightarrow$ quasicónc.
+\ex{$K$-convexidad \pg{32}}
+$X\mapsto X^2$ es $\Sp$-conv.: $z^TX^2z=\nrm{Xz}^2$ conv.\ en $X$ $\forall z$ $\Rightarrow(\theta X+(1-\theta)Y)^2\preceq\theta X^2+(1-\theta)Y^2$.
+
+% ############################################################
+\sect{L2b. PROBLEMAS (diapos Lecture 2)}
+\tb{Definiciones y ejemplos \pg{35-40}}
+$p^*=\infty$ infactible, $-\infty$ no acotado. $1/x$: $p^*=0$ no alcanzado; $-\log x$: $-\infty$; $x\log x$: $x=1/e$, $p^*=-1/e$; $x^3-3x$: local en $x=1$.\\
+Convexo: $f_0,f_i$ conv., igualdades afines. \textbf{Ej.:} $\min x_1^2+x_2^2$ s.t.\ $\frac{x_1}{1+x_2^2}\le0$, $(x_1+x_2)^2=0$: no convexo según la def., pero equivale a $x_1\le0$, $x_1+x_2=0$. \herr{$1+x_2^2>0$ $\Rightarrow$ signo de $x_1$; $(\cdot)^2=0\Leftrightarrow\cdot=0$.} ``Is it convex?'' $\to$ mirar \emph{formulación} y conjunto.
+\tb{Local = global \pg{41}}
+$x$ local (radio $R$), $y$ con $f_0(y)<f_0(x)$: $z=\theta y+(1-\theta)x$, $\theta=\frac R{2\nrm{y-x}}<\frac12$: factible, $\nrm{z-x}=R/2$, $f_0(z)\le\theta f_0(y)+(1-\theta)f_0(x)<f_0(x)$: contradicción.
+\tb{Criterio de optimalidad \pg{42-43}}
+$x$ ópt.\ $\Leftrightarrow\nabla f_0(x)^T(y-x)\ge0$ $\forall y$ factible. Sin restr.: $\nabla f_0=0$. $Ax=b$: $\exists\nu$, $\nabla f_0(x)+A^T\nu=0$. $x\succeq0$: $x\succeq0$, $\nabla f_0(x)\succeq0$, $x_i(\nabla f_0)_i=0$. \herr{$Ax=b$: $y=x+v$, $v\in\mathcal N(A)$ $\Rightarrow\nabla f_0^Tv\ge0$ $\forall v$ (y $-v$) $\Rightarrow\nabla f_0\perp\mathcal N(A)$, es decir $\nabla f_0\in\mathcal R(A^T)$.} Si $\nabla f_0(x)\ne0$ define un hiperplano soporte del conjunto factible en $x$. \herr{Prueba ($\Leftarrow$): 1er orden $f_0(y)\ge f_0(x)+\nabla f_0(x)^T(y-x)\ge f_0(x)$.}
+\tb{Transformaciones equivalentes \pg{44-46}}
+Eliminar $Ax=b$: $x=Fz+x_0$ ($\mathcal R(F)=\mathcal N(A)$). Introducir $y_i=A_ix+b_i$. Holguras $a_i^Tx+s_i=b_i$, $s\succeq0$. \textbf{Epígrafe:} $\min t$ s.t.\ $f_0(x)\le t$. \herr{Válido para \emph{minimizar} conv.\ ($t\ge f_0$) o maximizar cónc.\ ($t\le f_0$); maximizar conv.\ NO es convexo.} Minimizar parcialmente $\tilde f_0(x_1)=\inf_{x_2}f_0(x_1,x_2)$. Todas conservan la convexidad: se usan para que el problema \emph{encaje} en LP/SOCP/SDP o para que el dual no sea trivial.
+\tb{Quasiconvexo por bisección \pg{47-48}}
+$f_0$ quasiconv.: $\{f_0\le t\}=\{\phi_t\le0\}$ con $\phi_t$ conv. Para $t$ fijo, resolver la \emph{factibilidad} convexa $\phi_t(x)\le0$, $f_i\le0$, $Ax=b$: factible $\Rightarrow p^*\le t$ ($u=t$), si no $p^*\ge t$ ($l=t$). Bisección: $\lceil\log_2\frac{u-l}\epsilon\rceil$ iteraciones.
+\ex{LPs: dieta y lineal a trozos \pg{49-50} \fq{19,20,22,25}}
+\herr{Modelar: variables = cantidades; restricciones = requisitos.} Dieta $\min c^Tx$, $Ax\succeq b$, $x\succeq0$. \textbf{$\min\max_i(a_i^Tx+b_i)\to\min t$ s.t.\ $a_i^Tx+b_i\le t$.} \herr{Equivalencia: para $x$ fijo el mejor $t$ es $\max_i(a_i^Tx+b_i)$.} \ad{$|u|\le t\Leftrightarrow-t\le u\le t$: $\nrm{\cdot}_1\to\min1^Ts$, $\nrm{\cdot}_\infty\to\min t$.}
+\ex{Centro de Chebyshev \pg{51} \fq{16}}
+$B=\{x_c+u:\nrm{u}_2\le r\}\subseteq\{a_i^Tx\le b_i\}\Leftrightarrow\sup_{\nrm{u}\le r}a_i^T(x_c+u)=a_i^Tx_c+r\nrm{a_i}_2\le b_i$ \herr{sup en $u=ra_i/\nrm{a_i}$}. LP: $\boxed{\max r\ \text{s.t.}\ a_i^Tx_c+r\nrm{a_i}_2\le b_i}$.\\
+Interpretación: $\lambda_i>0$ sólo en las caras que toca la bola. Dual: $\min-r$; $L=x_c^TA^T\lambda+r(n^T\lambda-1)-b^T\lambda$, $n_i=\nrm{a_i}$ $\Rightarrow\max-b^T\lambda$ s.t.\ $A^T\lambda=0$, $\sum\lambda_i\nrm{a_i}=1$, $\lambda\succeq0$. \ad{otra norma: $r\nrm{a_i}_*$; elipsoide $\{x_c+Au\}$: $\nrm{A^Ta_i}_2$ (SOCP).}
+\ex{Lineal-fraccional $\to$ LP \pg{52} \fq{16,25}}
+$\min\frac{c^Tx+d}{e^Tx+f}$ s.t.\ $Gx\preceq h$, $Ax=b$ ($e^Tx+f>0$): quasiconvexo; bisección, o\\
+$\boxed{\min c^Ty+dz\ \text{s.t.}\ Gy\preceq hz,\ Ay=bz,\ e^Ty+fz=1,\ z\ge0}$, $y=\frac x{e^Tx+f}$, $z=\frac1{e^Tx+f}$.\\
+\textbf{$\Rightarrow$:} $x$ fact.\ da $(y,z)$ fact., mismo valor. \herr{$Gy-hz=z(Gx-h)\preceq0$, $e^Ty+fz=\frac{e^Tx+f}{e^Tx+f}=1$, $c^Ty+dz=\frac{c^Tx+d}{e^Tx+f}$.} \textbf{$\Leftarrow$:} $z>0$: $x=y/z$. \herr{$Gy\preceq hz\Rightarrow Gx\preceq h$; $e^Tx+f=1/z>0$; objetivo $\frac{c^Ty+dz}{e^Ty+fz}=c^Ty+dz$.} $z=0$: $x_0+sy$ factible $\forall s\ge0$ y valor $\to c^Ty$. \herr{$z=0$: $Gy\preceq0$, $e^Ty=1$: $y$ es dirección de recesión; $G(x_0+sy)\preceq h$ y $\frac{c^Tx_0+d+sc^Ty}{e^Tx_0+f+s}\to c^Ty$ $\Rightarrow p^*\le c^Ty$.} \ad{$\frac{\nrm{Ax-b}_1}{c^Tx+d}$: mismo cambio; objetivo homogéneo $\nrm{Ay-bt}_1$.}
+\tb{QP, QCQP, SOCP \pg{53-56}}
+\textbf{QP:} $\min\frac12x^TPx+q^Tx+r$ s.t.\ $Gx\preceq h$, $Ax=b$. Objetivo cuadrático, restricciones \emph{lineales}; convexo sii $P\succeq0$. (Diapos: mínimos cuadrados $\min\nrm{Ax-b}_2^2$, LP con coste aleatorio.)
+\textbf{QCQP:} $\min\frac12x^TP_0x+q_0^Tx+r_0$ s.t.\ $\frac12x^TP_ix+q_i^Tx+r_i\le0$, $Ax=b$. Restricciones cuadráticas; convexo sii \emph{todas} $P_i\succeq0$ (con $P_i\succ0$ cada restricción es un elipsoide). Si algún $P_i\not\succeq0$, no convexo.\\
+\textbf{SOCP:} $\min f^Tx$ s.t.\ $\nrm{A_ix+b_i}_2\le c_i^Tx+d_i$, $Fx=g$. Siempre convexo (norma \emph{sin} cuadrado $\le$ afín). Incluye LP ($A_i=0,b_i=0$) y QCQP convexo: \herr{$x^TPx+2q^Tx+r\le0$, $P\succ0$ $\Leftrightarrow\nrm{P^{1/2}x+P^{-1/2}q}_2\le\sqrt{q^TP^{-1}q-r}$, completando cuadrados}. (Diapos: LP robusto.)
+\ex{LP robusto \pg{57-59}}
+\textbf{Determinista} $a_i\in\{\bar a_i+P_iu:\nrm{u}_2\le1\}$: ``para todo $a_i$'' = peor caso = \herr{$\sup_{\nrm{u}\le1}u^TP_i^Tx=\nrm{P_i^Tx}_2$, CS con $u=P_i^Tx/\nrm{P_i^Tx}$} $\sup(\bar a_i+P_iu)^Tx=\bar a_i^Tx+\nrm{P_i^Tx}_2\le b_i$: \textbf{SOCP}.\\
+\textbf{Estocástico} $a_i\sim N(\bar a_i,\Sigma_i)$: $a_i^Tx\sim N(\bar a_i^Tx,x^T\Sigma_ix)$, $\mathrm{Prob}(a_i^Tx\le b_i)=\Phi\big(\frac{b_i-\bar a_i^Tx}{\nrm{\Sigma_i^{1/2}x}}\big)\ge\eta\Leftrightarrow\bar a_i^Tx+\Phi^{-1}(\eta)\nrm{\Sigma_i^{1/2}x}_2\le b_i$: SOCP si $\eta\ge\frac12$ ($\Phi^{-1}(\eta)\ge0$). \herr{Si $\eta<\frac12$, $\Phi^{-1}<0$: resta de norma, no conv.}
+\tb{Cónicos y SDP \pg{63-65}}
+Cónico $\min c^Tx$, $Fx+g\preceq_K0$, $Ax=b$. Dual de la forma estándar $\min c^Tx$, $Ax=b$, $x\succeq_K0$: $\max-b^T\nu$ s.t.\ $A^T\nu+c\succeq_{K^*}0$ (como LP con $K^*$). SDP: $x_1F_1+..+x_nF_n+G\preceq0$. Varias LMIs = una diagonal por bloques. \herr{$\bmat{F&0\\0&\tilde F}\preceq0\Leftrightarrow F\preceq0$ y $\tilde F\preceq0$.}\\
+LP: $\mathrm{diag}(Ax-b)\preceq0$. \herr{Diagonal $\preceq0$ $\Leftrightarrow$ entradas $\le0$.} \textbf{SOCP como SDP:} $\bmat{tI&u\\u^T&t}\succeq0\Leftrightarrow\nrm{u}_2\le t$ \herr{Schur con $t>0$: $t-u^Tu/t\ge0$}, $u=A_ix+b_i$, $t=c_i^Tx+d_i$.
+\ex{Autovalores y norma \pg{66-67} \fq{16}}
+$\min\lambda_{\max}(A(x))$, $A(x)=A_0+\sum x_iA_i$: $\lambda_{\max}(A)\le t\Leftrightarrow A\preceq tI$ \herr{autovalores de $tI-A$: $t-\lambda_i\ge0$} $\to\min t$ s.t.\ $A(x)\preceq tI$. Igual $\lambda_{\min}(A)\ge s\Leftrightarrow A\succeq sI$. \herr{$\lambda_{\max}(A)=\max_{\nrm{u}=1}u^TAu\le t\Leftrightarrow u^T(tI-A)u\ge0$ $\forall u$.}\\
+$\nrm{A}_2\le t\Leftrightarrow A^TA\preceq t^2I$, $t\ge0\Leftrightarrow\bmat{tI&A\\A^T&tI}\succeq0$ (Schur). \herr{Schur con $tI\succ0$: $tI-A^TA/t\succeq0$.} $\lambda_{\max}$ conv.\ y $\lambda_{\min}$ cónc., así que $\min\lambda_{\max}$ y $\max\lambda_{\min}$ son convexos; $\lambda_{\max}/\lambda_{\min}$ sólo quasiconv.
+
+% ############################################################
+\sect{L3. DUALIDAD (diapos Lecture 3)}
+\tb{Teoría de dualidad (lo que se usa en los ejercicios)}
+\textbf{Lagrangiano} (forma $f_i\le0$, $h_i=0$): $L=f_0+\sum\lambda_if_i+\sum\nu_ih_i$. \textbf{Función dual} $g(\lambda,\nu)=\inf_{x\in D}L$: siempre cóncava (ínfimo de funciones afines en $(\lambda,\nu)$), aunque el primal no sea convexo. Puede valer $-\infty$: las condiciones para que sea finita ($\dom g$) se convierten en restricciones del dual. \textbf{Dual:} $\max g$ s.t.\ $\lambda\succeq0$ (+ $\dom g$): siempre convexo.\\
+\textbf{Débil} $d^*\le p^*$: $\tilde x$ factible, $\lambda\succeq0$: $f_0(\tilde x)\ge f_0(\tilde x)+\sum\lambda_if_i(\tilde x)+\sum\nu_ih_i(\tilde x)=L(\tilde x,\lambda,\nu)\ge g(\lambda,\nu)$ \herr{lo añadido es $\le0$ ($\lambda_i\ge0$, $f_i\le0$) y $=0$}. Uso: ``lower bound'' = elegir un $(\lambda,\nu)$ concreto con $\lambda\succeq0$ y $g>-\infty$, y calcular $g$.\\
+\textbf{Fuerte} $d^*=p^*$: convexo + Slater ($\exists x\in\mathrm{relint}\,D$ con $f_i(x)<0$; las $f_i$ afines basta $\le$; $Ax=b$) $\Rightarrow$ además el dual se alcanza. Sin Slater puede fallar o no alcanzarse: $\min x$ s.t.\ $x^2\le0$: $g(\lambda)=-\frac1{4\lambda}$, $d^*=0=p^*$ pero ningún $\lambda$ lo alcanza.\\
+\textbf{Holgura complementaria} (con fuerte): $f_0(x^*)=g(\lambda^*,\nu^*)\le L(x^*,\lambda^*,\nu^*)\le f_0(x^*)$ $\Rightarrow$ todo igual: $\sum\lambda_i^*f_i(x^*)=0$ con términos $\le0$ $\Rightarrow\lambda_i^*f_i(x^*)=0$ para cada $i$; y $x^*$ minimiza $L(\cdot,\lambda^*,\nu^*)$. \textbf{Recuperar el primal:} si $L(\cdot,\lambda^*,\nu^*)$ tiene minimizador único y es factible, ese es $x^*$.\\
+\textbf{KKT:} factibilidad, $\lambda\succeq0$, $\lambda_if_i=0$, $\nabla_xL=0$. Fuerte $\Rightarrow$ necesarias; convexo $\Rightarrow$ suficientes. Lectura: $\lambda_i>0\Rightarrow$ restricción activa; $\lambda_i^*$ = sensibilidad: si se relaja $f_i\le u_i$, $p^*(u)\approx p^*-\lambda^{*T}u$.\\
+\textbf{Restricciones cónicas o matriciales:} $f_i(x)\preceq_K0$ $\to$ multiplicador $\lambda_i\succeq_{K^*}0$ y término $\lambda_i^Tf_i(x)$; matricial $F(x)\preceq0$ $\to$ $\tr(ZF(x))$, $Z\succeq0$. La débil sale igual, por la definición de cono dual.
+\ex{Mínima norma $\min x^Tx$, $Ax=b$ \pg{7}}
+$\nabla_x=2x+A^T\nu=0\Rightarrow x=-\frac12A^T\nu$: \herr{sustituir: $\frac14\nu^TAA^T\nu-\frac12\nu^TAA^T\nu-b^T\nu$} $\boxed{g=-\frac14\nu^TAA^T\nu-b^T\nu}$. Maximizar $g$: $\nu^*=-2(AA^T)^{-1}b$, $d^*=b^T(AA^T)^{-1}b=p^*$, $x^*=A^T(AA^T)^{-1}b$ (mín.\ norma). Fuerte (Slater: restr.\ afines).
+\ex{LP estándar y desigualdad \pg{8,11,15} \fq{16,21}}
+$\min c^Tx$, $Ax=b$, $x\succeq0$: $L=-b^T\nu+(c+A^T\nu-\lambda)^Tx$, lineal $\Rightarrow$ coef.\ $=0$: $\boxed{\max-b^T\nu\ \text{s.t.}\ A^T\nu+c\succeq0}$.\\
+$\min c^Tx$, $Ax\preceq b$: $\boxed{\max-b^T\lambda\ \text{s.t.}\ A^T\lambda+c=0,\ \lambda\succeq0}$. LP: $p^*=d^*$ salvo ambos infactibles. El dual del dual es el primal. Lectura de signos: restricción $\le$ $\to$ $\lambda\ge0$; $=$ $\to$ libre; variable $\succeq0$ $\to$ restricción dual $\succeq$.\\
+\ad{$Ax\preceq b$, $Dx=g$, $x\succeq0$: $L=(c+A^T\lambda+D^T\nu-\mu)^Tx-b^T\lambda-g^T\nu$ $\Rightarrow\max-b^T\lambda-g^T\nu$ s.t.\ $A^T\lambda+D^T\nu+c\succeq0$, $\lambda\succeq0$. $c^Tx\ge0\to-c^Tx\le0$ (mult.\ $\ge0$).}
+\ex{$\min\nrm{x}$ s.t.\ $Ax=b$ \pg{9} \fq{19,20,22}}
+$g=\inf_x(\nrm{x}-\nu^TAx)+b^T\nu$; $\inf_x(\nrm{x}-y^Tx)=0$ si $\nrm{y}_*\le1$, $-\infty$ si no:\\
+\herr{$\le1$: $y^Tx\le\nrm{x}\nrm{y}_*\le\nrm{x}$, $=0$ en $x=0$. $>1$: $x=tu$, $\nrm{u}\le1$, $u^Ty=\nrm{y}_*$: $t(\nrm{u}-\nrm{y}_*)\to-\infty$.}\\
+$\boxed{\max b^T\nu\ \text{s.t.}\ \nrm{A^T\nu}_*\le1}$. $\ell_1\leftrightarrow\ell_\infty$. \herr{Interpretación: $\nu$ precio de las restricciones; $\nrm{A^T\nu}_*\le1$ = ``ninguna dirección abarata la norma''.} \sub{Patrón:} ``como LP y dual'' $\Rightarrow$ hacer el LP y comprobar que coincide con esta fórmula.
+\ex{Partición en dos \pg{10,12}}
+$\min x^TWx$, $x_i^2=1$: no convexo ($2^n$ puntos; igualdades no afines). $L=x^TWx+\sum\nu_i(x_i^2-1)$, $g=\inf_xx^T(W+\mathrm{diag}\nu)x-1^T\nu$ $=-1^T\nu$ si $W+\mathrm{diag}\nu\succeq0$, si no $-\infty$ \herr{$\inf_xx^TMx$: $0$ si $M\succeq0$; si $v^TMv<0$, $x=sv$, $s\to\infty$}. Dual SDP $\max-1^T\nu$ s.t.\ $W+\mathrm{diag}\nu\succeq0$ (convexo aunque el primal no). Interpretación: relajación SDP de $X=xx^T$ (rango 1, $X_{ii}=1$) a $X\succeq0$. $\nu=-\lambda_{\min}(W)1$: $W-\lambda_{\min}I\succeq0$ $\Rightarrow\boxed{p^*\ge n\lambda_{\min}(W)}$ (débil). Directo: $x^TWx\ge\lambda_{\min}\nrm{x}^2=n\lambda_{\min}$.
+\ex{QP $\min x^TPx$, $Ax\preceq b$, $P\succ0$ \pg{16} \fq{16,20}}
+$2Px+A^T\lambda=0\Rightarrow x=-\frac12P^{-1}A^T\lambda$: \herr{$x^TPx=\frac14\lambda^TAP^{-1}A^T\lambda$, $\lambda^TAx=-\frac12\lambda^TAP^{-1}A^T\lambda$} $\boxed{\max-\frac14\lambda^TAP^{-1}A^T\lambda-b^T\lambda\ \text{s.t.}\ \lambda\succeq0}$. Fuerte siempre (QP convexo). Recuperar primal: $x^*=-\frac12P^{-1}A^T\lambda^*$ (minimizador de $L(\cdot,\lambda^*)$, único).
+\ex{QCQP no convexo con dualidad fuerte \pg{17} \fq{25}}
+$\min x^TAx+2b^Tx$ s.t.\ $x^Tx\le1$ ($A\not\succeq0$ posible). $g(\lambda)=\inf_x\big(x^T(A+\lambda I)x+2b^Tx\big)-\lambda$:\\
+$-\infty$ si $A+\lambda I\not\succeq0$ \herr{$x=sv$, $v$ autovector negativo} ó $b\notin\mathcal R(A+\lambda I)$ \herr{$v\in\mathcal N$, $b^Tv\ne0$: $x=-s\,\mathrm{sgn}(b^Tv)v$, término lineal $\to-\infty$}; si no $\nabla=0$: $x=-(A+\lambda I)^\dagger b$, $g=-b^T(A+\lambda I)^\dagger b-\lambda$.\\
+SDP: $\max-t-\lambda$ s.t.\ $\bmat{A+\lambda I&b\\b^T&t}\succeq0$. Fuerte aunque no convexo.\\
+\ad{$A=P\succ0$ (convexo): KKT $x=-(P+\lambda I)^{-1}q$, $\lambda=\max\{0,\bar\lambda\}$, $\bar\lambda$: $\nrm{x}=1$.} \herr{Valor dual en el óptimo: $g(\lambda^*)=p^*$; aquí la dualidad fuerte se debe al S-lema (una sola restricción cuadrática).}
+\ex{Water-filling \pg{23}}
+$\min-\sum\log(x_i+\alpha_i)$, $x\succeq0$, $1^Tx=1$. KKT: $\lambda\succeq0$, $\lambda_ix_i=0$, $\frac1{x_i+\alpha_i}+\lambda_i=\nu$. \herr{Estacionariedad de $L=-\sum\log(x_i+\alpha_i)-\lambda^Tx+\nu(1^Tx-1)$: $-\frac1{x_i+\alpha_i}-\lambda_i+\nu=0$.}\\
+$\nu<1/\alpha_i$: $\lambda_i=0$, $x_i=1/\nu-\alpha_i$. $\nu\ge1/\alpha_i$: $\lambda_i=\nu-1/\alpha_i$, $x_i=0$. $\Rightarrow x_i=\max\{0,1/\nu-\alpha_i\}$, \herr{$x_i>0\Rightarrow\lambda_i=0\Rightarrow x_i=1/\nu-\alpha_i$; $x_i=0\Rightarrow\lambda_i=\nu-1/\alpha_i\ge0$.} $\nu$ de $\sum\max\{0,1/\nu-\alpha_i\}=1$ (nivel del agua $1/\nu$). \herr{$\phi(\nu)=\sum\max\{0,1/\nu-\alpha_i\}$ continua y decreciente: $\nu$ único.} \ad{proyección al símplex: $x_i=(a_i-\nu)_+$.} \herr{$\min\frac12\nrm{x-a}^2$, $x\succeq0$, $1^Tx=1$: $x_i-a_i-\lambda_i+\nu=0$; $x_i>0\Rightarrow x_i=a_i-\nu$; $x_i=0\Rightarrow a_i-\nu\le0$. $\tau=\nu$ único: $\sum(a_i-\nu)_+$ continua, estrict.\ decreciente donde $>0$.}
+\ex{Reformular: $\min f_0(Ax+b)$ \pg{26-27} \fq{20,21}}
+Sin restricciones: $g=p^*$ constante, \textbf{dual inútil}. \herr{No hay multiplicadores: $L=f_0$, $g=\inf f_0=p^*$; fuerte pero sin información.} Introducir $y$: $\min f_0(y)$ s.t.\ $Ax+b-y=0$:\\
+$g=\inf_{x,y}\big(f_0(y)-\nu^Ty+\nu^TAx+b^T\nu\big)=\boxed{b^T\nu-f_0^*(\nu)\ \text{si}\ A^T\nu=0}$.\\
+\ad{centrado analítico $-\sum\log(b_i-a_i^Tx)$ ($A\to-A$, conjugada de $-\log$): $\max-b^T\lambda+m+\sum\log\lambda_i$ s.t.\ $A^T\lambda=0$.} \ad{GP sin restr.\ $\min\log\sum e^{a_i^Tx+b_i}$: $f_0^*$ = entropía $\Rightarrow\max b^T\nu-\sum\nu_i\log\nu_i$ s.t.\ $1^T\nu=1$, $A^T\nu=0$, $\nu\succeq0$.}
+\ex{Aproximación en norma $\min\nrm{Ax-b}$ \pg{28} \fq{25}}
+$y=Ax-b$: $g=\inf_{x,y}(\nrm{y}+\nu^Ty-\nu^TAx+b^T\nu)$ $\Rightarrow\boxed{\max b^T\nu\ \text{s.t.}\ A^T\nu=0,\ \nrm{\nu}_*\le1}$. \herr{$\inf_x-\nu^TAx$ lineal $\Rightarrow A^T\nu=0$; $\inf_y(\nrm{y}+\nu^Ty)$: regla $\inf_x(\nrm{x}-y^Tx)$ con $-\nu$.} \ad{2º dual vía LP para $\ell_1$.} \sub{Débil directa (Hölder):} $\nu$ factible: $-b^T\nu=\nu^T(Ax-b)\le\nrm{\nu}_*\nrm{Ax-b}\le\nrm{Ax-b}$ ($A^T\nu=0$ quita $\nu^TAx$). \herr{$\ell_1$, $\inf_y$: $\nu^Ty\le\nrm{\nu}_\infty\nrm{y}_1$ $\Rightarrow\nrm{y}_1-\nu^Ty\ge(1-\nrm{\nu}_\infty)\nrm{y}_1\ge0$; si $|\nu_j|>1$, $y=t\,\mathrm{sgn}(\nu_j)e_j$: $t(1-|\nu_j|)\to-\infty$.} Casos: $\ell_2$: $\nrm{\nu}_2\le1$; $\ell_1$: $\nrm{\nu}_\infty\le1$; $\ell_\infty$: $\nrm{\nu}_1\le1$. Signo: con $y=Ax-b$ y $\nu\to-\nu$ sale $\max-b^T\nu$ (equivalente).
+\ex{LP con caja: explícita vs implícita \pg{29}}
+$\min c^Tx$, $Ax=b$, $-1\preceq x\preceq1$: $\max-b^T\nu-1^T\lambda_1-1^T\lambda_2$ s.t.\ $c+A^T\nu+\lambda_1-\lambda_2=0$, $\lambda_i\succeq0$.\\
+Implícita: $g(\nu)=\inf_{-1\preceq x\preceq1}(c+A^T\nu)^Tx-b^T\nu=\boxed{-b^T\nu-\nrm{A^T\nu+c}_1}$ \herr{$x_i=-\mathrm{sgn}$}. Iguales: eliminar $\lambda$ ($\lambda_1=w_-$, $\lambda_2=w_+$). \herr{Con $w=c+A^T\nu$: $\lambda_2-\lambda_1=w$, mín.\ de $1^T(\lambda_1+\lambda_2)$ es $\nrm{w}_1$.} \sub{Moraleja:} hacer implícita la caja simplifica el dual. Patrón general: restricciones ``fáciles'' en el dominio $D$, el resto con multiplicadores.
+\ex{SDP \pg{32}}
+$\min c^Tx$, $\sum x_iF_i\preceq G$: $L=c^Tx+\tr(Z(\sum x_iF_i-G))$, $Z\succeq0$: $=\sum x_i(c_i+\tr F_iZ)-\tr GZ$, lineal en $x$: $\boxed{\max-\tr GZ\ \text{s.t.}\ \tr(F_iZ)+c_i=0}$. Fuerte si $\exists x$: $\sum x_iF_i\prec G$. Dual de SDP = SDP (cono $\Sp$ autodual). Holgura: $\tr(Z(G-\sum x_iF_i))=0$ $\Rightarrow Z(G-\sum x_iF_i)=0$ (ambas $\succeq0$).
+\ex{SOCP \pg{33-39} \fq{19,20,21,22}}
+$\min f^Tx$ s.t.\ $\nrm{A_ix+b_i}_2\le c_i^Tx+d_i$. \textbf{1) Variables} $y_i=A_ix+b_i$, $t_i=c_i^Tx+d_i$, $\nrm{y_i}\le t_i$:\\
+$L=(f-\sum A_i^T\nu_i-\sum\mu_ic_i)^Tx+\sum(\lambda_i\nrm{y_i}+\nu_i^Ty_i)+\sum(\mu_i-\lambda_i)t_i-\sum(b_i^T\nu_i+d_i\mu_i)$.\\
+$\inf_x$: $\sum(A_i^T\nu_i+\mu_ic_i)=f$. \herr{coef.\ de $x$ en $L$ $=0$.} $\inf_{y_i}$: $0$ si $\nrm{\nu_i}_2\le\lambda_i$. \herr{$\lambda\nrm{y}+\nu^Ty\ge(\lambda-\nrm{\nu})\nrm{y}$; si $\nrm{\nu}>\lambda$, $y=-s\nu$.} $\inf_{t_i}$: $\mu_i=\lambda_i$. \herr{$t_i$ libre aparece lineal $\Rightarrow$ coef.\ $0$.}\\
+$\boxed{\max-\textstyle\sum(b_i^T\nu_i+d_i\lambda_i)}$ s.t.\ $\sum(A_i^T\nu_i+\lambda_ic_i)=f$, $\nrm{\nu_i}_2\le\lambda_i$.\\
+\textbf{2) Cónico:} SOC autodual ($t\ge\nrm{x}\Leftrightarrow tv+x^Ty\ge0$ $\forall v\ge\nrm{y}$, CS); $L=f^Tx-\sum(A_ix+b_i)^Tu_i-\sum(c_i^Tx+d_i)v_i$, $v_i\ge\nrm{u_i}$: mismo dual.\\
+\ad{suma de normas $\min\sum\nrm{A_ix+b_i}_2$ ($y_i=A_ix+b_i$): $\max\sum b_i^T\nu_i$ s.t.\ $\sum A_i^T\nu_i=0$, $\nrm{\nu_i}_2\le1$. $\min\nrm{Ax-b}_2+\gamma\nrm{x}_1$: $\max-b^T\nu$ s.t.\ $\nrm{\nu}_2\le1$, $\nrm{A^T\nu}_\infty\le\gamma$.}
+
+% ############################################################
+\sect{A. MÉTODO: DERIVAR UN DUAL + EJERCICIOS}
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Estándar:} $f_i\le0$, $h_i=0$ ($x\succeq0\to-x\preceq0$; $\ge\to$ cambiar signo).
+\item \textbf{Mult.:} $\lambda_i\ge0$ por $\le$; $\nu_i$ libre por $=$; matricial $\tr(ZH)$; LMI $Z\succeq0$; cono: dual.
+\item \textbf{$L$ agrupado por variable:} $(\text{coef})^Tx+\dots$
+\item \textbf{$\inf$ variable a variable} (tabla): valor o condición.
+\item \textbf{Dual} $\max g$ s.t.\ $\lambda\succeq0$ + condiciones.
+\item \textbf{Simplificar:} eliminar holguras ($c-\mu=0,\mu\succeq0\Rightarrow c\succeq0$), $\nu\to-\nu$.
+\end{enumerate}
+\sub{Tabla de ínfimos:} lineal $c^Tx$: $0$ si $c=0$, si no $-\infty$. $\frac12x^TPx+q^Tx$ ($P\succ0$): $-\frac12q^TP^{-1}q$. $t\nrm{y}+z^Ty$: $0$ si $\nrm{z}_*\le t$. $-\log y+\nu y$: $1+\log\nu$ ($\nu>0$). $y\log y+cy$: $-e^{-c-1}$. $\log\det X^{-1}+\tr ZX$: $\log\det Z+n$ ($Z\succ0$). Caja $|x_i|\le1$: $-\nrm{z}_1$. General: $\inf(f+z^Tx)=-f^*(-z)$.
+\sub{Dual trivial} si no hay restricciones $\Rightarrow$ introducir $y$. ``Two duals'' $\Rightarrow$ uno con $y$ + regla de norma, otro como LP.
+\tb{Plantillas LP \fq{17,19,20,22,25}}
+$|u|\le t\Leftrightarrow-t\le u\le t$. \textbf{Objetivo} $\nrm{\cdot}_1\to\min1^Ts$, $-s\preceq\cdot\preceq s$; $\nrm{\cdot}_\infty\to\min t$, $-t1\preceq\cdot\preceq t1$; $\max_i(a_i^Tx+b_i)\to\min t$, $a_i^Tx+b_i\le t$. \textbf{Restricción} $\nrm{x}_\infty\le1\to-1\preceq x\preceq1$ (sin variables); $\nrm{x}_1\le1\to-s\preceq x\preceq s$, $1^Ts\le1$; $\nrm{Ax-b}_\infty\le1\to-1\preceq Ax-b\preceq1$.
+\textbf{Justificar (2 líneas):} (i) $-t1\preceq u\preceq t1\Leftrightarrow\nrm{u}_\infty\le t$; (ii) para $x$ fijo el mejor $t$ (ó $s$) es $\nrm{u}$ exacto, luego mismos valores y mismos $x$ óptimos. Sólo para \emph{minimizar} normas (maximizar: no convexo).
+
+\ex{$\min\nrm{x}_1$, $Ax=b$ como LP + dual \fq{19,22}}
+$\min1^Tt$ s.t.\ $x-t\preceq0$, $-x-t\preceq0$, $Ax=b$. $L=(1-\lambda_1-\lambda_2)^Tt+(\lambda_1-\lambda_2+A^T\nu)^Tx-b^T\nu$.\\
+$\lambda_1+\lambda_2=1$, $\lambda_1-\lambda_2=-A^T\nu$ $\Rightarrow\lambda_{1,2}=\frac{1\mp A^T\nu}2\succeq0\Leftrightarrow|A^T\nu|\preceq1$: $\boxed{\max b^T\nu\ \text{s.t.}\ \nrm{A^T\nu}_\infty\le1}$ ($\nu\to-\nu$).
+\ex{$\min\nrm{x}_\infty$, $Ax=b$ \fq{20}}
+$\min t$ s.t.\ $\pm x-t1\preceq0$, $Ax=b$. $\inf_t$: $1^T(\lambda_1+\lambda_2)=1$; $\inf_x$: $\lambda_1-\lambda_2=-A^T\nu$. Con $w=\lambda_1-\lambda_2$ fijo, $\min1^T(\lambda_1+\lambda_2)=\nrm{w}_1$ (y se puede subir) $\Rightarrow\boxed{\max b^T\nu\ \text{s.t.}\ \nrm{A^T\nu}_1\le1}$.
+\ex{$\min\nrm{Ax-b}_1$: dual LP \fq{25}}
+$\min1^Tt$, $\pm(Ax-b)-t\preceq0$: $L=(1-\lambda_1-\lambda_2)^Tt+(A^T(\lambda_1-\lambda_2))^Tx-b^T(\lambda_1-\lambda_2)$ $\Rightarrow\max-b^T\nu$, $\nu=\lambda_1-\lambda_2$, $\lambda_1+\lambda_2=1$ ($\Leftrightarrow|\nu_i|\le1$, $\lambda=\frac{1\pm\nu}2$), $A^T\nu=0$.
+\ex{SOCP $x^T(A-bb^T)x\le0$ \fq{19,20,21,22}}
+$\min c^Tx$, $x^T(A-bb^T)x\le0$, $b^Tx\ge0$, $Dx=g$, $A\succeq0$. \textbf{1.} $A=V^TV$: $\nrm{Vx}^2\le(b^Tx)^2$, $b^Tx\ge0\Leftrightarrow\nrm{Vx}_2\le b^Tx$: SOCP. ¡La función no es convexa, el conjunto sí!\\
+\textbf{2.} $y=Vx$, $s=b^Tx$: $L=(c-V^Tu-wb+D^T\nu)^Tx+(\lambda\nrm{y}+u^Ty)+(w-\lambda)s-g^T\nu$.\\
+$\boxed{\max-g^T\nu\ \text{s.t.}\ V^Tu+\lambda b-D^T\nu=c,\ \nrm{u}_2\le\lambda}$ (= dual SOCP general con $A_1=V$, $c_1=b$).
+\ex{Centrado analítico \fq{20,21}}
+$y=b-Ax$: $L=\sum(-\log y_i+\nu_iy_i)+(A^T\nu)^Tx-b^T\nu$: $\boxed{\max\sum\log\nu_i-b^T\nu+m\ \text{s.t.}\ A^T\nu=0}$.
+\ex{SVM \fq{16,20}}
+$\min\frac12\nrm{w}^2+C1^Tz$, $y_iw^Tx_i\ge1-z_i$, $z\succeq0$. Mult.\ $\alpha,\mu$: $L=\frac12\nrm{w}^2-(\sum\alpha_iy_ix_i)^Tw+(C1-\alpha-\mu)^Tz+1^T\alpha$.\\
+$w=\sum\alpha_iy_ix_i$; $\alpha_i\le C$: $\boxed{\max1^T\alpha-\frac12\nrm{\sum\alpha_iy_ix_i}^2\ \text{s.t.}\ 0\preceq\alpha\preceq C1}$.
+\ex{Diseño D-óptimo \fq{21}}
+$X=\sum\lambda_kv_kv_k^T$, mult.\ $Z$: $L=[\log\det X^{-1}+\tr ZX]+\sum\lambda_k(\nu-\mu_k-v_k^TZv_k)-\nu$. $X=Z^{-1}$: $\boxed{\max\log\det Z+n-\nu\ \text{s.t.}\ v_k^TZv_k\le\nu}$.\\
+\textbf{KKT:} $\sum\lambda_kv_k^TZv_k=\tr ZX=n$ y holgura ($\lambda_k>0\Rightarrow v_k^TZv_k=\nu$) $\Rightarrow\nu=n$. $v_0=\sum\theta_kv_k$: $v_0^TZv_0<\sum\theta_kv_k^TZv_k\le\nu$ (estrict.\ conv.) $\Rightarrow\mu_0>0\Rightarrow\lambda_0=0$.
+\ex{Penalización cuadrática \fq{20,22}}
+$\tilde x$ minimiza $f_0+\alpha\nrm{Ax-b}^2$: $\nabla f_0(\tilde x)+2\alpha A^T(A\tilde x-b)=0$. $\boxed{\nu=2\alpha(A\tilde x-b)}$ anula $\nabla_xL(\tilde x,\nu)$, $L$ conv.\ $\Rightarrow g(\nu)=L(\tilde x,\nu)=f_0(\tilde x)+2\alpha\nrm{A\tilde x-b}^2\le p^*$. Idea: como en barrera, el minimizador auxiliar da un multiplicador.
+\ex{Penalización exacta \fq{25}}
+$\phi=f_0+\alpha\max\{0,f_1,..,f_m\}$ conv. Epígrafe $y$: $L=f_0+\sum\lambda_if_i+(\alpha-1^T\lambda-\mu)y$ $\Rightarrow\boxed{\max g(\lambda)\ \text{s.t.}\ \lambda\succeq0,\ 1^T\lambda\le\alpha}$.\\
+$\alpha>1^T\lambda^*$: valor aux.\ $\ge g(\lambda^*)=p^*$ y $(x^*,0)$ vale $p^*$. $(\tilde x,\tilde y)$ ópt.: $p^*\le L(\tilde x,\lambda^*)\le f_0(\tilde x)+1^T\lambda^*\tilde y$ y $=f_0(\tilde x)+\alpha\tilde y$ $\Rightarrow\tilde y=0$.
+
+% ############################################################
+\sect{B--C. EJERCICIOS DE CONVEXIDAD (libro)}
+\sub{Método:} reglas $>$ Hessiana $>$ recta (matrices) $>$ def./1er orden (propiedades). \sub{NO:} resta, producto, cociente, $\min$ de convexas, composición sin monotonía.
+\ex{$\tr X^{-1}$ conv., $(\det X)^{1/n}$ cónc.\ (B\&V 3.18) \fq{25}}
+Como $\log\det$ (restricción a recta), $M=Q\Lambda Q^T$. \textbf{$\tr$:} $(X+tV)^{-1}=X^{-1/2}Q(I+t\Lambda)^{-1}Q^TX^{-1/2}$; cíclica: $g(t)=\tr(Q^TX^{-1}Q(I+t\Lambda)^{-1})=\sum_i\frac{c_i}{1+t\lambda_i}$, $c_i=(Q^TX^{-1}Q)_{ii}>0$ (diag.\ de $\succ0$); $(\frac1{1+t\lambda})''=\frac{2\lambda^2}{(1+t\lambda)^3}\ge0$.\\
+\textbf{$\det^{1/n}$:} $g=(\det X)^{1/n}(\prod(1+t\lambda_i))^{1/n}$ = cte $\times$ media geom.\ $\circ$ afín.
+\ex{$\sum_{i\le r}\alpha_ix_{[i]}$, $\alpha$ decreciente $\ge0$ \fq{19,22}}
+$s_k=\sum_{i\le k}x_{[i]}$ conv.\. Abel ($\alpha_{r+1}=0$): $f=\sum_k(\alpha_k-\alpha_{k+1})s_k$, pesos $\ge0$.
+\ex{Conv.\ y acotada $\Rightarrow$ constante \fq{19,22}}
+$\nabla f(x)\ne0$: $y=x+t\nabla f(x)$, $f(y)\ge f(x)+t\nrm{\nabla f}^2\to\infty$. Luego $\nabla f\equiv0$, $f(y)\ge f(x)$ y viceversa.
+\ex{Schur vía minimización \fq{19,22}}
+$\inf_vv^TAv+2u^TBv+u^TCu$, $A\succ0$: $v=-A^{-1}B^Tu$, valor $\boxed{u^T(C-BA^{-1}B^T)u}$. $X\succeq0\Rightarrow$ forma $\ge0$ $\forall v,u$ $\Rightarrow$ su inf $\ge0\Rightarrow S\succeq0$.
+\ex{KL $\ge0$ \fq{20}}
+$f=\sum v_i\log v_i$, $\nabla^2=\mathrm{diag}(1/v_i)\succ0$. $D=f(u)-f(v)-\nabla f(v)^T(u-v)\ge0$. $=0\Rightarrow u=v$: si no, con $w=\frac{u+v}2$: $f(w)<\frac{f(u)+f(v)}2=f(v)+\nabla f(v)^T(w-v)$, contradice 1er orden.
+\ex{Conjugada de $\log\det X^{-1}$ \fq{21}}
+$\sup_{X\succ0}\tr YX+\log\det X$: $Y+X^{-1}=0$, $X=-Y^{-1}$: $\boxed{-\log\det(-Y)-n}$, $Y\prec0$. Si $v^TYv\ge0$: $X=I+svv^T$, $\log\det=\log(1+s\nrm{v}^2)\to\infty$.
+\ex{Cociente $\frac{\nrm{Ax-b}_1}{c^Tx+d}$, $\nrm{x}_\infty\le1$ \fq{25}}
+$d>\nrm{c}_1\Rightarrow c^Tx+d\ge d-\nrm{c}_1>0$ (Hölder). Sublevel $\{\nrm{Ax-b}_1\le\alpha(c^Tx+d)\}$ conv.\ $\Rightarrow$ quasiconv. $y=x/s$, $t=1/s$, $s=c^Tx+d$: $\min\nrm{Ay-bt}_1$ s.t.\ $\nrm{y}_\infty\le t$, $c^Ty+dt=1$. Vuelta: $t>0$ (si $t=0$, $y=0$, $0=1$), $x=y/t$.
+\ex{Número de condición \fq{16}}
+$X\preceq yI$, $X\succeq zI$, $\nrm{X-A}_F\le\epsilon$: conv. $y/z$ quasiconv. Escalar por $s=1/z$: $\boxed{\min\tilde y\ \text{s.t.}\ I\preceq\tilde X\preceq\tilde yI,\ \nrm{\tilde X-sA}_F\le\epsilon s}$.
+
+% ############################################################
+\sect{D. MÉTODO KKT + EJERCICIOS}
+\sub{Resolver:} (i) escribir KKT; (ii) casos de holgura; (iii) $x(\lambda,\nu)$ de $\nabla_xL=0$; (iv) imponer factibilidad, $\lambda\succeq0$; (v) convexo $\Rightarrow$ óptimo.
+\ex{QCQP en la bola (B\&V 4.22) \fq{25}}
+$\min\frac12x^TPx+q^Tx+r$, $x^Tx\le1$, $P\succ0$. Slater ($x=0$). $Px+q+\lambda x=0\Rightarrow x=-(P+\lambda I)^{-1}q$. $\phi(\lambda)=\nrm{x(\lambda)}^2=\sum\frac{\tilde q_i^2}{(p_i+\lambda)^2}$ decreciente. $\phi(0)\le1$: $\lambda=0$; si no $\exists!\lambda>0$ con $\phi=1$.
+\ex{$\min c^Tx$ s.t.\ $x^TAx\le1$, $A\succ0$}
+$c+2\lambda Ax=0$, $\lambda>0$ (si no $c=0$), activa: $\boxed{x^*=-\frac{A^{-1}c}{\sqrt{c^TA^{-1}c}},\ p^*=-\sqrt{c^TA^{-1}c}}$. Dual $\max-\frac{c^TA^{-1}c}{4\lambda}-\lambda$, $\lambda^*=\frac12\sqrt{c^TA^{-1}c}$.
+
+% ############################################################
+\sect{TEORÍA 1. GENERAL}
+\sub{Conjuntos:} afín (contiene la recta por 2 puntos, ej.\ $\{Ax=b\}$); convexo (contiene el segmento $\theta x+(1-\theta)y$, $\theta\in[0,1]$); cono (combinaciones $\theta_1x_1+\theta_2x_2$, $\theta_i\ge0$). Comb.\ convexa $\sum\theta_ix_i$, $\theta\succeq0$, $1^T\theta=1$; $\mathrm{conv}\,S$ = todas ellas = menor convexo $\supseteq S$. Operaciones que conservan: $\cap$ (cualquier número), imagen/preimagen afín, perspectiva, lineal-fraccional. Probar convexidad: definición, o construir desde semiespacios/bolas/conos con esas operaciones. \sub{Interior relativo:} $\mathrm{aff}\,C$ = menor conjunto afín que contiene $C$; $\mathrm{relint}\,C=\{x\in C:\exists r>0,\ B(x,r)\cap\mathrm{aff}\,C\subseteq C\}$ (interior visto dentro de $\mathrm{aff}\,C$). Ej.: segmento en $\R^2$: interior vacío, relint = segmento sin extremos; símplex $\{x\succeq0,1^Tx=1\}$: relint $=\{x\succ0,1^Tx=1\}$. Si $C$ tiene interior, relint = int. En Slater: $x\in\mathrm{relint}\,D$; casi siempre $D$ es abierto ($\R^n$, $\R^n_{++}$, $\{a_i^Tx<b_i\}$) y basta $x\in D$.
+\sub{Funciones:} $f$ conv.\ $\Leftrightarrow\dom f$ conv.\ y $f(\theta x+(1-\theta)y)\le\theta f(x)+(1-\theta)f(y)$. Extensión $\tilde f=+\infty$ fuera de $\dom$ (útil para composición). Cuatro caminos: definición / restricción a rectas / 1er orden / 2º orden ($\nabla^2f\succeq0$), y operaciones que conservan. Conv.\ diferenciable: $\nabla f(x)=0\Leftrightarrow x$ mín.\ global.
+\sub{Problema convexo:} $\min f_0$ s.t.\ $f_i\le0$ (conv.), $Ax=b$ (afín). Dominio implícito $D=\cap\dom f_i$. Conjunto factible convexo; local $=$ global; óptimo $\Leftrightarrow\nabla f_0(x)^T(y-x)\ge0$ $\forall y$ fact.\. ``Convexo'' depende de la \emph{formulación}: si el conjunto es convexo pero las $f_i$ no, reescribir.
+\sub{Quasiconvexa:} $f$ quasiconv.\ $\Leftrightarrow$ sublevels $\{f\le\alpha\}$ conv.\ $\forall\alpha$ $\Leftrightarrow f(\theta x+(1-\theta)y)\le\max\{f(x),f(y)\}$. \sub{Quasicóncava:} $-f$ quasiconv.\ $\Leftrightarrow$ superlevels $\{f\ge\alpha\}$ conv.\ $\Leftrightarrow f(\theta x+(1-\theta)y)\ge\min\{f(x),f(y)\}$. Ambas: quasilineal. Conv.\ $\Rightarrow$ quasiconv.\ (no al revés).
+\sub{Problema quasiconvexo:} $\min f_0$ s.t.\ $f_i\le0$ (conv.), $Ax=b$, con $f_0$ \emph{quasiconv.}\ (equiv.: $\max f_0$ con $f_0$ quasicónc.). Factible conv., pero puede haber mín.\ locales no globales y $\nabla f_0=0$ no da óptimo.
+\sub{Jerarquía:} LP $\subset$ QP $\subset$ QCQP $\subset$ SOCP $\subset$ SDP (todos convexos); quasiconvexo = sucesión de factibilidades convexas.
+\sub{Dualidad:} (1) $g$ siempre cónc.\ y $g\le p^*$ (débil, también no convexos). (2) El dual es siempre convexo: da cotas para problemas difíciles (partición). (3) Reformular cambia el dual.
+\sect{TEORÍA 2. KKT Y DUALIDAD FUERTE}
+\sub{KKT} en $(\tilde x,\tilde\lambda,\tilde\nu)$: (1) primal fact.\ $f_i(\tilde x)\le0$, $h_i(\tilde x)=0$; (2) dual fact.\ $\tilde\lambda\succeq0$; (3) holgura $\tilde\lambda_if_i(\tilde x)=0$ $\forall i$; (4) estacionariedad $\nabla_xL=\nabla f_0+\sum\tilde\lambda_i\nabla f_i+\sum\tilde\nu_i\nabla h_i=0$ en $\tilde x$.\par
+\textbf{(a) Fuerte, $x^*$, $(\lambda^*,\nu^*)$ óptimos $\Rightarrow$ KKT} (cualquier problema): $f_0(x^*)=g(\lambda^*,\nu^*)=\inf_xL\le L(x^*,\lambda^*,\nu^*)=f_0(x^*)+\sum\lambda_i^*f_i(x^*)\le f_0(x^*)$ $\Rightarrow$ todo igual: $\sum\lambda_i^*f_i(x^*)=0$ con cada término $\le0$ $\Rightarrow$ (3); $x^*$ minimiza $L(\cdot,\lambda^*,\nu^*)$ $\Rightarrow$ (4).\par
+\textbf{(b) Convexo + KKT $\Rightarrow$ óptimo} (sin Slater): $L(\cdot,\tilde\lambda,\tilde\nu)$ conv.\ ($\tilde\lambda\succeq0$) con gradiente $0$ en $\tilde x$ $\Rightarrow$ $g(\tilde\lambda,\tilde\nu)=L(\tilde x,\tilde\lambda,\tilde\nu)=f_0(\tilde x)$ (por (1),(3)) $\Rightarrow$ gap $0$ $\Rightarrow$ $\tilde x$ y $(\tilde\lambda,\tilde\nu)$ óptimos.\par
+\textbf{(c) Convexo + Slater $\Rightarrow$ fuerte} $\Rightarrow$ con (a)+(b): $x^*$ óptimo $\Leftrightarrow$ $\exists(\lambda,\nu)$ con KKT. \textbf{Slater:} $\exists x\in\mathrm{relint}\,D$ con $f_i(x)<0$ (afines: basta $\le$), $Ax=b$ $\Rightarrow$ $p^*=d^*$ y dual alcanzado si $p^*>-\infty$. Fuerte $\not\Rightarrow$ Slater. Exhibir un $x$ estrictamente factible (ej.\ $x=0$).\par
+\textbf{No convexo:} sólo (a): KKT da candidatos (con cualificación, p.ej.\ gradientes activos lin.\ indep.), comparar $f_0$. Sin restr.: (4) es $\nabla f_0=0$; sólo $Ax=b$: $\nabla f_0+A^T\nu=0$, i.e.\ $\nabla f_0\in\mathcal R(A^T)$.\par
+\sub{Resolver KKT:} (i) escribir (1)--(4); (ii) probar casos de holgura ($\lambda_i=0$ ó $f_i=0$); (iii) despejar $x(\lambda,\nu)$ de (4); (iv) imponer factibilidad y $\lambda\succeq0$; (v) si es convexo, ya es el óptimo.
+\textbf{Gap} $p^*-d^*\ge0$; cualquier par factible da un intervalo $[g(\lambda,\nu),f_0(x)]\ni p^*$ (criterio de parada).
+\textbf{Certificar óptimo de un LP sin resolver:} dar $\lambda\succeq0$, $A^T\lambda+c=0$ con $-b^T\lambda=c^Tx^*$ (dual factible, mismo valor).
+\textbf{Perturbación:} $p^*(u,v)$ es \emph{convexa} (inf parcial); $p^*(u,v)\ge p^*(0)-\lambda^{*T}u-\nu^{*T}v$.
+\sect{TEORÍA 3. REGLAS, CONJUGADAS, DESIGUALDADES}
+\sub{Ejemplos clave:} \textbf{Fuerte falla:} $\min e^{-x}$ s.t.\ $x^2/y\le0$: $p^*=1$, $d^*=0$. \textbf{Finito$\ne$alcanzado:} $\min x$ s.t.\ $x^2\le0$: $g=-\frac1{4\lambda}$, $d^*=0$ no alcanzado (no Slater). \textbf{No convexo con fuerte:} $\min x^TAx+2b^Tx$, $x^Tx\le1$.
+
+\sub{Qué PRESERVA convexidad (funciones):} suma con pesos $\ge0$ (e integrales $\int w(y)f(x,y)dy$, $w\ge0$); $f(Ax+b)$; $\max_if_i$ y $\sup_yf(x,y)$ (cualquier familia); mín.\ parcial $\inf_{y\in C}f(x,y)$ ($f$ conj.\ conv., $C$ conv.); perspectiva $tf(x/t)$; conjugada $f^*$ (siempre conv.); composición (abajo); $f$ conv.\ $-\ g$ cóncava $=$ conv.\ (y $\{f\le g\}$ conv.); $f$ cónc.\ $-\ g$ conv.\ $=$ cóncava.
+\sub{NO se preserva:} resta de convexas, producto, cociente, $\min$ de convexas, composición sin monotonía ($(x^2-1)^2$, $e^{-x^2}$), unión de conjuntos, complemento.
+\sub{Más propiedades:} conv.\ $\Leftrightarrow$ su restricción a toda recta $f(x+tv)$ es conv.\ (clave en matrices); 1er orden $f(y)\ge f(x)+\nabla f(x)^T(y-x)$; $\nabla f$ monótono $(\nabla f(x)-\nabla f(y))^T(x-y)\ge0$; Jensen $f(\mathbf Ex)\le\mathbf Ef(x)$; conv.\ y cónc.\ $\Leftrightarrow$ afín; conv.\ $\Rightarrow$ continua en el interior del dominio; conv.\ y acotada en $\R^n\Rightarrow$ constante; epígrafe conv.\ $\Leftrightarrow f$ conv.; sublevel conv.\ $\not\Rightarrow f$ conv.\ (quasiconvexa); local $=$ global; estrict.\ conv.\ $\Rightarrow$ mín.\ único; $\nabla f=0\Leftrightarrow$ mín.\ global (conv.\ difer.).
+\sub{Conjugadas:} $f^*(y)=\sup_x(y^Tx-f(x))$, siempre conv.; $f^{**}=f$ (conv.\ cerrada). $ax+b\to-b$ ($y=a$); $-\log x\to-1-\log(-y)$; $e^x\to y\log y-y$; $x\log x\to e^{y-1}$; $\frac12x^TQx\to\frac12y^TQ^{-1}y$; $\nrm{x}\to I_{\nrm{y}_*\le1}$; $\frac12\nrm{x}^2\to\frac12\nrm{y}_*^2$; $\log\sum e^x\to\sum y\log y$ (símplex); $-\log\det X\to-\log\det(-Y)-n$. \textbf{Reglas} ($g\to g^*$): $f(x)+a^Tx+b\to f^*(y-a)-b$; $\alpha f(x)$, $\alpha>0\to\alpha f^*(y/\alpha)$; $f(x-x_0)\to f^*(y)+x_0^Ty$; $f(Ax)$, $A$ invertible $\to f^*(A^{-T}y)$; separable $f_1(x_1)+f_2(x_2)\to f_1^*(y_1)+f_2^*(y_2)$. \herr{Todas: sustituir en $\sup_x(y^Tx-g(x))$ y cambiar de variable, p.ej.\ $u=x-x_0$ ó $u=Ax$.}
+\sub{Cono dual} $K^*=\{y:y^Tx\ge0\ \forall x\in K\}$. Autoduales: $\R^n_+$, $\Sp$, SOC. \par\sub{Hölder (1) dualidad:} $|x^Ty|\le\nrm{x}\nrm{y}_*$; $\sum|x_iy_i|\le\nrm{x}_p\nrm{y}_q$, $\frac1p+\frac1q=1\Leftrightarrow pq=p+q$ ($1\leftrightarrow\infty$, $2\leftrightarrow2$). \herr{Prueba: Young con $a=|x_i|/\nrm{x}_p$, $b=|y_i|/\nrm{y}_q$, sumar.} Igualdad en $y_i=\mathrm{sgn}(x_i)|x_i|^{p-1}/\nrm{x}_p^{p-1}$ $\Rightarrow$ dual de $\nrm{\cdot}_p$ es $\nrm{\cdot}_q$. Usos: $\inf_x(\nrm{x}-y^Tx)=0$ sii $\nrm{y}_*\le1$; débil directa; $\inf_{\nrm{x}_\infty\le1}w^Tx=-\nrm{w}_1$.
+\par\sub{Hölder (2) forma $\theta$ (log-convexidad):} $\theta\in[0,1]$, $u,v\succeq0$: $\boxed{\sum u_i^\theta v_i^{1-\theta}\le(\sum u_i)^\theta(\sum v_i)^{1-\theta}}$ ($p=\frac1\theta$, $q=\frac1{1-\theta}$); igual con $\int f^\theta g^{1-\theta}$. \textbf{Esquema:} $F(x)=\sum_ie^{\phi_i(x)}$ ó $\int e^{\phi(x,t)}dt$, $\phi$ convexa en $x$: $e^{\phi(\theta x+(1-\theta)y)}\le(e^{\phi(x)})^\theta(e^{\phi(y)})^{1-\theta}$, sumar + Hölder $\Rightarrow F(\theta x+(1-\theta)y)\le F(x)^\theta F(y)^{1-\theta}$, tomar $\log$. Ej.: LSE sin Hessiana ($u_i=e^{x_i}$, $v_i=e^{y_i}$); posinomios (GP); $\log\mathbf Ee^{tX}$; $\Gamma(x)=\int_0^\infty t^{x-1}e^{-t}dt$. \sub{Jensen:} $f(\sum\theta_ix_i)\le\sum\theta_if(x_i)$, $\theta\succeq0$, $\mathbf 1^T\theta=1$ (cónc.: $\ge$). \sub{AM--GM:} $(\prod x_i)^{1/n}\le\frac1n\sum x_i$ (Jensen con $\log$). \sub{Young:} $ab\le\frac{a^p}p+\frac{b^q}q$. \sub{Cauchy--Schwarz:} $|x^Ty|\le\nrm{x}_2\nrm{y}_2$ (igualdad $\Leftrightarrow x\parallel y$); ponderada $(\sum z_iu_iv_i)^2\le\sum z_iu_i^2\sum z_iv_i^2$ ($z\succeq0$); matricial $(x^TAy)^2\le x^TAx\,y^TAy$ ($A\succeq0$). Usos: Hessiana de LSE $\succeq0$, $\min c^Tx$ en elipsoide, cotas $x^Ty\ge-\nrm{x}\nrm{y}$.
+\sect{TEORÍA 4. ÁLGEBRA Y DERIVADAS}
+\sub{Normas duales:} $\ell_p\leftrightarrow\ell_q$ ($\frac1p+\frac1q=1$); $\nrm{x}_P=\sqrt{x^TPx}\leftrightarrow\sqrt{y^TP^{-1}y}$; espectral $\nrm{X}_2\leftrightarrow$ nuclear $\nrm{X}_*=\sum\sigma_i$; Frobenius autodual. $\nrm{\cdot}_{**}=\nrm{\cdot}$.
+\sub{Escalares:} $(x^a)'=ax^{a-1}$; $(e^{ax})'=ae^{ax}$; $(\log x)'=\frac1x$; $(x\log x)'=\log x+1$; $(\frac1x)'=-\frac1{x^2}$; $(\sqrt x)'=\frac1{2\sqrt x}$. Cadena $(h(g))'=h'(g)g'$, $(h(g))''=h''(g)g'^2+h'(g)g''$; producto $(fg)'=f'g+fg'$; cociente $(\frac fg)'=\frac{f'g-fg'}{g^2}$; $(\log g)'=\frac{g'}g$, $(\log g)''=\frac{g''g-g'^2}{g^2}$.
+\sub{Vectores:} $\nabla a^Tx=a$; $\nabla x^TAx=(A+A^T)x$ ($2Ax$ si sim.); $\nabla\frac12x^TPx=Px$; $\nabla\nrm{x}_2=\frac x{\nrm{x}_2}$; $\nabla\nrm{x}_2^2=2x$; $\nabla\nrm{x}_1=\mathrm{sgn}(x)$; $\nabla\sum\log x_i=(1/x_i)_i$; $\nabla\sum e^{x_i}=e^x$; $\nabla\log\sum e^{x_i}=\frac{e^x}{1^Te^x}$ (softmax). Jacobiana $F:\R^n\to\R^m$: $J_{ij}=\partial_jF_i$ ($m\times n$), $\nabla f=J^T$. Cadena: $\nabla_xf(g(x))=J_g^T\nabla f(g)$. Producto $\nabla(fg)=f\nabla g+g\nabla f$; cociente $\nabla\frac fg=\frac{g\nabla f-f\nabla g}{g^2}$. Hessiana $\partial_{ij}f$ (simétrica); $\frac d{dt}f(x+tv)=\nabla f^Tv$, $\frac{d^2}{dt^2}=v^T\nabla^2fv$; Taylor $f(x+v)\approx f+\nabla f^Tv+\frac12v^T\nabla^2fv$.
+\sub{Cómo derivar con matrices:} expandir $f(X+\Delta)=f(X)+\langle G,\Delta\rangle+o(\Delta)$, $\langle A,B\rangle=\tr(A^TB)$ $\Rightarrow\nabla f=G$. En la práctica: diferenciar ($d$), usar ciclicidad para llegar a $\tr(G^T\,dX)$ y leer $G$. Reglas: $d(XY)=dX\,Y+X\,dY$; $d(X^{-1})=-X^{-1}dX\,X^{-1}$; $d\tr(AX)=\tr(A\,dX)$; $d\log\det X=\tr(X^{-1}dX)$; $d\det X=\det X\tr(X^{-1}dX)$; $d^2\log\det X=-\tr(X^{-1}dX\,X^{-1}dX)$; $d(AXB)=A\,dX\,B$; $d(X^T)=(dX)^T$; $d\nrm{X}_F^2=2\tr(X^TdX)$; $d\tr X^k=k\tr(X^{k-1}dX)$.
+\sub{Ejemplos:} $\tr(AX)\to A^T$. $\tr(AXB)$: $d=\tr(BA\,dX)\to A^TB^T$. $\tr(X^TAX)$: $\tr(dX^TAX+X^TAdX)\to(A+A^T)X$. $\log\det X\to X^{-T}$ ($=X^{-1}$ si sim.). $\tr X^{-1}$: $d=-\tr(X^{-2}dX)\to-X^{-2}$. $a^TX^{-1}a$: $d=-\tr(X^{-1}aa^TX^{-1}dX)\to-X^{-1}aa^TX^{-1}$. $\nrm{Ax-b}^2\to2A^T(Ax-b)$, $\nabla^2=2A^TA$. $f(Ax+b)$: $\nabla=A^T\nabla f$, $\nabla^2=A^T\nabla^2fA$. $\log\det(A_0+\sum x_iA_i)$: $\partial_i=\tr(A^{-1}A_i)$, $\partial_{ij}=-\tr(A^{-1}A_iA^{-1}A_j)$. $\nabla\nrm{x}_2=\frac x{\nrm{x}_2}$. $\lambda_{\max}(X)$: $uu^T$ ($u$ autovector unit., simple).
+\sub{Trazas:} $\tr A=\sum\lambda_i$; cíclica $\tr ABC=\tr BCA$; $A,B\succeq0\Rightarrow\tr AB\ge0$.
+\sub{Det.:} $\det AB=\det A\det B$; $\det A=\prod\lambda_i$.
+\sub{PSD:} $X\succeq0\Leftrightarrow$ \emph{todos} los menores principales $\ge0$ $\Leftrightarrow X=V^TV$ $\Leftrightarrow\lambda_i\ge0$. $X\succeq0\Leftrightarrow z^TXz\ge0\ \forall z$ $\Leftrightarrow\tr XY\ge0\ \forall Y\succeq0$. $X\succeq0\Rightarrow X_{ii}\ge0$; $X_{ii}=0\Rightarrow$ fila y columna $i$ nulas; $X^{1/2}$ existe. $X\succ0\Leftrightarrow\lambda_i>0\Leftrightarrow X^{-1}\succ0$ ($\Rightarrow\det X>0$, invertible). $X,Y\succeq0$: $\tr XY\ge0$, y $\tr XY=0\Rightarrow XY=0$. $C^TXC\succeq0$ para toda $C$. $A\succeq B\succ0\Rightarrow B^{-1}\succeq A^{-1}$. $\lambda_{\max}(X)\le t\Leftrightarrow X\preceq tI$; $X\succeq\lambda_{\min}(X)I$. $x^TAx=\tr(Axx^T)$; $X\succeq0$, rango 1 $\Leftrightarrow X=xx^T$. Schur general: $\bmat{A&B\\B^T&C}\succeq0\Leftrightarrow A\succeq0$, $(I-AA^\dagger)B=0$, $C-B^TA^\dagger B\succeq0$. Rayleigh $\lambda_{\min}\le\frac{x^TAx}{x^Tx}\le\lambda_{\max}$.
+\sub{¿Cuándo hay dualidad fuerte?} Restricciones afines: basta factible; LP: siempre salvo ambos infactibles; QP convexo con restr.\ lineales: siempre (si factible); QCQP no convexo con \emph{una} restricción (S-lema): sí.
+\sub{LP min$\leftrightarrow$max:} restr.\ $\ge$ $\to$ var.\ dual $\ge0$; $\le\to\le0$; $=$ $\to$ libre. Var.\ $\ge0$ $\to$ restr.\ dual $\le$; $\le0\to\ge$; libre $\to=$.
+
+\end{multicols*}
+\end{document}
