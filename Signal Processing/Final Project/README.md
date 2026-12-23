@@ -1,7 +1,5 @@
 # Few-shot classification of radio signals
 
-MVA, Deep Learning and Signal, final project. Common part.
-
 | file | content |
 |---|---|
 | `01_common_part.ipynb` | data analysis, normalisation, metrics, evaluation protocol |
