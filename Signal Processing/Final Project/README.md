@@ -9,8 +9,7 @@ The goal is to recognise new classes of radio signals (6 to 11) from only a few 
 | `fewshot_common.py` | data loading, normalisation, metrics and protocol, used in both notebooks |
 | `encoders.py` | all the encoders, and the functions to load and use them |
 | `train_encoder.py` | training of all the encoders |
-| `denoiser.py` | small network that removes part of the noise of a signal |
-| `train_denoiser.py` | training of that network |
+| `train_denoiser.py` | training of the small network that removes part of the noise of a signal, used in notebook 02 |
 | `models/` | weights (the learned numbers) of the trained networks |
 | `requirements.txt` | Python packages needed |
 

@@ -1,12 +1,32 @@
 import numpy as np
 import torch
+import torch.nn as nn
 
-from denoiser import Denoiser
 from fewshot_common import load_split, normalise, to_complex
 
 EPOCHS = 40
 BATCH = 32
 LENGTH = 512
+
+
+class Denoiser(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.first = nn.Conv1d(2, 32, 15, padding=7)
+        self.conv1 = nn.Conv1d(32, 32, 9, padding=4)
+        self.conv2 = nn.Conv1d(32, 32, 9, padding=8, dilation=2)
+        self.conv3 = nn.Conv1d(32, 32, 9, padding=16, dilation=4)
+        self.conv4 = nn.Conv1d(32, 32, 9, padding=4)
+        self.last = nn.Conv1d(32, 2, 15, padding=7)
+
+    def forward(self, x):
+        h = torch.relu(self.first(x))
+        h = h + torch.relu(self.conv1(h))
+        h = h + torch.relu(self.conv2(h))
+        h = h + torch.relu(self.conv3(h))
+        h = h + torch.relu(self.conv4(h))
+        return x + self.last(h)
+
 
 torch.manual_seed(0)
 rng = np.random.default_rng(0)
