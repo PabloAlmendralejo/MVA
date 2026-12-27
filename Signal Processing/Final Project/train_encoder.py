@@ -19,6 +19,7 @@ WITH_NOISE = {
     'paper': {'network': PaperEncoder, 'epochs': 6, 'steps': 125, 'balanced': True, 'batch_size': 120},
     'filters8': {'network': Filters8, 'epochs': 30, 'steps': 117, 'balanced': False, 'batch_size': 128},
     'filters16': {'network': Filters16, 'epochs': 6, 'steps': 119, 'balanced': True, 'batch_size': 126},
+    'filters16_episodes': {'network': Filters16, 'epochs': 6, 'steps': 119, 'balanced': True, 'batch_size': 126}
 }
 
 
@@ -140,7 +141,7 @@ def train_with_noise(name, seed, output_file):
     model = recipe['network']()
     optimizer, scheduler = make_optimizer(model, recipe['epochs'] * recipe['steps'])
     training_step = classification_step
-    if name == 'paper':
+    if name == 'paper' or name == 'filters16_episodes':
         training_step = episode_step
     for epoch in range(recipe['epochs']):
         correct = 0
