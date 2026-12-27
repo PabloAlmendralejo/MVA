@@ -1,0 +1,320 @@
+% Defence slides: few-shot radio signal classification
+% Compile with: pdflatex defence.tex (twice)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{shapes.geometric}
+\usepackage[most]{tcolorbox}
+\setbeamertemplate{navigation symbols}{}
+
+% Speaker notes: uncomment to print them after each slide
+% \setbeameroption{show notes}
+
+% Gaps to fill. Search for "\todo" and "\begin{gap}" to find them all.
+\definecolor{pend}{HTML}{FFE08A}
+\definecolor{newcls}{HTML}{C2410C}
+% Colours of the methods in the charts
+\definecolor{cgrey}{HTML}{7A7A7A}
+\definecolor{corange}{HTML}{D9581A}
+\definecolor{cgreen}{HTML}{008F73}
+\definecolor{cblue}{HTML}{257DE0}
+\pgfplotsset{every axis/.append style={axis lines=left,ymajorgrids,grid style={gray!25},
+  tick label style={font=\footnotesize},label style={font=\footnotesize},
+  legend style={font=\footnotesize,draw=none,fill=none,cells={anchor=west}},
+  every axis plot/.append style={thick,mark size=2pt}}}
+\newcommand{\todo}[1]{{\setlength{\fboxsep}{1.5pt}\colorbox{pend}{\strut #1}}}
+\newtcolorbox{gap}[2][]{enhanced,colback=pend!25,colframe=pend!25,boxrule=0pt,arc=0pt,
+  borderline={1pt}{0pt}{pend!50!black,dashed},left=6pt,right=6pt,top=5pt,bottom=5pt,
+  before upper={\textbf{\footnotesize POR RELLENAR: #2}\par\smallskip},#1}
+
+\title[Few-shot radio signals]{Recognising new radio signals from a few examples}
+\subtitle{Few-shot learning for signal classification}
+\author[H. G\'omez, P. Borrego]{H\'ector G\'omez \and Pablo Borrego}
+\institute[MVA]{MVA 2026, Deep Learning and Signal}
+\date{January 2027}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \note{H\'ector, 15 s. We present our mini-project on few-shot learning for radio signal classification.}
+\end{frame}
+
+% ---------------------------------------------------------------- H\'ector
+
+\begin{frame}{The goal: learn a new class from a few examples}
+  \begin{columns}[T]
+    \begin{column}{.47\textwidth}
+      \begin{block}{Known classes, 0 to 5}
+        30,000 labelled signals
+      \end{block}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \begin{block}{New classes, 6 to 11}
+        Only $K$ labelled examples per class
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  The project is divided into two parts:
+  \begin{enumerate}
+    \item Encoder: a network trained on the known classes. It turns the signal into a vector of 128 numbers, called the embedding.
+    \item Classifier: a rule that gives a class to each embedding, using the $K$ examples of each new class.
+  \end{enumerate}
+  \note{H\'ector, 1 min. A classifier trained on six transmitter types cannot name a seventh, and collecting thousands of labelled signals for each new type is expensive. So we split the work: the encoder learns from the known classes, and the classifier uses the few examples of the new ones. I present the data and the encoder, then my partner presents the classifier.}
+\end{frame}
+
+\begin{frame}{The test signals are noisier than many of the examples}
+  SNR (signal-to-noise ratio) compares the power of the signal with the power of the noise, in decibels (dB).
+
+  \vspace{1em}
+  \centering
+  \small
+  \begin{tabular}{lllcccc}
+    \toprule
+    & & & \multicolumn{4}{c}{Signals at each SNR} \\
+    Set & Classes & Signals & 0 dB & 10 dB & 20 dB & 30 dB \\
+    \midrule
+    Training & 0 to 5  & 30,000 & 7,660 & 7,640 & 7,020 & 7,680 \\
+    Examples & 6 to 11 & 500    & 0 & 280 & 180 & 40 \\
+    Test     & 6 to 11 & 500    & 0 & 500 & 0 & 0 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{1em}
+  \raggedright
+  \normalsize
+  Each signal has 2048 complex samples, $z = I + iQ$.
+  \note{H\'ector, 1 min. The last two rows matter for the second half of the talk: all the test signals are at 10 dB, while 220 of the 500 examples are cleaner, at 20 or 30 dB.}
+\end{frame}
+
+\begin{frame}{The encoder}
+  \begin{columns}[T]
+    \begin{column}{.47\textwidth}
+      \begin{block}{Used for all the results in this talk}
+        \begin{itemize}
+          \item 16 learned filters
+          \item Each filter output is summarised by 8 moments: averages of powers of the samples
+          \item Embedding: $16 \times 8 = 128$ numbers
+          \item 1,254 parameters
+          \item Trained on classes 0 to 5 only, with random rotations and random noise
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \begin{gap}{H\'ector}
+        Encoder final
+        \begin{itemize}
+          \item Cuál nos quedamos: este, o el del TP3 con 4 momentos
+          \item Arquitectura y función de pérdida
+          \item Por qué este
+        \end{itemize}
+      \end{gap}
+    \end{column}
+  \end{columns}
+  \note{H\'ector, 1 min 30. TO COMPLETE by H\'ector. The encoder is not chosen yet. If it is not the one in the left block, the classification notebook must be run again and all the numbers of Pablo updated. Say how the 16-filter network was chosen: with classes 0 to 5 only, pretending that three of them were new. The list of networks to try was made after seeing some results on classes 6 to 11.}
+\end{frame}
+
+\begin{frame}{Results of the encoder}
+  \begin{columns}[T]
+    \begin{column}{.47\textwidth}
+      \begin{block}{Normalisation}
+        We divide each signal by the square root of its power, so all signals have power 1.
+
+        \medskip
+        \centering\footnotesize
+        \begin{tabular}{lcc}
+          Accuracy & Classes 0--5 & Classes 6--11 \\ \midrule
+          Normalised & 0.874 & 0.850 \\
+          As given   & 0.867 & 0.797
+        \end{tabular}
+
+        \smallskip
+        Lab 3 encoder, one training for each row.
+      \end{block}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      \begin{gap}{H\'ector}
+        Tabla o figura
+        \begin{itemize}
+          \item Accuracy en las clases 0 a 5, según el SNR
+          \item Comparación con un baseline
+          \item Qué cambió cada variante
+        \end{itemize}
+      \end{gap}
+    \end{column}
+  \end{columns}
+  \vfill
+  {\footnotesize Accuracy: fraction of signals that get the right class. A random guess gives $1/6 = 0.167$.}
+  \note{H\'ector, 1 min 15. TO COMPLETE by H\'ector. The left block comes from the common notebook. The accuracy on classes 0 to 5 is measured on validation signals. The accuracy on classes 6 to 11 is measured inside the set of examples by cross-validation: part of the examples plays the role of the test. Each network was trained once, so this is an indication, not a proof.}
+\end{frame}
+
+% ---------------------------------------------------------------- Pablo
+
+\begin{frame}{Starting point: the nearest prototype}
+  \begin{columns}[c]
+    \begin{column}{.56\textwidth}
+      \begin{enumerate}
+        \item Take $K$ examples of each new class.
+        \item Average their embeddings. This mean is the prototype of the class.
+        \item Give each signal the class of the nearest prototype.
+      \end{enumerate}
+      \bigskip
+      \centering
+      \begin{tabular}{lcc}
+        \toprule
+        & $K=1$ & $K=5$ \\
+        \midrule
+        Test accuracy & 0.596 & 0.720 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{.4\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=.95]
+        \draw[gray!60] (0,0) rectangle (5,4.4);
+        \foreach \x/\y in {.7/3.5,1.3/3.9,1.7/3.3,.9/2.9,1.4/2.8, 3.6/3.6,4.2/3.9,4.4/3.2,3.7/2.9,4.1/3.4, 2.1/.6,2.7/1.0,3.1/.5,2.4/1.3,2.7/.6}
+          \fill[newcls,opacity=.45] (\x,\y) circle (.08);
+        \draw[thick] (1.9,2.5) -- (1.2,3.28);
+        \draw[dashed,gray] (1.9,2.5) -- (4.0,3.4) (1.9,2.5) -- (2.6,.8);
+        \foreach \x/\y in {1.2/3.28,4.0/3.4,2.6/.8}
+          \node[diamond,fill=newcls,draw=white,inner sep=2.6pt] at (\x,\y) {};
+        \fill (1.9,2.5) circle (.11);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \note{Pablo, 45 s. This is the method of Prototypical Networks. The result depends on which examples we draw, so every accuracy in my part is a mean over many random draws: 200 draws on the test set, 100 draws when we compare options inside the set of examples.}
+\end{frame}
+
+\begin{frame}{The problem: clean examples are far from the test signals}
+  \begin{columns}[c]
+    \begin{column}{.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=.8\textheight,keepaspectratio]{figures/tsne_clean_examples.pdf}
+    \end{column}
+    \begin{column}{.41\textwidth}
+      Each dot is one signal. Two close dots have similar embeddings.
+
+      \bigskip
+      The examples at 10 dB fall on the test signals of their class. The cleaner ones fall in another place.
+
+      \bigskip
+      The prototype averages all of them, so it moves away from the test signals.
+    \end{column}
+  \end{columns}
+  \note{Pablo, 1 min. How to read the map: it is a t-SNE, which draws the 128 numbers of each embedding in 2-D. Grey: test signals. Blue: examples with the same noise as the test. Orange: cleaner examples. Each arrow goes from the test signals of a class to the clean examples of the same class. The encoder does not put a clean signal and a noisy signal of the same class at the same place. For example, the mean length of the embeddings of class 6 is 32.6 at 10 dB and 54.8 at 20 dB. So the prototypes are not at the centre of the signals we want to classify. More examples do not correct this: with 60 examples per class the accuracy is still 0.774. t-SNE does not preserve distances, so it is only an illustration.}
+\end{frame}
+
+\begin{frame}{Four options to deal with the noise}
+  \begin{enumerate}
+    \item Do nothing.
+    \medskip
+    \item Add noise to the examples until they have the same SNR as the signals to classify. We call this noise matching.
+    \medskip
+    \item Clean with a filter: delete the high frequencies, where there is almost only noise.
+    \medskip
+    \item Clean with a network: a small convolutional network that estimates the clean signal. It is trained on classes 0 to 5 only.
+  \end{enumerate}
+  \note{Pablo, 1 min. Intuitively one would clean the signals. We compare that with the opposite: making the examples worse. Giving two sets of data the same noise level is a known idea; what we add is the comparison on our data. In options 3 and 4 we clean both the examples and the signals to classify. For option 2 we measure the noise in the part of the spectrum that contains no signal, add the missing white noise, do it four times and average the four embeddings. The filter deletes frequencies above 0.30 of the sampling rate; this limit was chosen on classes 0 to 5.}
+\end{frame}
+
+\begin{frame}{We see that adding noise beats cleaning}
+  \begin{columns}[c]
+    \begin{column}{.58\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[width=\linewidth,height=.56\linewidth,xmin=-.3,xmax=10.6,ymin=0,ymax=1.03,xtick={0,3,6,10},
+          ytick={0,.2,.4,.6,.8,1},xlabel={SNR of the signals to classify (dB)},ylabel={Accuracy, $K = 5$},
+          legend style={at={(.5,1.03)},anchor=south},legend columns=2]
+\addplot[corange,very thick,mark=square*,mark options={solid},solid] coordinates {(0,0.315) (3,0.48) (6,0.749) (10,0.935)};
+\addlegendentry{add noise to the examples}
+\addplot[cblue,mark=diamond*,mark options={solid},solid] coordinates {(0,0.151) (3,0.164) (6,0.298) (10,0.742)};
+\addlegendentry{clean with a network}
+\addplot[cgreen,mark=triangle*,mark options={solid},solid] coordinates {(0,0.142) (3,0.146) (6,0.204) (10,0.776)};
+\addlegendentry{clean with a filter}
+\addplot[cgrey,mark=*,mark options={solid},solid] coordinates {(0,0.143) (3,0.147) (6,0.19) (10,0.707)};
+\addlegendentry{do nothing}
+\addplot[black!60,dashed,thin] coordinates {(0,.167) (10,.167)};\addlegendentry{random guess}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.38\textwidth}
+      \begin{tabular}{lc}
+        \toprule
+        Option & Mean \\
+        \midrule
+        Do nothing & 0.297 \\
+        Add noise & 0.620 \\
+        Filter & 0.317 \\
+        Network & 0.339 \\
+        \bottomrule
+      \end{tabular}
+
+      \medskip
+      Cleaning does remove noise, but the classification barely improves.
+
+      \medskip
+      At 0 dB every option fails.
+    \end{column}
+  \end{columns}
+  \note{Pablo, 1 min. The mean is over the four noise levels. We use the nearest prototype and test on the examples that were not drawn. Below 10 dB the noise is simulated. The network does clean: at 6 dB the distance to the original signal goes from 0.67 to 0.35, measured on the 30 dB examples. But this does not help the classification. We think that the cleaned signals still look different from examples that had almost no noise from the start; we did not test this explanation. At 0 dB the best option gives 0.315. One limit: the encoder was not retrained on cleaned signals.}
+\end{frame}
+
+\begin{frame}{Logistic regression improves the result further}
+  \begin{columns}[c]
+    \begin{column}{.56\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{semilogxaxis}[width=\linewidth,height=.74\linewidth,xmin=.93,xmax=68,ymin=.5,ymax=1.02,
+          xtick={1,2,3,5,10,20,40,60},xticklabels={1,2,3,5,10,20,40,60},ytick={.5,.6,.7,.8,.9,1},minor tick style={draw=none},
+          xlabel={Examples per class, $K$ (log scale)},ylabel={Test accuracy},legend style={at={(.98,.03)},anchor=south east}]
+\addplot[corange,very thick,mark=square*,mark options={solid},solid] coordinates {(1,0.904) (2,0.977) (3,0.987) (5,0.991) (10,0.992) (20,0.993) (40,0.994) (60,0.995)};
+\addlegendentry{noise matching + log.\ reg.}
+\addplot[cblue,mark=diamond*,mark options={solid},solid] coordinates {(1,0.857) (2,0.918) (3,0.933) (5,0.943) (10,0.951) (20,0.955) (40,0.956) (60,0.956)};
+\addlegendentry{noise matching}
+\addplot[cgrey,mark=*,mark options={solid},solid] coordinates {(1,0.596) (2,0.658) (3,0.707) (5,0.72) (10,0.742) (20,0.765) (40,0.772) (60,0.774)};
+\addlegendentry{starting point}
+        \end{semilogxaxis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{.41\textwidth}
+      We test a small logistic regression classifier trained on the $K$ samples.
+
+      \medskip
+      \begin{tabular}{lcc}
+        \toprule
+        Test accuracy & $K{=}1$ & $K{=}5$ \\
+        \midrule
+        Starting point & 0.596 & 0.720 \\
+        + noise matching & 0.857 & 0.943 \\
+        + log.\ regression & 0.904 & 0.991 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \note{Pablo, 1 min 30. 95\% interval for 500 test signals: 0.875 to 0.927 at $K = 1$, 0.978 to 0.996 at $K = 5$. The logistic regression is a linear classifier and replaces the nearest prototype. The accuracy is measured on the 500 test signals at 10 dB, mean of 200 draws. Noise matching gives most of the gain. The logistic regression adds about 5 points. We chose it inside the set of examples, against other distances and classifiers. The result depends on the encoder: with the encoder of lab 3, the logistic regression is worse than the nearest prototype. With three trainings of this encoder, the final method gives 0.88 to 0.91 at K = 1 and 0.99 at K = 5. If asked about the SNR: measuring it on the signals instead of reading it in the files gives almost the same result, 0.897 and 0.990.}
+\end{frame}
+
+\begin{frame}{Conclusions}
+  \begin{itemize}
+    \item With 5 examples per class, test accuracy goes from 0.720 to 0.991 without changing the encoder.
+    \item Most of the gain comes from giving the examples the noise level of the signals to classify.
+    \item In our data, cleaning the signals helps very little.
+    \item \todo{H\'ector: una frase sobre el encoder}
+  \end{itemize}
+  \begin{block}{Limits}
+    \begin{itemize}
+      \item Real test signals are at 10 dB only. Lower SNRs are simulated, and at 0 dB every method fails.
+      \item We looked at the test set many times during the project, so our test accuracies may be optimistic.
+      \item The classifier cannot recover what the encoder has lost.
+    \end{itemize}
+  \end{block}
+  \note{Both, 1 min. H\'ector says the sentence on the encoder, Pablo the rest. Then thank the jury and take questions.}
+\end{frame}
+
+\end{document}
