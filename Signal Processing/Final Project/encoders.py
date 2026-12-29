@@ -152,3 +152,66 @@ def predict(x, model, batch_size=500):
             batch = torch.from_numpy(x[start:start + batch_size])
             predictions.append(model(batch).argmax(dim=1).numpy())
     return np.concatenate(predictions)
+
+
+class ConvBlock(nn.Module):
+    def __init__(self, c_in, c_out, k=7, dilation=1):
+        super().__init__()
+        self.conv = nn.Conv1d(c_in, c_out, k, padding=dilation * (k - 1) // 2, dilation=dilation)
+        self.norm = nn.BatchNorm1d(c_out)
+        self.relu = nn.ReLU()
+
+    def forward(self, x):
+        return self.relu(self.norm(self.conv(x)))
+
+
+class BigCNN(nn.Module):
+    def __init__(self, channels=(32, 48, 64, 96), k=7, dropout=0.2):
+        super().__init__()
+        layers, c_in = [], 2
+        for i, c in enumerate(channels):
+            layers += [ConvBlock(c_in, c, k), ConvBlock(c, c, k, dilation=2 ** i), nn.MaxPool1d(2)]
+            c_in = c
+        self.features = nn.Sequential(*layers)
+        self.head = nn.Sequential(nn.Flatten(), nn.Dropout(dropout), nn.Linear(2 * c_in, 6))
+
+    def embed(self, x):
+        h = self.features(x)
+        return torch.cat([h.mean(dim=2), h.amax(dim=2)], dim=1)
+
+    def forward(self, x):
+        return torch.log_softmax(self.head(self.embed(x)), dim=1)
+
+
+class JointEncoder(nn.Module):
+    def __init__(self, big, filters, spread_big, spread_filters):
+        super().__init__()
+        self.big = big
+        self.filters = filters
+        self.spread_big = spread_big
+        self.spread_filters = spread_filters
+
+    def embed(self, x):
+        return torch.cat([self.big.embed(x) / self.spread_big, self.filters.embed(x) / self.spread_filters], dim=1)
+
+
+def load_big_cnn(file='models/new_big_cnn_seed0.pt'):
+    model = BigCNN()
+    model.load_state_dict(torch.load(file, map_location='cpu', weights_only=True))
+    model.eval()
+    return model
+
+
+def spread_within_classes(embeddings, y):
+    deviations = embeddings.copy()
+    for c in np.unique(y):
+        deviations[y == c] -= embeddings[y == c].mean(axis=0)
+    return float(np.sqrt(np.sum(deviations ** 2, axis=1).mean()))
+
+
+def load_joint_encoder(x_known, y_known, seed=0):
+    big = load_big_cnn()
+    filters = load_good_encoder('16 filters', seed)
+    spread_big = spread_within_classes(encode(x_known, big), y_known)
+    spread_filters = spread_within_classes(encode(x_known, filters), y_known)
+    return JointEncoder(big, filters, spread_big, spread_filters).eval()
