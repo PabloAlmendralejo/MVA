@@ -195,7 +195,7 @@ class JointEncoder(nn.Module):
         return torch.cat([self.big.embed(x) / self.spread_big, self.filters.embed(x) / self.spread_filters], dim=1)
 
 
-def load_big_cnn(file='models/new_big_cnn_seed0.pt'):
+def load_big_cnn(file='models/big_cnn_seed0.pt'):
     model = BigCNN()
     model.load_state_dict(torch.load(file, map_location='cpu', weights_only=True))
     model.eval()

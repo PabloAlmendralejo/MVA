@@ -4,14 +4,15 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from encoders import CNNBNDilated, Filters8, Filters16, PaperEncoder
+from encoders import BigCNN, CNNBNDilated, Filters8, Filters16, PaperEncoder
 from fewshot_common import BASE_CLASSES, accuracy, load_split, normalise, to_complex
 
 SHOTS = 5
 
 BASIC = {
-    'basic': {'normalised': True},
-    'basic_raw': {'normalised': False},
+    'basic': {'network': CNNBNDilated, 'normalised': True},
+    'basic_raw': {'network': CNNBNDilated, 'normalised': False},
+    'big_cnn': {'network': BigCNN, 'normalised': True},
 }
 
 WITH_NOISE = {
@@ -62,11 +63,12 @@ def load_tensors(name, normalised):
     return torch.from_numpy(x), torch.from_numpy(y)
 
 
-def train_basic(normalised, seed, output_file, epochs=15, batch_size=128):
-    x_train, y_train = load_tensors('train', normalised)
-    x_valid, y_valid = load_tensors('validation', normalised)
+def train_basic(name, seed, output_file, epochs=15, batch_size=128):
+    recipe = BASIC[name]
+    x_train, y_train = load_tensors('train', recipe['normalised'])
+    x_valid, y_valid = load_tensors('validation', recipe['normalised'])
     torch.manual_seed(seed)
-    model = CNNBNDilated()
+    model = recipe['network']()
     steps = len(x_train) // batch_size
     optimizer, scheduler = make_optimizer(model, epochs * steps)
     best_loss = float('inf')
@@ -158,7 +160,7 @@ def train(name, seed):
     output_file = 'models/new_' + name + '_seed' + str(seed) + '.pt'
     print('training', name, 'with seed', seed, flush=True)
     if name in BASIC:
-        train_basic(BASIC[name]['normalised'], seed, output_file)
+        train_basic(name, seed, output_file)
     else:
         train_with_noise(name, seed, output_file)
     print('weights saved in', output_file, flush=True)
